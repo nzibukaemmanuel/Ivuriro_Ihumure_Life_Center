@@ -19,10 +19,14 @@
         <div>
           <h2>{{ s.label }}</h2>
           <p class="value">{{ s.value | number }}</p>
-          <p class="change"><span [class]="changeClass(s.changePct)">{{ s.changePct > 0 ? '+' : '' }}{{ s.changePct }}%</span> from last month</p>
+          @if (s.changePct !== null) {
+            <p class="change"><span [class]="changeClass(s.changePct)">{{ s.changePct > 0 ? '+' : '' }}{{ s.changePct }}%</span> from last month</p>
+          }
         </div>
       </div>
-      <app-sparkline [values]="s.trend" [color]="s.color" />
+      @if (s.trend.length > 0) {
+        <app-sparkline [values]="s.trend" [color]="s.color" />
+      }
     </article>
   }
 </section>
@@ -44,6 +48,8 @@
           </span>
           <app-status-pill [label]="a.status" [tone]="a.status === 'Confirmed' ? 'green' : 'blue'" />
         </li>
+      } @empty {
+        <li class="empty">No appointments today.</li>
       }
     </ul>
   </section>
@@ -55,7 +61,11 @@
         This Week <span class="material-symbols-outlined">keyboard_arrow_down</span>
       </button>
     </div>
-    <app-area-chart [labels]="overview.labels" [values]="overview.values" label="Appointments per day this week" />
+    @if (overview.values.length > 0) {
+      <app-area-chart [labels]="overview.labels" [values]="overview.values" label="Appointments per day this week" />
+    } @else {
+      <p class="empty-note">Appointment figures will appear here once there is data.</p>
+    }
     <dl class="summary">
       @for (m of overview.summary; track m.label) {
         <div>
@@ -113,6 +123,8 @@
               <td>{{ p.phone }}</td>
               <td><app-status-pill [label]="p.status" tone="green" /></td>
             </tr>
+          } @empty {
+            <tr><td colspan="6" class="empty-note">No patients yet.</td></tr>
           }
         </tbody>
       </table>
@@ -130,12 +142,14 @@
           <app-avatar [name]="d.name" [size]="34" />
           <span class="who">
             <strong>{{ d.name }}</strong>
-            <span>{{ d.specialty }}</span>
+            @if (d.specialty) { <span>{{ d.specialty }}</span> }
           </span>
-          <span class="avail">
-            <app-status-pill [label]="d.status" [tone]="doctorTone[d.status]" />
-            <span class="hours">{{ d.hours }}</span>
-          </span>
+          @if (d.status) {
+            <span class="avail">
+              <app-status-pill [label]="d.status" [tone]="doctorTone[d.status]" />
+              <span class="hours">{{ d.hours }}</span>
+            </span>
+          }
         </li>
       }
     </ul>
@@ -158,6 +172,8 @@
           </span>
           <span class="ago">{{ a.ago }}</span>
         </li>
+      } @empty {
+        <li class="empty">No recent activity.</li>
       }
     </ul>
   </section>

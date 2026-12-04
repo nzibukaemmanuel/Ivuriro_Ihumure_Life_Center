@@ -241,3 +241,5 @@ table {
   .row-a > :nth-child(3), .row-b > :nth-child(3) { grid-column: auto; }
   .summary { grid-template-columns: repeat(2, 1fr); }
 }
+
+.empty, .empty-note { color: #6b7686; font-size: 13px; text-align: center; padding: 18px 0; list-style: none; }

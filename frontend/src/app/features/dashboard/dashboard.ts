@@ -8,6 +8,7 @@ import { StatusPill } from '../../shared/ui/status-pill';
 import {
   ACTIVITY,
   DOCTORS,
+  DOCTOR_NAME,
   OVERVIEW,
   QUICK_ACTIONS,
   RECENT_PATIENTS,
@@ -25,7 +26,7 @@ import { DOCTOR_TONE } from './dashboard.models';
 })
 export class Dashboard {
   protected readonly today = new Date();
-  protected readonly welcomeName = 'Dr. Sarah Johnson'; // from the signed-in user once auth lands
+  protected readonly welcomeName = DOCTOR_NAME;
 
   protected readonly stats = STATS;
   protected readonly appointments = TODAYS_APPOINTMENTS;

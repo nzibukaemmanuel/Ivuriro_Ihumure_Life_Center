@@ -3,7 +3,7 @@ import { PillTone } from '../../shared/ui/status-pill';
 export interface StatCardModel {
   label: string;
   value: number;
-  changePct: number;
+  changePct: number | null; // null = nothing to compare yet
   icon: string;
   color: string; // accent for icon and sparkline
   soft: string; // icon background
@@ -44,9 +44,9 @@ export interface PatientRow {
 
 export interface DoctorRow {
   name: string;
-  specialty: string;
-  status: 'Available' | 'Busy' | 'Unavailable';
-  hours: string;
+  specialty?: string;
+  status?: 'Available' | 'Busy' | 'Unavailable';
+  hours?: string;
 }
 
 export interface ActivityRow {
@@ -58,7 +58,7 @@ export interface ActivityRow {
   ago: string;
 }
 
-export const DOCTOR_TONE: Record<DoctorRow['status'], PillTone> = {
+export const DOCTOR_TONE: Record<NonNullable<DoctorRow['status']>, PillTone> = {
   Available: 'green',
   Busy: 'orange',
   Unavailable: 'gray',
