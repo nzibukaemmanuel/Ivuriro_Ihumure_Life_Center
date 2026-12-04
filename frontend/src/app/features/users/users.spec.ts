@@ -1,0 +1,214 @@
+import { HttpTestingController } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { AuthService } from '../../core/auth/auth.service';
+import { configure, page } from '../patients/patients.testing';
+import { Role, UserAccount } from './user.models';
+import { UserForm } from './user-form';
+import { UserService, generatePassword } from './user.service';
+import { UsersList } from './users-list';
+
+const ROLES: Role[] = [
+  { code: 'ADMINISTRATOR', name: 'Administrator', description: 'Manages users', permissions: [] },
+  { code: 'RECEPTIONIST', name: 'Receptionist', description: 'Registers patients', permissions: [] },
+  { code: 'DOCTOR', name: 'Doctor', description: 'Treats patients', permissions: [] },
+];
+const RITA: UserAccount = {
+  id: 'u1', email: 'rita@clinic.example', fullName: 'Rita Reception', status: 'ACTIVE', mustChangePassword: true,
+  locked: false, roles: ['RECEPTIONIST'], lastLoginAt: null, createdAt: '2026-12-01T08:00:00Z', version: 1,
+};
+
+describe('generatePassword', () => {
+  it('is long enough and mixes letters, digits and a symbol', () => {
+    for (let i = 0; i < 20; i++) {
+      const p = generatePassword();
+      expect(p.length).toBeGreaterThanOrEqual(12);
+      expect(p).toMatch(/[A-Z]/);
+      expect(p).toMatch(/[a-z]/);
+      expect(p).toMatch(/\d/);
+      expect(p).toMatch(/[!@#$%*?]/);
+    }
+    expect(generatePassword()).not.toBe(generatePassword());
+  });
+});
+
+describe('UserService', () => {
+  it('lists by name with the chosen filters, and sends an empty status as nothing', () => {
+    configure([]);
+    const service = TestBed.inject(UserService);
+    const http = TestBed.inject(HttpTestingController);
+    service.list({ search: ' rita ', status: '', page: 1, size: 20 }).subscribe();
+    const req = http.expectOne((r) => r.url === '/api/v1/users');
+    expect(req.request.params.get('search')).toBe('rita');
+    expect(req.request.params.has('status')).toBe(false);
+    expect(req.request.params.get('page')).toBe('1');
+    req.flush(page([]));
+  });
+});
+
+describe('UsersList', () => {
+  function setup(permissions: string[], rows: UserAccount[] = [RITA]) {
+    configure(permissions);
+    TestBed.overrideProvider(AuthService, { useValue: { hasPermission: (p: string) => permissions.includes(p), user: () => ({ id: 'me' }) } });
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(UsersList);
+    fixture.detectChanges();
+    http.expectOne('/api/v1/roles').flush(ROLES);
+    http.expectOne((r) => r.url === '/api/v1/users').flush(page(rows));
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const button = (text: string) => [...el.querySelectorAll('button, a.btn')].find((b) => b.textContent?.trim().endsWith(text)) as HTMLElement | undefined;
+    return { fixture, http, el, button };
+  }
+
+  it('shows each account with role names and flags', () => {
+    const { el } = setup(['USER_READ', 'USER_WRITE']);
+    const row = el.querySelector('tbody tr') as HTMLElement;
+    expect(row.textContent).toContain('Rita Reception');
+    expect(row.textContent).toContain('rita@clinic.example');
+    expect(row.textContent).toContain('Receptionist');
+    expect(row.textContent).toContain('must change password');
+    expect(row.textContent).toContain('Never');
+  });
+
+  it('gives read-only viewers no way to add or change anyone', () => {
+    const { el, button } = setup(['USER_READ']);
+    expect(button('Add staff member')).toBeUndefined();
+    expect(button('Edit')).toBeUndefined();
+    expect(button('Deactivate')).toBeUndefined();
+    expect(el.querySelector('tbody tr')).toBeTruthy();
+  });
+
+  it('does not let an administrator deactivate or reset their own account', () => {
+    const { button } = setup(['USER_READ', 'USER_WRITE'], [{ ...RITA, id: 'me' }]);
+    expect(button('Edit')).toBeTruthy();
+    expect(button('Deactivate')).toBeUndefined();
+    expect(button('Reset password')).toBeUndefined();
+  });
+
+  it('deactivates an account and reloads', () => {
+    const { fixture, http, el, button } = setup(['USER_READ', 'USER_WRITE']);
+    button('Deactivate')!.click();
+    http.expectOne('/api/v1/users/u1/deactivate').flush({ ...RITA, status: 'DISABLED' });
+    http.expectOne((r) => r.url === '/api/v1/users').flush(page([{ ...RITA, status: 'DISABLED' }]));
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Rita Reception is deactivated');
+    expect(button('Activate')).toBeTruthy();
+  });
+
+  it('explains a refused action, such as removing the last administrator', () => {
+    const { fixture, http, el, button } = setup(['USER_READ', 'USER_WRITE']);
+    button('Deactivate')!.click();
+    http.expectOne('/api/v1/users/u1/deactivate').flush(
+      { code: 'LAST_ADMINISTRATOR', message: 'There must always be one active administrator.' },
+      { status: 409, statusText: 'Conflict' },
+    );
+    fixture.detectChanges();
+    expect(el.querySelector('.banner.error')?.textContent).toContain('one active administrator');
+  });
+
+  it('resets a password with a generated temporary one and shows it once', () => {
+    const { fixture, http, el, button } = setup(['USER_READ', 'USER_WRITE']);
+    button('Reset password')!.click();
+    fixture.detectChanges();
+    const typed = (el.querySelector('#pw-u1') as HTMLInputElement).value;
+    expect(typed.length).toBeGreaterThanOrEqual(12);
+    (el.querySelector('form.reset') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    const req = http.expectOne('/api/v1/users/u1/reset-password');
+    expect(req.request.body).toEqual({ temporaryPassword: typed });
+    req.flush(null);
+    http.expectOne((r) => r.url === '/api/v1/users').flush(page([RITA]));
+    fixture.detectChanges();
+    expect(el.querySelector('.banner.info')?.textContent).toContain(typed);
+  });
+});
+
+describe('UserForm', () => {
+  function setup(id?: string) {
+    configure(['USER_READ', 'USER_WRITE']);
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(UserForm);
+    if (id) {
+      fixture.componentRef.setInput('id', id);
+    }
+    fixture.detectChanges();
+    http.expectOne('/api/v1/roles').flush(ROLES);
+    const el = fixture.nativeElement as HTMLElement;
+    const type = (selector: string, value: string) => {
+      const input = el.querySelector(selector) as HTMLInputElement;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    };
+    const submit = () => (el.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    return { fixture, http, el, type, submit };
+  }
+
+  it('will not create an account without a name, a valid email and a role', () => {
+    const { fixture, http, el, type, submit } = setup();
+    fixture.detectChanges();
+    submit();
+    fixture.detectChanges();
+    http.expectNone('/api/v1/users');
+    expect(el.textContent).toContain('Full name is required');
+    expect(el.textContent).toContain('Choose at least one role.');
+
+    type('#fullName', 'Nora Nurse');
+    type('#email', 'not-an-email');
+    submit();
+    fixture.detectChanges();
+    http.expectNone('/api/v1/users');
+    expect(el.textContent).toContain('Enter a valid email address');
+  });
+
+  it('creates the account and shows the temporary password once', () => {
+    const { fixture, http, el, type, submit } = setup();
+    fixture.detectChanges();
+    type('#fullName', ' Nora Nurse ');
+    type('#email', 'nora@clinic.example');
+    (el.querySelectorAll('.role input')[1] as HTMLInputElement).click(); // Receptionist
+    const password = (el.querySelector('#temporaryPassword') as HTMLInputElement).value;
+    submit();
+    const req = http.expectOne((r) => r.method === 'POST' && r.url === '/api/v1/users');
+    expect(req.request.body).toEqual({
+      email: 'nora@clinic.example', fullName: 'Nora Nurse', temporaryPassword: password, roleCodes: ['RECEPTIONIST'],
+    });
+    req.flush({ ...RITA, id: 'u2' });
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Account created for nora@clinic.example');
+    expect(el.textContent).toContain(password);
+  });
+
+  it('shows the server reason when the email is taken', () => {
+    const { fixture, http, el, type, submit } = setup();
+    fixture.detectChanges();
+    type('#fullName', 'Nora Nurse');
+    type('#email', 'rita@clinic.example');
+    (el.querySelectorAll('.role input')[1] as HTMLInputElement).click();
+    submit();
+    http.expectOne((r) => r.method === 'POST').flush(
+      { code: 'USER_EMAIL_TAKEN', message: 'An account with this email already exists.' },
+      { status: 409, statusText: 'Conflict' },
+    );
+    fixture.detectChanges();
+    expect(el.querySelector('.banner.error')?.textContent).toContain('already exists');
+  });
+
+  it('edits name and roles of an existing account without touching email or password', () => {
+    const { fixture, http, el, type, submit } = setup('u1');
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    http.expectOne('/api/v1/users/u1').flush(RITA);
+    fixture.detectChanges();
+    expect(el.querySelector('#temporaryPassword')).toBeNull();
+    expect((el.querySelector('#email') as HTMLInputElement).disabled).toBe(true);
+    expect((el.querySelectorAll('.role input')[1] as HTMLInputElement).checked).toBe(true);
+
+    type('#fullName', 'Rita R. Reception');
+    (el.querySelectorAll('.role input')[2] as HTMLInputElement).click(); // add Doctor
+    submit();
+    const req = http.expectOne('/api/v1/users/u1');
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual({ fullName: 'Rita R. Reception', roleCodes: ['RECEPTIONIST', 'DOCTOR'] });
+    req.flush(RITA);
+    expect(navigate).toHaveBeenCalledWith(['/users']);
+  });
+});
