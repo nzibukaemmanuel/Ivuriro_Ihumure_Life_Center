@@ -17,10 +17,10 @@
 ## Assumptions in force
 No patient portal; cash/mobile-money billing (no insurance claims); English only; ICD-10 diagnoses;
 completed consultations are immutable (addenda only); FEFO stock deduction; no break-glass access yet.
-Country: **undecided**.
+Country: **Uganda** (decided). Hosting: **Railway** (decided). Insurance: undecided (assumed out of scope).
 
 ## Phase 1 checklist
 - [x] Backend skeleton, Flyway baseline, error envelope, deny-by-default security
 - [x] Frontend skeleton with Angular Material
 - [x] Docker Compose, CI workflow
-- [ ] Confirm country, hosting and insurance decisions
+- [x] Country (Uganda) and hosting (Railway) confirmed; [ ] insurance still to confirm
