@@ -66,6 +66,9 @@ Angular standalone components, lazy-loaded features: `core/` (auth, interceptors
 - Rules live in the database as well as the code: a completed note and its diagnoses are frozen by trigger, assessments and addenda are append-only, and an appointment can have only one visit.
 - Frontend `features/clinical/`: `/visits` (queue; nurse "Take vitals", doctor "See patient") and `/visits/:id` (the patient's allergies and alerts, vitals panel, consultation panel). The page needs `CLINICAL_READ`; the forms appear only for `TRIAGE_WRITE` (vitals) and for the visit's own doctor with `CONSULT_WRITE` (note). Completing asks for confirmation, saves what is on screen, then locks the note.
 
+## Dashboard
+- The home screen loads real data and shows each block only to people who hold the permission for it (appointments, patients, doctors, clinic queue, month-to-date report, notifications as recent activity). Headline cards and shortcuts follow the same rule, so a nurse never sees money and an accountant never sees the clinic queue. It calls the existing endpoints; there is no dashboard-specific API.
+
 ## Reports and notifications (Phase 10)
 - `report` module: `ReportService` is the one place allowed to read across other modules' tables, and only to count and add up (a decision, to avoid a reporting API in every module). One endpoint, `/reports/summary`.
 - `notification` module: `NotificationListener` turns lab and pharmacy events into rows in `notifications`, in the publisher's transaction, so a notification exists exactly when the action did. The header bell polls once a minute and opens a panel; choosing one marks it read and goes to its link.

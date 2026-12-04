@@ -1,46 +1,22 @@
-import {
-  ActivityRow,
-  AppointmentRow,
-  DoctorRow,
-  OverviewSummary,
-  PatientRow,
-  QuickAction,
-  StatCardModel,
-} from './dashboard.models';
+import { AppointmentStatus } from '../appointments/appointment.models';
+import { PillTone } from '../../shared/ui/status-pill';
+import { QuickAction } from './dashboard.models';
 
-export const DOCTOR_NAME = 'DR. Fidele NZAYIKORERA';
-
-/**
- * No demo figures: every block starts empty and is filled by an API call as its backend phase ships
- * (patients: Phase 3, appointments: Phase 4, reports: Phase 10). The doctor below is the clinic's own doctor.
- */
-
-export const STATS: readonly StatCardModel[] = [
-  { label: 'Patients', value: 0, changePct: null, icon: 'group', color: '#2f6fed', soft: '#e8f0fe', trend: [] },
-  { label: 'Appointments', value: 0, changePct: null, icon: 'calendar_month', color: '#16a34a', soft: '#e6f6ec', trend: [] },
-  { label: 'Doctors', value: 1, changePct: null, icon: 'person', color: '#8b5cf6', soft: '#f1eafe', trend: [] },
-  { label: 'Reports', value: 0, changePct: null, icon: 'description', color: '#f59e0b', soft: '#fff3e0', trend: [] },
+/** Shortcuts, each shown only to people who hold the permission the destination needs. */
+export const QUICK_ACTIONS: readonly QuickAction[] = [
+  { title: 'New Patient', hint: 'Register a new patient', icon: 'person_add', color: '#16a34a', soft: '#e6f6ec', link: '/patients/new', permission: 'PATIENT_WRITE' },
+  { title: 'Schedule Appointment', hint: 'Book a new appointment', icon: 'event_available', color: '#2f6fed', soft: '#e8f0fe', link: '/appointments/new', permission: 'APPOINTMENT_WRITE' },
+  { title: 'Clinic Queue', hint: 'See who is waiting', icon: 'stethoscope', color: '#0ea5e9', soft: '#e0f2fe', link: '/visits', permission: 'CLINICAL_READ' },
+  { title: 'Laboratory', hint: 'Tests to collect and verify', icon: 'science', color: '#8b5cf6', soft: '#f1eafe', link: '/laboratory', permission: 'LAB_READ' },
+  { title: 'Pharmacy', hint: 'Medicines to dispense', icon: 'sell', color: '#f59e0b', soft: '#fff3e0', link: '/pharmacy', permission: 'PHARMACY_READ' },
+  { title: 'Billing', hint: 'Accounts and payments', icon: 'paid', color: '#16a34a', soft: '#e6f6ec', link: '/billing', permission: 'BILLING_READ' },
+  { title: 'Reports', hint: 'Figures for a period', icon: 'description', color: '#f59e0b', soft: '#fff3e0', link: '/reports', permission: 'REPORT_READ' },
 ];
 
-export const TODAYS_APPOINTMENTS: readonly AppointmentRow[] = [];
-
-export const OVERVIEW = {
-  labels: [] as readonly string[],
-  values: [] as readonly number[],
-  summary: [] as readonly OverviewSummary[],
+export const APPOINTMENT_LABELS: Record<AppointmentStatus, string> = {
+  SCHEDULED: 'Scheduled', CHECKED_IN: 'Checked in', COMPLETED: 'Completed', CANCELLED: 'Cancelled', NO_SHOW: 'No-show',
 };
 
-export const QUICK_ACTIONS: readonly QuickAction[] = [
-  { title: 'New Patient', hint: 'Add a new patient to the system', icon: 'person_add', color: '#16a34a', soft: '#e6f6ec', link: '/patients/new' },
-  { title: 'Schedule Appointment', hint: 'Book a new appointment', icon: 'event_available', color: '#2f6fed', soft: '#e8f0fe', link: '/appointments/new' },
-  { title: 'Upload Report', hint: 'Upload patient report', icon: 'upload', color: '#8b5cf6', soft: '#f1eafe', link: '/reports' },
-  { title: 'Prescription', hint: 'Create new prescription', icon: 'prescriptions', color: '#f59e0b', soft: '#fff3e0', link: '/pharmacy' },
-];
-
-export const RECENT_PATIENTS: readonly PatientRow[] = [];
-
-export const DOCTORS: readonly DoctorRow[] = [
-  { name: DOCTOR_NAME },
-];
-
-export const ACTIVITY: readonly ActivityRow[] = [];
+export const APPOINTMENT_TONES: Record<AppointmentStatus, PillTone> = {
+  SCHEDULED: 'blue', CHECKED_IN: 'orange', COMPLETED: 'green', CANCELLED: 'gray', NO_SHOW: 'gray',
+};

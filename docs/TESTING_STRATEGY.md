@@ -5,7 +5,7 @@ JUnit 5 with Testcontainers (real PostgreSQL 17). Unit, service, repository, con
 authorization tests; ArchUnit for module boundaries. Run: `cd backend && ./mvnw verify`.
 
 ## Frontend
-Component, service, form-validation and route-guard tests. Run: `cd frontend && npm test` (199 tests). Time-dependent screens (queue, booking) fix the clock with `vi.useFakeTimers({ toFake: ["Date"] })` so results do not depend on the day the tests run.
+Component, service, form-validation and route-guard tests. Run: `cd frontend && npm test` (201 tests). Time-dependent screens (queue, booking) fix the clock with `vi.useFakeTimers({ toFake: ["Date"] })` so results do not depend on the day the tests run.
 
 Billing tests (`billing/`): ledger rules (balance, overpayment, reference required, amount limits, single reversal, reversal of a reversal, reversal that would leave a credit), the debtors list and totals, the database refusing edits and deletes, six simultaneous payments against one debt (exactly one succeeds), audit rows without free text, and a role-by-endpoint matrix. Ledger cleanup in tests switches the append-only trigger off just long enough to delete.
 
