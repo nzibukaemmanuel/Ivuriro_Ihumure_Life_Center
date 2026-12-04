@@ -71,19 +71,36 @@ public class AvailabilityService {
         return compute(providerId, date, date).get(date).stream().filter(s -> s.start().equals(start)).findFirst();
     }
 
-    private java.util.TreeMap<LocalDate, List<Slot>> compute(UUID providerId, LocalDate from, LocalDate to) {
-        Instant rangeStart = from.atStartOfDay(ClinicTime.ZONE).toInstant();
-        Instant rangeEnd = to.plusDays(1).atStartOfDay(ClinicTime.ZONE).toInstant();
+    /**
+     * The first slot today that is free and has not finished yet (so one already in progress counts), for a patient
+     * who walks in without a booking. Empty when the provider has nothing left today.
+     */
+    @Transactional(readOnly = true)
+    public Optional<Slot> findWalkInSlot(UUID providerId, Instant now) {
+        LocalDate date = now.atZone(ClinicTime.ZONE).toLocalDate();
+        Instant rangeStart = date.atStartOfDay(ClinicTime.ZONE).toInstant();
+        Instant rangeEnd = date.plusDays(1).atStartOfDay(ClinicTime.ZONE).toInstant();
+        return SlotCalculator.slotsOn(date, hours.findByProviderIdOrderByWeekdayAscStartMinuteAsc(providerId),
+                        busy(providerId, rangeStart, rangeEnd), Instant.EPOCH)
+                .stream().filter(s -> s.end().isAfter(now)).findFirst();
+    }
 
-        List<ProviderWorkingHours> blocks = hours.findByProviderIdOrderByWeekdayAscStartMinuteAsc(providerId);
+    private List<Busy> busy(UUID providerId, Instant rangeStart, Instant rangeEnd) {
         List<Busy> busy = new ArrayList<>();
         timeOff.findByProviderIdAndStartsAtLessThanAndEndsAtGreaterThan(providerId, rangeEnd, rangeStart)
                 .forEach(t -> busy.add(new Busy(t.getStartsAt(), t.getEndsAt())));
         appointments.findByProviderIdAndStatusInAndStartsAtLessThanAndEndsAtGreaterThan(
                         providerId, OCCUPYING, rangeEnd, rangeStart)
                 .forEach(a -> busy.add(new Busy(a.getStartsAt(), a.getEndsAt())));
+        return busy;
+    }
 
-        return SlotCalculator.freeSlots(blocks, busy, from, to, clock.instant().truncatedTo(ChronoUnit.SECONDS));
+    private java.util.TreeMap<LocalDate, List<Slot>> compute(UUID providerId, LocalDate from, LocalDate to) {
+        Instant rangeStart = from.atStartOfDay(ClinicTime.ZONE).toInstant();
+        Instant rangeEnd = to.plusDays(1).atStartOfDay(ClinicTime.ZONE).toInstant();
+        List<ProviderWorkingHours> blocks = hours.findByProviderIdOrderByWeekdayAscStartMinuteAsc(providerId);
+        return SlotCalculator.freeSlots(blocks, busy(providerId, rangeStart, rangeEnd), from, to,
+                clock.instant().truncatedTo(ChronoUnit.SECONDS));
     }
 
     private static void validateRange(LocalDate from, LocalDate to) {
