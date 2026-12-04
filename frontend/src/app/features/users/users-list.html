@@ -1,0 +1,99 @@
+<div class="page-head">
+  <div>
+    <h1>Staff accounts</h1>
+    <p>Only administrators can create accounts and choose roles.</p>
+  </div>
+  @if (auth.hasPermission('USER_WRITE')) {
+    <a class="btn primary" routerLink="/users/new">
+      <span class="material-symbols-outlined" aria-hidden="true">person_add</span>Add staff member
+    </a>
+  }
+</div>
+
+<section class="card">
+  <div class="toolbar">
+    <div class="field grow">
+      <label for="q">Search</label>
+      <input id="q" type="search" [formControl]="search" placeholder="Name or email" autocomplete="off" />
+    </div>
+    <div class="field">
+      <label for="status">Show</label>
+      <select id="status" [value]="status()" (change)="setStatus($any($event.target).value)">
+        <option value="">All accounts</option>
+        <option value="ACTIVE">Active</option>
+        <option value="DISABLED">Deactivated</option>
+      </select>
+    </div>
+  </div>
+
+  @if (notice(); as message) { <p class="banner info" role="status">{{ message }}</p> }
+  @if (error(); as message) { <p class="banner error" role="alert">{{ message }}</p> }
+
+  @if (result(); as r) {
+    @if (r.content.length === 0) {
+      <p class="empty">No staff accounts match.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Roles</th><th>Status</th><th>Last sign-in</th><th><span class="sr-only">Actions</span></th></tr>
+          </thead>
+          <tbody>
+            @for (u of r.content; track u.id) {
+              <tr>
+                <td><span class="who"><strong>{{ u.fullName }}</strong><small>{{ u.email }}</small></span></td>
+                <td>
+                  @for (code of u.roles; track code; let last = $last) {
+                    {{ roleLabel(code) }}{{ last ? '' : ', ' }}
+                  }
+                </td>
+                <td>
+                  <app-status-pill [label]="u.status === 'ACTIVE' ? 'Active' : 'Deactivated'" [tone]="u.status === 'ACTIVE' ? 'green' : 'gray'" />
+                  @if (u.locked) { <small class="tag">locked</small> }
+                  @if (u.mustChangePassword) { <small class="tag">must change password</small> }
+                </td>
+                <td>{{ u.lastLoginAt ? (u.lastLoginAt | date: 'd MMM y, HH:mm') : 'Never' }}</td>
+                <td class="actions">
+                  @if (auth.hasPermission('USER_WRITE')) {
+                    <a class="btn small" [routerLink]="['/users', u.id, 'edit']">Edit</a>
+                    @if (!isMe(u)) {
+                      <button type="button" class="btn small" [disabled]="working() === u.id" (click)="startReset(u)">Reset password</button>
+                      <button type="button" class="btn small" [class.danger]="u.status === 'ACTIVE'" [disabled]="working() === u.id" (click)="toggle(u)">
+                        {{ u.status === 'ACTIVE' ? 'Deactivate' : 'Activate' }}
+                      </button>
+                    }
+                  }
+                </td>
+              </tr>
+              @if (resetting() === u.id) {
+                <tr class="reset-row">
+                  <td colspan="5">
+                    <form class="reset" (submit)="$event.preventDefault(); confirmReset(u)" novalidate>
+                      <div class="field grow">
+                        <label [for]="'pw-' + u.id">New temporary password for {{ u.fullName }}</label>
+                        <input [id]="'pw-' + u.id" [formControl]="password" autocomplete="off" />
+                        @if (password.touched && password.invalid) { <span class="err">At least 12 characters.</span> }
+                      </div>
+                      <button type="button" class="btn" (click)="newPassword()">Generate another</button>
+                      <button type="submit" class="btn primary" [disabled]="working() === u.id">Set password</button>
+                      <button type="button" class="btn" (click)="resetting.set(null)">Cancel</button>
+                    </form>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span>Page {{ r.page + 1 }} of {{ r.totalPages }} · {{ r.totalElements }} accounts</span>
+        <span>
+          <button type="button" class="btn small" [disabled]="r.page === 0" (click)="go(-1)">Previous</button>
+          <button type="button" class="btn small" [disabled]="r.page + 1 >= r.totalPages" (click)="go(1)">Next</button>
+        </span>
+      </div>
+    }
+  } @else if (loading()) {
+    <p class="empty">Loading staff accounts…</p>
+  }
+</section>
