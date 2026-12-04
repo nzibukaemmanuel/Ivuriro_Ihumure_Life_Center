@@ -1,0 +1,29 @@
+<button type="button" class="icon-btn menu" aria-label="Toggle navigation" (click)="menuToggle.emit()">
+  <span class="material-symbols-outlined">menu</span>
+</button>
+
+<form class="search" role="search" (submit)="$event.preventDefault()">
+  <input type="search" placeholder="Search patients, appointments, doctors..." aria-label="Search" />
+  <span class="material-symbols-outlined" aria-hidden="true">search</span>
+</form>
+
+<div class="actions">
+  <button type="button" class="icon-btn" [attr.aria-label]="'Notifications, ' + unreadNotifications() + ' unread'">
+    <span class="material-symbols-outlined">notifications</span>
+    @if (unreadNotifications() > 0) {
+      <span class="dot">{{ unreadNotifications() }}</span>
+    }
+  </button>
+  <button type="button" class="icon-btn" aria-label="Messages">
+    <span class="material-symbols-outlined">mail</span>
+  </button>
+
+  <button type="button" class="user" aria-label="Account menu">
+    <span class="who">
+      <strong>{{ user().name }}</strong>
+      <span>{{ user().role }}</span>
+    </span>
+    <app-avatar [name]="user().name" [size]="38" />
+    <span class="material-symbols-outlined chevron">expand_more</span>
+  </button>
+</div>
