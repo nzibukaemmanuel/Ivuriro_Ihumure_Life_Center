@@ -101,6 +101,21 @@ History only: there is no update or delete (PUT and DELETE return 405) and the d
 
 General errors: unknown path 404 `NOT_FOUND`, wrong method 405 `METHOD_NOT_ALLOWED`, wrong content type 415 `UNSUPPORTED_MEDIA_TYPE`.
 
+## Providers and schedules
+A provider is an active staff member with the Doctor role. Times of day are clinic-local (Africa/Kampala); instants are ISO-8601 UTC.
+
+| Method and path | Permission | Purpose |
+|---|---|---|
+| GET /providers | SCHEDULE_READ | Active providers `[{id, fullName}]`, in name order. |
+| GET /providers/{id}/schedule | SCHEDULE_READ | `{provider, workingHours, timeOff}`. `workingHours` are blocks `{day, start, end, slotMinutes}` (day = MONDAY..SUNDAY, times `HH:mm`); `timeOff` lists only periods that have not ended. 404 if the id is not a provider. |
+| PUT /providers/{id}/working-hours | SCHEDULE_WRITE | Replaces the whole weekly schedule: `{blocks: [{day, start, end, slotMinutes}]}`. An empty list clears it. All-or-nothing: any problem leaves the old schedule untouched. |
+| POST /providers/{id}/time-off | SCHEDULE_WRITE | `{startsAt, endsAt, reason?}`. Returns the entry plus `affectedAppointments`, the number of already booked appointments inside the period. Nothing is cancelled automatically; staff decide. |
+| DELETE /providers/{id}/time-off/{timeOffId} | SCHEDULE_WRITE | Removes a time-off entry. 204. |
+
+Hours rules (400 `VALIDATION_FAILED`, with fields such as `blocks[2].end`): known day, `HH:mm` times, end after start, `slotMinutes` 5 to 120, the block holds a whole number of slots, blocks on one day must not overlap, at most 28 blocks. Several blocks a day are allowed (for example a lunch break). Time off must end in the future, end after it starts and last at most a year. A deactivated provider cannot be changed (409 `PROVIDER_INACTIVE`).
+
+Permission failures answer 403 before the body is validated. Receptionists, nurses and doctors read schedules; only administrators change them. Audit: WORKING_HOURS_REPLACED (block count), TIME_OFF_ADDED (affected count), TIME_OFF_REMOVED. Reasons are never copied into the audit log.
+
 ## Audit log
 | Method and path | Permission | Purpose |
 |---|---|---|
