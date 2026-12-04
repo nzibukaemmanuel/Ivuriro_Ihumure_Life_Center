@@ -13,10 +13,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.ErrorResponse;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /** Centralised exception mapping. Messages never echo request data (may be PHI). */
 @Slf4j
@@ -87,6 +91,19 @@ class GlobalExceptionHandler {
     @ExceptionHandler(AccessDeniedException.class)
     ResponseEntity<ApiError> denied(AccessDeniedException ex, HttpServletRequest req) {
         return build(HttpStatus.FORBIDDEN, "ACCESS_DENIED", "Access denied", req, List.of());
+    }
+
+    /** Wrong HTTP method, wrong content type or unknown path: client mistakes, not server faults. */
+    @ExceptionHandler({HttpRequestMethodNotSupportedException.class, HttpMediaTypeNotSupportedException.class,
+            NoResourceFoundException.class})
+    ResponseEntity<ApiError> routing(Exception ex, HttpServletRequest req) {
+        HttpStatus status = HttpStatus.valueOf(((ErrorResponse) ex).getStatusCode().value());
+        String code = switch (status) {
+            case METHOD_NOT_ALLOWED -> "METHOD_NOT_ALLOWED";
+            case UNSUPPORTED_MEDIA_TYPE -> "UNSUPPORTED_MEDIA_TYPE";
+            default -> "NOT_FOUND";
+        };
+        return build(status, code, status.getReasonPhrase(), req, List.of());
     }
 
     @ExceptionHandler(Exception.class)
