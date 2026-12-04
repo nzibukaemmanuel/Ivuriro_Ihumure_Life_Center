@@ -89,6 +89,7 @@ class AppointmentChangesApiTests {
 
     @AfterEach
     void cleanUp() {
+        com.clinic.cms.support.ClinicalTestSupport.clearVisits(jdbc);
         appointments.deleteAll();
         timeOff.deleteAll();
         hours.deleteAll();
