@@ -1,0 +1,85 @@
+<div class="page-head">
+  <div>
+    <h1>{{ rescheduling() ? 'Reschedule appointment' : 'Book appointment' }}</h1>
+    <p>All times are clinic time (Kampala).</p>
+  </div>
+  <a class="btn" routerLink="/appointments">Back to appointments</a>
+</div>
+
+<section class="card form">
+  @if (error(); as message) {
+    <p class="banner error" role="alert">{{ message }}</p>
+  }
+
+  @if (rescheduling()) {
+    @if (existing(); as a) {
+      <p class="summary"><strong>{{ a.patient.fullName }}</strong> ({{ a.patient.patientNumber }}) · currently {{ dayLabel(clinicDay(a.startsAt)) }} {{ time(a.startsAt) }} with {{ a.provider.fullName }}</p>
+    }
+  } @else if (patient(); as p) {
+    <p class="summary">
+      <strong>{{ p.firstName }} {{ p.lastName }}</strong> ({{ p.patientNumber }})
+      <button type="button" class="btn small" (click)="clearPatient()">Change patient</button>
+    </p>
+  } @else {
+    <app-patient-picker (picked)="pickPatient($event)" />
+  }
+
+  <div class="row">
+    <div class="field">
+      <label for="provider">Doctor</label>
+      <select id="provider" [value]="providerId()" (change)="setProvider($any($event.target).value)">
+        <option value="">Choose a doctor…</option>
+        @for (p of providers(); track p.id) {
+          <option [value]="p.id" [selected]="p.id === providerId()">{{ p.fullName }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="from">Show free times from</label>
+      <input id="from" type="date" [min]="today" [value]="from()" (change)="setFrom($any($event.target).value)" />
+    </div>
+    <div class="pager">
+      <button type="button" class="btn small" (click)="shiftWindow(-1)" [disabled]="from() <= today">‹ Earlier</button>
+      <button type="button" class="btn small" (click)="shiftWindow(1)">Later ›</button>
+    </div>
+  </div>
+
+  @if (providerId()) {
+    @if (loadingSlots()) {
+      <p class="muted">Loading free times…</p>
+    } @else if (noSlotsAtAll()) {
+      <p class="empty">No free times in these 7 days. Try a later week, or another doctor.</p>
+    } @else {
+      <div class="days" role="group" aria-label="Day">
+        @for (d of days(); track d.date) {
+          <button type="button" class="chip" [class.on]="chosenDay() === d.date" [attr.aria-pressed]="chosenDay() === d.date"
+                  [disabled]="d.slots.length === 0" (click)="chooseDay(d)">
+            {{ dayLabel(d.date) }} <strong>{{ d.slots.length }}</strong>
+          </button>
+        }
+      </div>
+      <div class="slots" role="group" aria-label="Free times">
+        @for (s of visibleSlots(); track s.start) {
+          <button type="button" class="slot" [class.on]="slot()?.start === s.start" [attr.aria-pressed]="slot()?.start === s.start" (click)="choose(s)">
+            {{ time(s.start) }}
+          </button>
+        }
+      </div>
+    }
+  } @else {
+    <p class="muted">Choose a doctor to see free times.</p>
+  }
+
+  @if (!rescheduling()) {
+    <div class="field">
+      <label for="reason">Reason for the visit (optional)</label>
+      <input id="reason" [formControl]="reason" maxlength="300" placeholder="e.g. Fever for three days" />
+    </div>
+  }
+
+  <div class="form-actions">
+    <button type="button" class="btn primary" [disabled]="!canSave()" (click)="save()">
+      {{ saving() ? 'Saving…' : rescheduling() ? 'Move appointment' : 'Book appointment' }}
+    </button>
+  </div>
+</section>

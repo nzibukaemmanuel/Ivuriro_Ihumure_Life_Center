@@ -1,0 +1,14 @@
+.form { display: grid; gap: 16px; max-width: 760px; }
+.summary { margin: 0; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.pager { display: flex; gap: 6px; }
+.days { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip:disabled { opacity: .45; cursor: not-allowed; }
+.slots { display: flex; gap: 8px; flex-wrap: wrap; }
+.slot {
+  min-width: 64px; height: 36px; border: 1px solid var(--c-border); border-radius: 8px; background: #fff; cursor: pointer; font-size: 13px;
+  &:hover { background: #f8fafd; }
+  &.on { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
+  &:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+}
+.form-actions { display: flex; justify-content: flex-end; }
