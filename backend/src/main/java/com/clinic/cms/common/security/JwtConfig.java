@@ -34,12 +34,13 @@ public class JwtConfig {
     }
 
     @Bean
-    public JwtDecoder jwtDecoder(JwtProperties props) {
+    public JwtDecoder jwtDecoder(JwtProperties props, AccountStatusCheck accounts) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(key(props))
                 .macAlgorithm(MacAlgorithm.HS256).build();
-        // Default validators check expiry/not-before; add issuer so tokens from elsewhere are refused.
+        // Default validators check expiry/not-before; add issuer so tokens from elsewhere are refused, and
+        // check the account is still active so a deactivated member of staff is locked out at once.
         OAuth2TokenValidator<Jwt> validator = new DelegatingOAuth2TokenValidator<>(
-                JwtValidators.createDefaultWithIssuer(props.issuer()));
+                JwtValidators.createDefaultWithIssuer(props.issuer()), new ActiveAccountValidator(accounts));
         decoder.setJwtValidator(validator);
         return decoder;
     }
