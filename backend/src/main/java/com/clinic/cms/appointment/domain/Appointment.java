@@ -105,4 +105,20 @@ public class Appointment extends AuditableEntity {
         this.status = AppointmentStatus.NO_SHOW;
         this.updatedBy = actorId;
     }
+
+    /** The patient has arrived. The service has checked the appointment is for today. */
+    public void checkIn(UUID actorId, Instant now) {
+        this.status = AppointmentStatus.CHECKED_IN;
+        this.checkedInAt = now;
+        this.checkedInBy = actorId;
+        this.updatedBy = actorId;
+    }
+
+    /** A walk-in is created already present: there was no booking, the patient is simply here. */
+    public static Appointment walkIn(UUID patientId, UUID providerId, Instant start, Instant end, String reason,
+                                     UUID actorId, Instant now) {
+        Appointment a = new Appointment(patientId, providerId, start, end, AppointmentSource.WALK_IN, reason, actorId);
+        a.checkIn(actorId, now);
+        return a;
+    }
 }
