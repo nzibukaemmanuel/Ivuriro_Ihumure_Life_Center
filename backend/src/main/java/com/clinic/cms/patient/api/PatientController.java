@@ -28,7 +28,7 @@ class PatientController {
     @PostMapping
     @PreAuthorize("hasAuthority('PATIENT_WRITE')")
     ResponseEntity<PatientView> register(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody PatientRequest body) {
-        PatientView created = service.register(actor(jwt), body.toDetails());
+        PatientView created = service.register(actor(jwt), body.toDetails(), body.confirmed());
         return ResponseEntity.created(URI.create("/api/v1/patients/" + created.id())).body(created);
     }
 
