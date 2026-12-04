@@ -70,6 +70,18 @@ class AuditEventListener {
                     audit.record("PATIENT_SEARCHED", e.actorId(), PATIENT, null, null,
                             Map.of("filters", String.join(",", e.filters()),
                                     "results", Integer.toString(e.resultCount())));
+            case PatientEvent.AllergyAdded e ->
+                    audit.record("ALLERGY_ADDED", e.actorId(), "ALLERGY", e.allergyId(), null,
+                            Map.of("patientId", e.patientId().toString()));
+            case PatientEvent.AllergyUpdated e ->
+                    audit.record("ALLERGY_UPDATED", e.actorId(), "ALLERGY", e.allergyId(), null,
+                            Map.of("patientId", e.patientId().toString(), "status", e.status()));
+            case PatientEvent.AlertAdded e ->
+                    audit.record("ALERT_ADDED", e.actorId(), "ALERT", e.alertId(), null,
+                            Map.of("patientId", e.patientId().toString()));
+            case PatientEvent.AlertUpdated e ->
+                    audit.record("ALERT_UPDATED", e.actorId(), "ALERT", e.alertId(), null,
+                            Map.of("patientId", e.patientId().toString(), "active", Boolean.toString(e.active())));
             case PatientEvent.Updated e ->
                     audit.record("PATIENT_UPDATED", e.actorId(), PATIENT, e.patientId(), null,
                             Map.of("fields", String.join(",", e.changedFields())));
