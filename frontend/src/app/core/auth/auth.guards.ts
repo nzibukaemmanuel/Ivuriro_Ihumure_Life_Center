@@ -12,6 +12,12 @@ export const authGuard: CanActivateFn = () => {
   return auth.mustChangePassword() ? router.createUrlTree(['/change-password']) : true;
 };
 
+/** Needs one permission; anyone without it is sent to the dashboard (the server still refuses them regardless). */
+export const permissionGuard = (permission: string): CanActivateFn => () => {
+  const router = inject(Router);
+  return inject(AuthService).hasPermission(permission) ? true : router.createUrlTree(['/dashboard']);
+};
+
 /** Only for signed-out visitors (the login page). */
 export const guestGuard: CanActivateFn = () => {
   const auth = inject(AuthService);

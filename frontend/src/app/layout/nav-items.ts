@@ -3,6 +3,8 @@ export interface NavItem {
   path: string;
   icon: string; // Material Symbols Outlined name
   badge?: number;
+  /** Shown only to people holding this permission. */
+  permission?: string;
 }
 
 /** Sidebar entries, in display order. Later phases attach permission checks here. */
@@ -16,5 +18,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Pharmacy', path: '/pharmacy', icon: 'sell' },
   { label: 'Laboratory', path: '/laboratory', icon: 'science' },
   { label: 'Messages', path: '/messages', icon: 'chat_bubble', badge: 6 },
+  { label: 'Staff', path: '/users', icon: 'badge', permission: 'USER_READ' },
   { label: 'Settings', path: '/settings', icon: 'settings' },
 ];

@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../../core/auth/auth.service';
 import { NAV_ITEMS } from '../nav-items';
 
 @Component({
@@ -10,5 +11,8 @@ import { NAV_ITEMS } from '../nav-items';
   styleUrl: './sidebar.scss',
 })
 export class Sidebar {
-  protected readonly items = NAV_ITEMS;
+  private readonly auth = inject(AuthService);
+
+  /** Entries that need a permission appear only for people who hold it. */
+  protected readonly items = computed(() => NAV_ITEMS.filter((i) => !i.permission || this.auth.hasPermission(i.permission)));
 }

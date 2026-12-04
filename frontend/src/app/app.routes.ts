@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard, sessionGuard } from './core/auth/auth.guards';
+import { authGuard, guestGuard, permissionGuard, sessionGuard } from './core/auth/auth.guards';
 import { Shell } from './layout/shell/shell';
 
 const placeholder = () => import('./features/placeholder/placeholder').then((m) => m.Placeholder);
@@ -37,6 +37,9 @@ export const routes: Routes = [
       { path: 'appointments/walk-in', title: 'Walk-in', loadComponent: () => import('./features/appointments/walk-in').then((m) => m.WalkIn) },
       { path: 'appointments/:id/reschedule', title: 'Reschedule appointment', loadComponent: () => import('./features/appointments/appointment-book').then((m) => m.AppointmentBook) },
       { path: 'doctors', title: 'Doctors', loadComponent: () => import('./features/appointments/schedules').then((m) => m.Schedules) },
+      { path: 'users', title: 'Staff accounts', canActivate: [permissionGuard('USER_READ')], loadComponent: () => import('./features/users/users-list').then((m) => m.UsersList) },
+      { path: 'users/new', title: 'Add staff member', canActivate: [permissionGuard('USER_WRITE')], loadComponent: () => import('./features/users/user-form').then((m) => m.UserForm) },
+      { path: 'users/:id/edit', title: 'Edit staff member', canActivate: [permissionGuard('USER_WRITE')], loadComponent: () => import('./features/users/user-form').then((m) => m.UserForm) },
       { path: 'reports', title: 'Reports', loadComponent: placeholder, data: { title: 'Reports', phase: 'Phase 10' } },
       { path: 'billing', title: 'Billing', loadComponent: placeholder, data: { title: 'Billing', phase: 'Phase 9' } },
       { path: 'pharmacy', title: 'Pharmacy', loadComponent: placeholder, data: { title: 'Pharmacy', phase: 'Phase 8' } },

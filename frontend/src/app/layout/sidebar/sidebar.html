@@ -14,7 +14,7 @@
 
 <nav aria-label="Main navigation">
   <ul>
-    @for (item of items; track item.path) {
+    @for (item of items(); track item.path) {
       <li>
         <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
           <span class="material-symbols-outlined">{{ item.icon }}</span>
