@@ -1,0 +1,27 @@
+# Clinic Management System (CMS)
+
+Web platform for the daily operations of a single general clinic. Modular monolith:
+Spring Boot 3/4 (Java 21) + PostgreSQL + Angular.
+
+## Prerequisites
+Java 21, Node 22+, Docker. (Maven is provided by `./mvnw`.)
+
+## Run locally
+```bash
+cp .env.example .env          # then set DB_PASSWORD
+docker compose up -d db       # PostgreSQL on localhost:5432
+cd backend && ./mvnw spring-boot:run     # API on :8080 (needs DB_PASSWORD in env)
+cd frontend && npm install && npm start  # UI on :4200
+```
+- Health: http://localhost:8080/actuator/health
+- API docs: http://localhost:8080/swagger-ui.html
+
+## Tests
+```bash
+cd backend && ./mvnw verify    # uses Testcontainers (Docker must be running)
+cd frontend && npm test
+```
+
+## Documentation
+See [docs/](docs/): ARCHITECTURE, DATABASE_DESIGN, SECURITY, DEVELOPMENT_ROADMAP, and others.
+Current status: **Phase 1 (setup)**.
