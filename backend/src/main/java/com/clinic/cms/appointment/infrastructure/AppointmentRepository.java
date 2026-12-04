@@ -19,4 +19,8 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
 
     boolean existsByPatientIdAndStatusInAndStartsAtLessThanAndEndsAtGreaterThan(
             UUID patientId, Collection<AppointmentStatus> statuses, Instant to, Instant from);
+
+    /** Like the patient overlap check, but ignoring one appointment (the one being moved). */
+    boolean existsByPatientIdAndIdNotAndStatusInAndStartsAtLessThanAndEndsAtGreaterThan(
+            UUID patientId, UUID excludedId, Collection<AppointmentStatus> statuses, Instant to, Instant from);
 }
