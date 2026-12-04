@@ -1,0 +1,59 @@
+import { Page } from '../patients/patient.models';
+
+export type EntryType = 'CHARGE' | 'PAYMENT' | 'CHARGE_REVERSAL' | 'PAYMENT_REVERSAL';
+export type PaymentMethod = 'CASH' | 'MOBILE_MONEY' | 'BANK';
+
+export interface Entry {
+  id: string;
+  type: EntryType;
+  amountUgx: number;
+  description: string | null;
+  paymentMethod: PaymentMethod | null;
+  reference: string | null;
+  reversesId: string | null;
+  reversed: boolean;
+  recordedAt: string;
+  recordedBy: string | null;
+}
+
+export interface Account {
+  patient: { id: string; patientNumber: string; fullName: string; archived: boolean };
+  chargedUgx: number;
+  paidUgx: number;
+  balanceUgx: number;
+  entries: Entry[];
+  truncated: boolean;
+}
+
+export interface Debtor {
+  patientId: string;
+  patientNumber: string;
+  fullName: string;
+  chargedUgx: number;
+  paidUgx: number;
+  balanceUgx: number;
+  oldestChargeAt: string | null;
+  lastPaymentAt: string | null;
+}
+
+export interface Debtors extends Page<Debtor> {
+  totalOwedUgx: number;
+}
+
+export const METHOD_LABELS: Record<PaymentMethod, string> = {
+  CASH: 'Cash',
+  MOBILE_MONEY: 'Mobile money',
+  BANK: 'Bank',
+};
+
+export const TYPE_LABELS: Record<EntryType, string> = {
+  CHARGE: 'Charge',
+  PAYMENT: 'Payment',
+  CHARGE_REVERSAL: 'Charge reversed',
+  PAYMENT_REVERSAL: 'Payment reversed',
+};
+
+/** Whole Uganda shillings, grouped for reading: 1250000 becomes "UGX 1,250,000". */
+export function ugx(amount: number): string {
+  return `UGX ${amount.toLocaleString('en-US')}`;
+}

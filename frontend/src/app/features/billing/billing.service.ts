@@ -1,0 +1,32 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { Account, Debtors, Entry, PaymentMethod } from './billing.models';
+
+const BILLING = '/api/v1/billing';
+
+/** Typed wrapper over the billing endpoints. The server decides who may read or change accounts. */
+@Injectable({ providedIn: 'root' })
+export class BillingService {
+  private readonly http = inject(HttpClient);
+
+  debtors(page: number, size: number): Observable<Debtors> {
+    return this.http.get<Debtors>(`${BILLING}/debtors`, { params: new HttpParams().set('page', page).set('size', size) });
+  }
+
+  account(patientId: string): Observable<Account> {
+    return this.http.get<Account>(`${BILLING}/patients/${patientId}`);
+  }
+
+  addCharge(patientId: string, description: string, amountUgx: number): Observable<Entry> {
+    return this.http.post<Entry>(`${BILLING}/patients/${patientId}/charges`, { description, amountUgx });
+  }
+
+  recordPayment(patientId: string, amountUgx: number, method: PaymentMethod, reference: string | null): Observable<Entry> {
+    return this.http.post<Entry>(`${BILLING}/patients/${patientId}/payments`, { amountUgx, method, reference });
+  }
+
+  reverse(entryId: string, reason: string): Observable<Entry> {
+    return this.http.post<Entry>(`${BILLING}/entries/${entryId}/reverse`, { reason });
+  }
+}
