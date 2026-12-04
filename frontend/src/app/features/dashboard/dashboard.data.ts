@@ -31,8 +31,8 @@ export const OVERVIEW = {
 };
 
 export const QUICK_ACTIONS: readonly QuickAction[] = [
-  { title: 'New Patient', hint: 'Add a new patient to the system', icon: 'person_add', color: '#16a34a', soft: '#e6f6ec', link: '/patients' },
-  { title: 'Schedule Appointment', hint: 'Book a new appointment', icon: 'event_available', color: '#2f6fed', soft: '#e8f0fe', link: '/appointments' },
+  { title: 'New Patient', hint: 'Add a new patient to the system', icon: 'person_add', color: '#16a34a', soft: '#e6f6ec', link: '/patients/new' },
+  { title: 'Schedule Appointment', hint: 'Book a new appointment', icon: 'event_available', color: '#2f6fed', soft: '#e8f0fe', link: '/appointments/new' },
   { title: 'Upload Report', hint: 'Upload patient report', icon: 'upload', color: '#8b5cf6', soft: '#f1eafe', link: '/reports' },
   { title: 'Prescription', hint: 'Create new prescription', icon: 'prescriptions', color: '#f59e0b', soft: '#fff3e0', link: '/pharmacy' },
 ];
