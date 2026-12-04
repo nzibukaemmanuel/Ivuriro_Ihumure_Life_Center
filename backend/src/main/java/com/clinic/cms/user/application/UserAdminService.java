@@ -4,6 +4,7 @@ import com.clinic.cms.common.error.BadRequestException;
 import com.clinic.cms.common.error.BusinessRuleException;
 import com.clinic.cms.common.error.NotFoundException;
 import com.clinic.cms.user.domain.Role;
+import com.clinic.cms.user.domain.StaffDetails;
 import com.clinic.cms.user.domain.User;
 import com.clinic.cms.user.domain.UserStatus;
 import com.clinic.cms.user.infrastructure.RoleRepository;
@@ -34,7 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserAdminService {
 
     static final String ADMIN_ROLE = "ADMINISTRATOR";
-    private static final Set<String> SORTABLE = Set.of("email", "fullName", "createdAt", "status", "lastLoginAt");
+    private static final Set<String> SORTABLE = Set.of("email", "fullName", "createdAt", "status", "lastLoginAt", "staffNumber");
 
     private final UserRepository users;
     private final RoleRepository roles;
@@ -69,8 +70,15 @@ public class UserAdminService {
         return UserView.from(user, clock.instant());
     }
 
+    /** Name and roles only; the staff details already on the account are left as they are. */
     @Transactional
     public UserView update(UUID actorId, UUID targetId, String fullName, Set<String> roleCodes) {
+        return update(actorId, targetId, fullName, roleCodes, null);
+    }
+
+    /** @param details replaces the staff details (null fields clear them); a null object leaves them unchanged */
+    @Transactional
+    public UserView update(UUID actorId, UUID targetId, String fullName, Set<String> roleCodes, StaffDetails details) {
         User target = load(targetId);
         Set<Role> newRoles = resolveRoles(roleCodes);
 
@@ -89,6 +97,9 @@ public class UserAdminService {
             target.replaceRoles(newRoles);
         }
         target.updateProfile(fullName.trim());
+        if (details != null) {
+            target.updateDetails(userService.checkedDetails(details, targetId));
+        }
         target.stampUpdatedBy(actorId);
         events.publishEvent(new UserEvent.Updated(actorId, targetId));
         return UserView.from(target, clock.instant());
@@ -177,7 +188,8 @@ public class UserAdminService {
                         .replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
                 String like = "%" + escaped + "%";
                 all.add(cb.or(cb.like(cb.lower(root.get("email")), like, '\\'),
-                        cb.like(cb.lower(root.get("fullName")), like, '\\')));
+                        cb.like(cb.lower(root.get("fullName")), like, '\\'),
+                        cb.like(cb.lower(root.get("staffNumber")), like, '\\')));
             }
             return cb.and(all.toArray(Predicate[]::new));
         };

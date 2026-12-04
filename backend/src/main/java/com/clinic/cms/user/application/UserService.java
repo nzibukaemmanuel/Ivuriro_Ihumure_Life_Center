@@ -4,6 +4,7 @@ import com.clinic.cms.common.error.BusinessRuleException;
 import com.clinic.cms.common.error.NotFoundException;
 import com.clinic.cms.user.domain.PasswordPolicy;
 import com.clinic.cms.user.domain.Role;
+import com.clinic.cms.user.domain.StaffDetails;
 import com.clinic.cms.user.domain.User;
 import com.clinic.cms.user.infrastructure.RoleRepository;
 import com.clinic.cms.user.infrastructure.UserRepository;
@@ -33,6 +34,7 @@ public class UserService {
             throw new BusinessRuleException("USER_EMAIL_TAKEN", "A user with this email already exists");
         }
         requireStrongPassword(cmd.temporaryPassword(), email);
+        StaffDetails details = checkedDetails(cmd.details(), null);
 
         Set<String> codes = cmd.roleCodes() == null ? Set.of() : cmd.roleCodes();
         List<Role> found = roles.findByCodeIn(codes);
@@ -42,6 +44,7 @@ public class UserService {
 
         User user = new User(email, cmd.fullName().trim(), passwordEncoder.encode(cmd.temporaryPassword()));
         user.replaceRoles(new HashSet<>(found));
+        user.updateDetails(details);
         user.assignClinic(cmd.clinicId());
         if (cmd.actorId() != null) {
             user.stampCreatedBy(cmd.actorId());
@@ -72,6 +75,24 @@ public class UserService {
         }
         requireStrongPassword(newPassword, user.getEmail());
         user.changePassword(passwordEncoder.encode(newPassword), false);
+    }
+
+    /**
+     * Cleans and checks staff details, then makes sure no other account already has the same National ID or
+     * licence number. {@code selfId} is the account being edited (null when creating).
+     */
+    StaffDetails checkedDetails(StaffDetails details, UUID selfId) {
+        StaffDetails d = StaffDetailsRules.check(details);
+        if (d.nationalId() != null && (selfId == null ? users.existsByNationalId(d.nationalId())
+                : users.existsByNationalIdAndIdNot(d.nationalId(), selfId))) {
+            throw new BusinessRuleException("STAFF_NATIONAL_ID_TAKEN", "Another staff account already has this National ID");
+        }
+        String licence = d.professionalLicenseNumber();
+        if (licence != null && (selfId == null ? users.existsByProfessionalLicenseNumber(licence)
+                : users.existsByProfessionalLicenseNumberAndIdNot(licence, selfId))) {
+            throw new BusinessRuleException("STAFF_LICENSE_TAKEN", "Another staff account already has this licence number");
+        }
+        return d;
     }
 
     private void requireStrongPassword(String password, String email) {

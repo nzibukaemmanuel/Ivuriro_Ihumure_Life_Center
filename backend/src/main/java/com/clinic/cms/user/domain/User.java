@@ -17,6 +17,8 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import lombok.Getter;
+import org.hibernate.annotations.Generated;
+import org.hibernate.generator.EventType;
 
 /**
  * A staff account. Never hard-deleted: deactivate instead, because the audit log references users.
@@ -38,6 +40,26 @@ public class User extends AuditableEntity {
 
     @Column(name = "full_name", nullable = false, length = 150)
     private String fullName;
+
+    /** Assigned by the database from a sequence (for example STF-000007). */
+    @Generated(event = EventType.INSERT)
+    @Column(name = "staff_number", nullable = false, insertable = false, updatable = false, length = 20)
+    private String staffNumber;
+
+    @Column(length = 20)
+    private String phone;
+
+    @Column(name = "national_id", length = 20)
+    private String nationalId;
+
+    @Column(name = "job_title", length = 100)
+    private String jobTitle;
+
+    @Column(length = 100)
+    private String department;
+
+    @Column(name = "professional_license_number", length = 50)
+    private String professionalLicenseNumber;
 
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
@@ -127,6 +149,14 @@ public class User extends AuditableEntity {
 
     public void updateProfile(String fullName) {
         this.fullName = fullName;
+    }
+
+    public void updateDetails(StaffDetails d) {
+        this.phone = d.phone();
+        this.nationalId = d.nationalId();
+        this.jobTitle = d.jobTitle();
+        this.department = d.department();
+        this.professionalLicenseNumber = d.professionalLicenseNumber();
     }
 
     public void replaceRoles(Set<Role> newRoles) {

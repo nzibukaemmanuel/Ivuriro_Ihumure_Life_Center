@@ -28,6 +28,14 @@ public interface UserRepository extends JpaRepository<User, UUID>, JpaSpecificat
 
     boolean existsByEmail(String email);
 
+    boolean existsByNationalId(String nationalId);
+
+    boolean existsByNationalIdAndIdNot(String nationalId, UUID id);
+
+    boolean existsByProfessionalLicenseNumber(String number);
+
+    boolean existsByProfessionalLicenseNumberAndIdNot(String number, UUID id);
+
     boolean existsByIdAndStatus(UUID id, UserStatus status);
 
     /**
