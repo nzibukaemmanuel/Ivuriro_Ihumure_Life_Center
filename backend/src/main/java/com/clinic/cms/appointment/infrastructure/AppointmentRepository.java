@@ -12,4 +12,8 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
     /** Appointments of a provider in the given statuses that overlap [from, to). */
     long countByProviderIdAndStatusInAndStartsAtLessThanAndEndsAtGreaterThan(
             UUID providerId, Collection<AppointmentStatus> statuses, Instant to, Instant from);
+
+    /** The appointments of a provider in the given statuses that overlap [from, to). */
+    java.util.List<Appointment> findByProviderIdAndStatusInAndStartsAtLessThanAndEndsAtGreaterThan(
+            UUID providerId, Collection<AppointmentStatus> statuses, Instant to, Instant from);
 }
