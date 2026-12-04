@@ -1,0 +1,164 @@
+<header class="page-head">
+  <div>
+    <h1>Welcome back, {{ welcomeName }}</h1>
+    <p>Here's what's happening with your clinic today.</p>
+  </div>
+  <div class="date-box" aria-label="Selected date">
+    <span>{{ today | date: 'MMMM d, y' }}</span>
+    <span class="material-symbols-outlined">calendar_today</span>
+  </div>
+</header>
+
+<section class="stats" aria-label="Key figures">
+  @for (s of stats; track s.label) {
+    <article class="card stat">
+      <div class="stat-top">
+        <span class="stat-icon" [style.background]="s.soft" [style.color]="s.color">
+          <span class="material-symbols-outlined">{{ s.icon }}</span>
+        </span>
+        <div>
+          <h2>{{ s.label }}</h2>
+          <p class="value">{{ s.value | number }}</p>
+          <p class="change"><span [class]="changeClass(s.changePct)">{{ s.changePct > 0 ? '+' : '' }}{{ s.changePct }}%</span> from last month</p>
+        </div>
+      </div>
+      <app-sparkline [values]="s.trend" [color]="s.color" />
+    </article>
+  }
+</section>
+
+<div class="row row-a">
+  <section class="card" aria-labelledby="h-appts">
+    <div class="card-head">
+      <h2 id="h-appts">Today's Appointments</h2>
+      <a routerLink="/appointments">View all</a>
+    </div>
+    <ul class="timeline">
+      @for (a of appointments; track a.time) {
+        <li>
+          <span class="time">{{ a.time }}</span>
+          <span class="dot" [style.background]="a.color" aria-hidden="true"></span>
+          <span class="who">
+            <strong>{{ a.patient }}</strong>
+            <span>{{ a.reason }}</span>
+          </span>
+          <app-status-pill [label]="a.status" [tone]="a.status === 'Confirmed' ? 'green' : 'blue'" />
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="h-overview">
+    <div class="card-head">
+      <h2 id="h-overview">Appointments Overview</h2>
+      <button type="button" class="select" aria-label="Period: This week">
+        This Week <span class="material-symbols-outlined">keyboard_arrow_down</span>
+      </button>
+    </div>
+    <app-area-chart [labels]="overview.labels" [values]="overview.values" label="Appointments per day this week" />
+    <dl class="summary">
+      @for (m of overview.summary; track m.label) {
+        <div>
+          <dt>{{ m.label }}</dt>
+          <dd>
+            <strong>{{ m.value }}</strong>
+            <span [class]="changeClass(m.changePct)">
+              {{ m.changePct > 0 ? '↑' : '↓' }} {{ m.changePct < 0 ? -m.changePct : m.changePct }}%
+            </span>
+          </dd>
+        </div>
+      }
+    </dl>
+  </section>
+
+  <section class="card" aria-labelledby="h-quick">
+    <div class="card-head"><h2 id="h-quick">Quick Actions</h2></div>
+    <ul class="quick">
+      @for (q of quickActions; track q.title) {
+        <li>
+          <a [routerLink]="q.link">
+            <span class="tile" [style.background]="q.soft" [style.color]="q.color">
+              <span class="material-symbols-outlined">{{ q.icon }}</span>
+            </span>
+            <span class="text">
+              <strong>{{ q.title }}</strong>
+              <span>{{ q.hint }}</span>
+            </span>
+            <span class="material-symbols-outlined chev">chevron_right</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+</div>
+
+<div class="row row-b">
+  <section class="card" aria-labelledby="h-patients">
+    <div class="card-head">
+      <h2 id="h-patients">Recent Patients</h2>
+      <a routerLink="/patients">View all</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Age</th><th>Gender</th><th>Last Visit</th><th>Phone</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          @for (p of patients; track p.name) {
+            <tr>
+              <td class="name"><app-avatar [name]="p.name" [size]="26" shape="square" />{{ p.name }}</td>
+              <td>{{ p.age }}</td>
+              <td>{{ p.gender }}</td>
+              <td>{{ p.lastVisit }}</td>
+              <td>{{ p.phone }}</td>
+              <td><app-status-pill [label]="p.status" tone="green" /></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-doctors">
+    <div class="card-head">
+      <h2 id="h-doctors">Doctor Availability</h2>
+      <a routerLink="/doctors">View all</a>
+    </div>
+    <ul class="doctors">
+      @for (d of doctors; track d.name) {
+        <li>
+          <app-avatar [name]="d.name" [size]="34" />
+          <span class="who">
+            <strong>{{ d.name }}</strong>
+            <span>{{ d.specialty }}</span>
+          </span>
+          <span class="avail">
+            <app-status-pill [label]="d.status" [tone]="doctorTone[d.status]" />
+            <span class="hours">{{ d.hours }}</span>
+          </span>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="h-activity">
+    <div class="card-head">
+      <h2 id="h-activity">Recent Activity</h2>
+      <a routerLink="/reports">View all</a>
+    </div>
+    <ul class="activity">
+      @for (a of activity; track a.title) {
+        <li>
+          <span class="act-icon" [style.background]="a.soft" [style.color]="a.color">
+            <span class="material-symbols-outlined">{{ a.icon }}</span>
+          </span>
+          <span class="text">
+            <strong>{{ a.title }}</strong>
+            <span>{{ a.detail }}</span>
+          </span>
+          <span class="ago">{{ a.ago }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+</div>
