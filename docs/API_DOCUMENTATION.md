@@ -67,7 +67,9 @@ Rules (409): `SELF_DEACTIVATION`, `SELF_ROLE_CHANGE`, `SELF_PASSWORD_RESET`, `LA
 
 Body fields: `firstName`, `lastName`, `sex` (MALE, FEMALE, OTHER), `dateOfBirth` (required); optional `otherNames`, `dobEstimated`, `phone`, `alternativePhone`, `nextOfKinPhone` (any Ugandan format; stored as +256XXXXXXXXX), `email`, `nationalId` (14 letters and digits, upper-cased), `district`, `address`, `nextOfKinName`, `nextOfKinRelationship`, `bloodGroup`. Response adds `id`, `patientNumber` (IIL-000042), `ageYears`, `status`, `createdAt`, `version`.
 
-Errors: 400 `VALIDATION_FAILED` (lists each bad field), 404, 409 `DUPLICATE_NATIONAL_ID`, `PATIENT_ARCHIVED`, `CONCURRENT_UPDATE` (someone saved first: reload and retry). Audit: PATIENT_REGISTERED, PATIENT_UPDATED (names of changed fields only, never values).
+Duplicate check on registration: an existing patient with the same phone and a similar name, or the same date of birth and a similar name (spelling variants and swapped name order match; a shared phone alone does not, because families share phones), stops the registration with 409 `POSSIBLE_DUPLICATE` and `details`: up to 5 matches (`id`, `patientNumber`, name, date of birth, district, masked phone, `status`, `reasons`). After the user confirms it is someone else, send the same request with `"confirmNotDuplicate": true`. Archived patients still count as matches.
+
+Errors: 400 `VALIDATION_FAILED` (lists each bad field), 404, 409 `DUPLICATE_NATIONAL_ID`, `PATIENT_ARCHIVED`, `CONCURRENT_UPDATE` (someone saved first: reload and retry). Audit: PATIENT_REGISTERED, PATIENT_DUPLICATE_WARNING_OVERRIDDEN (number of matches only), PATIENT_UPDATED (names of changed fields only, never values).
 
 ## Audit log
 | Method and path | Permission | Purpose |
