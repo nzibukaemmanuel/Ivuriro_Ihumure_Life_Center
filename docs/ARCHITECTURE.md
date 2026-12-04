@@ -27,3 +27,14 @@ Each module has four layers:
 ## Frontend
 Angular standalone components, lazy-loaded features: `core/` (auth, interceptors, guards, API),
 `shared/` (reusable UI), `layout/` (shell), `features/<module>/`.
+
+## Frontend UI (implemented)
+- Design source: the approved dashboard mockup (sidebar, header, stat cards, appointments, chart,
+  quick actions, patients, doctor availability, activity, footer).
+- `layout/shell` composes `layout/sidebar` and `layout/header` around the routed page; narrow screens
+  turn the sidebar into an overlay. Navigation entries live in `layout/nav-items.ts`.
+- `features/dashboard` renders the page from typed placeholder data (`dashboard.data.ts`), to be
+  replaced by API calls as backend phases ship. Sections without a backend yet route to `features/placeholder`.
+- `shared/charts` (sparkline, area chart) are hand-drawn SVG, so no charting library is needed.
+- Design tokens (colours, font) are CSS variables in `src/styles.scss`. Fonts: Inter and Material Symbols
+  load from Google Fonts for now; self-host them before production (health data pages should not call third parties).
