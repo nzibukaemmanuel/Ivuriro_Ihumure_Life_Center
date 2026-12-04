@@ -1,0 +1,20 @@
+export interface NavItem {
+  label: string;
+  path: string;
+  icon: string; // Material Symbols Outlined name
+  badge?: number;
+}
+
+/** Sidebar entries, in display order. Later phases attach permission checks here. */
+export const NAV_ITEMS: readonly NavItem[] = [
+  { label: 'Dashboard', path: '/dashboard', icon: 'dashboard' },
+  { label: 'Patients', path: '/patients', icon: 'group' },
+  { label: 'Appointments', path: '/appointments', icon: 'calendar_month' },
+  { label: 'Doctors', path: '/doctors', icon: 'person' },
+  { label: 'Reports', path: '/reports', icon: 'description' },
+  { label: 'Billing', path: '/billing', icon: 'paid' },
+  { label: 'Pharmacy', path: '/pharmacy', icon: 'sell' },
+  { label: 'Laboratory', path: '/laboratory', icon: 'science' },
+  { label: 'Messages', path: '/messages', icon: 'chat_bubble', badge: 6 },
+  { label: 'Settings', path: '/settings', icon: 'settings' },
+];
