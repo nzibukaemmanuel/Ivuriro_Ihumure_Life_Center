@@ -1,0 +1,88 @@
+<div class="page-head">
+  <div>
+    <h1>Doctors</h1>
+    <p>Weekly working hours and time off. Times are clinic time (Kampala).</p>
+  </div>
+</div>
+
+<section class="card">
+  <div class="toolbar">
+    <div class="field">
+      <label for="provider">Doctor</label>
+      <select id="provider" [value]="providerId()" (change)="setProvider($any($event.target).value)">
+        @for (p of providers(); track p.id) {
+          <option [value]="p.id">{{ p.fullName }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (providers().length === 0 && !error()) {
+    <p class="empty">No active doctors yet. An administrator can give the Doctor role to a staff account.</p>
+  }
+  @if (notice(); as message) { <p class="banner info" role="status">{{ message }}</p> }
+  @if (warning(); as message) { <p class="banner warn" role="alert">{{ message }}</p> }
+  @if (error(); as message) { <p class="banner error" role="alert">{{ message }}</p> }
+
+  @if (loading()) {
+    <p class="muted">Loading schedule…</p>
+  } @else if (schedule(); as s) {
+    <h2>Weekly hours</h2>
+    @if (canEdit()) {
+      <form (submit)="$event.preventDefault(); saveHours()" novalidate>
+        @if (blocks.length === 0) { <p class="empty">No working hours: this doctor cannot be booked.</p> }
+        @for (b of blocks.controls; track $index; let i = $index) {
+          <div class="block" [formGroup]="b">
+            <div class="field">
+              <label [for]="'day-' + i">Day</label>
+              <select [id]="'day-' + i" formControlName="day">
+                @for (d of weekdays; track d) { <option [value]="d">{{ dayName(d) }}</option> }
+              </select>
+            </div>
+            <div class="field"><label [for]="'start-' + i">From</label><input [id]="'start-' + i" type="time" formControlName="start" /></div>
+            <div class="field"><label [for]="'end-' + i">To</label><input [id]="'end-' + i" type="time" formControlName="end" /></div>
+            <div class="field"><label [for]="'mins-' + i">Slot (min)</label><input [id]="'mins-' + i" type="number" min="5" max="120" step="5" formControlName="slotMinutes" /></div>
+            <button type="button" class="btn small danger" (click)="removeBlock(i)" [attr.aria-label]="'Remove row ' + (i + 1)">Remove</button>
+            @if (rowErrors()[i]; as message) { <span class="err full">{{ message }}</span> }
+          </div>
+        }
+        <div class="form-actions">
+          <button type="button" class="btn" (click)="addBlock()">Add hours</button>
+          <button type="submit" class="btn primary" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save working hours' }}</button>
+        </div>
+      </form>
+    } @else if (!hasHours()) {
+      <p class="empty">No working hours set.</p>
+    } @else {
+      <ul class="plain">
+        @for (b of s.workingHours; track $index) {
+          <li><strong>{{ dayName(b.day) }}</strong> {{ b.start }}–{{ b.end }} <span class="muted">· {{ b.slotMinutes }}-minute visits</span></li>
+        }
+      </ul>
+    }
+
+    <h2>Time off</h2>
+    @if (s.timeOff.length === 0) {
+      <p class="empty">No time off recorded.</p>
+    } @else {
+      <ul class="plain">
+        @for (t of s.timeOff; track t.id) {
+          <li>
+            {{ period(t) }} @if (t.reason) { <span class="muted">· {{ t.reason }}</span> }
+            @if (canEdit()) { <button type="button" class="btn small" (click)="removeTimeOff(t)">Remove</button> }
+          </li>
+        }
+      </ul>
+    }
+
+    @if (canEdit()) {
+      <form class="block" [formGroup]="off" (submit)="$event.preventDefault(); addTimeOff()" novalidate>
+        <div class="field"><label for="off-start">From</label><input id="off-start" type="datetime-local" formControlName="startsAt" /></div>
+        <div class="field"><label for="off-end">To</label><input id="off-end" type="datetime-local" formControlName="endsAt" /></div>
+        <div class="field grow"><label for="off-reason">Reason (optional)</label><input id="off-reason" formControlName="reason" maxlength="200" /></div>
+        <button type="submit" class="btn primary" [disabled]="saving()">Add time off</button>
+        @if (off.touched && off.invalid) { <span class="err full">Choose when the time off starts and ends.</span> }
+      </form>
+    }
+  }
+</section>

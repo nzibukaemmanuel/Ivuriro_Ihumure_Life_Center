@@ -1,0 +1,4 @@
+h2 { font-size: 15px; margin: 20px 0 10px; }
+.block { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 10px; .grow { flex: 1; min-width: 200px; } .full { flex-basis: 100%; } }
+.plain { list-style: none; margin: 0 0 8px; padding: 0; li { padding: 8px 0; border-bottom: 1px solid var(--c-border); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } }
+.form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
