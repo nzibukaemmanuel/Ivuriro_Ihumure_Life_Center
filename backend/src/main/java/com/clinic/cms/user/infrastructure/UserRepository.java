@@ -35,4 +35,7 @@ public interface UserRepository extends JpaRepository<User, UUID>, JpaSpecificat
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select u from User u join u.roles r where r.code = :roleCode and u.status = :status")
     List<User> lockByRoleAndStatus(String roleCode, UserStatus status);
+
+    @Query("select u from User u join u.roles r where r.code = :roleCode and u.status = :status order by lower(u.fullName)")
+    List<User> findByRoleAndStatusOrderByName(String roleCode, UserStatus status);
 }
