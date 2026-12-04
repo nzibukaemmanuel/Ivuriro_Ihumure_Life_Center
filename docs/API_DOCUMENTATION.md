@@ -59,6 +59,16 @@ Rules (409): `SELF_DEACTIVATION`, `SELF_ROLE_CHANGE`, `SELF_PASSWORD_RESET`, `LA
 `USER_EMAIL_TAKEN`, `UNKNOWN_ROLE`, `ROLE_REQUIRED`, `WEAK_PASSWORD`, `DATA_CONFLICT`.
 400: `VALIDATION_FAILED`, `INVALID_SORT`, `INVALID_PARAMETER`, `MALFORMED_REQUEST`.
 
+## Patients
+| Method and path | Permission | Purpose |
+|---|---|---|
+| POST /patients | PATIENT_WRITE | Register a patient. 201 with `Location`. |
+| PUT /patients/{id} | PATIENT_WRITE | Replace the details. Body must carry the `version` last seen. |
+
+Body fields: `firstName`, `lastName`, `sex` (MALE, FEMALE, OTHER), `dateOfBirth` (required); optional `otherNames`, `dobEstimated`, `phone`, `alternativePhone`, `nextOfKinPhone` (any Ugandan format; stored as +256XXXXXXXXX), `email`, `nationalId` (14 letters and digits, upper-cased), `district`, `address`, `nextOfKinName`, `nextOfKinRelationship`, `bloodGroup`. Response adds `id`, `patientNumber` (IIL-000042), `ageYears`, `status`, `createdAt`, `version`.
+
+Errors: 400 `VALIDATION_FAILED` (lists each bad field), 404, 409 `DUPLICATE_NATIONAL_ID`, `PATIENT_ARCHIVED`, `CONCURRENT_UPDATE` (someone saved first: reload and retry). Audit: PATIENT_REGISTERED, PATIENT_UPDATED (names of changed fields only, never values).
+
 ## Audit log
 | Method and path | Permission | Purpose |
 |---|---|---|
