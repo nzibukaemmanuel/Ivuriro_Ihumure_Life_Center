@@ -1,0 +1,126 @@
+<div class="page-head">
+  <div>
+    <h1>Appointments</h1>
+    <p>{{ heading() }}{{ isToday() ? ' · today' : '' }}</p>
+  </div>
+  <div class="head-actions">
+    @if (auth.hasPermission('APPOINTMENT_CHECKIN')) {
+      <a class="btn" routerLink="/appointments/walk-in">
+        <span class="material-symbols-outlined" aria-hidden="true">directions_walk</span>Walk-in
+      </a>
+    }
+    @if (auth.hasPermission('APPOINTMENT_WRITE')) {
+      <a class="btn primary" routerLink="/appointments/new">
+        <span class="material-symbols-outlined" aria-hidden="true">event_available</span>Book appointment
+      </a>
+    }
+  </div>
+</div>
+
+<section class="card">
+  <div class="toolbar">
+    <div class="day-nav" role="group" aria-label="Choose day">
+      <button type="button" class="btn small" (click)="shift(-1)" aria-label="Previous day">‹</button>
+      <input type="date" [value]="day()" (change)="setDay($any($event.target).value)" aria-label="Date" />
+      <button type="button" class="btn small" (click)="shift(1)" aria-label="Next day">›</button>
+    </div>
+    <div class="field">
+      <label for="provider">Doctor</label>
+      <select id="provider" [value]="providerId()" (change)="setProvider($any($event.target).value)">
+        <option value="">All doctors</option>
+        @for (p of providers(); track p.id) {
+          <option [value]="p.id">{{ p.fullName }}</option>
+        }
+      </select>
+    </div>
+    <button type="button" class="btn" (click)="load()" [disabled]="loading()">
+      <span class="material-symbols-outlined" aria-hidden="true">refresh</span>Refresh
+    </button>
+  </div>
+
+  @if (queue(); as q) {
+    <div class="chips" role="group" aria-label="Filter by status">
+      @for (s of statuses; track s) {
+        <button type="button" class="chip" [class.on]="statusFilter() === s" [attr.aria-pressed]="statusFilter() === s" (click)="toggleStatus(s)">
+          {{ label(s) }} <strong>{{ q.counts[s] }}</strong>
+        </button>
+      }
+    </div>
+  }
+
+  @if (notice(); as message) {
+    <p class="banner info" role="status">{{ message }}</p>
+  }
+  @if (error(); as message) {
+    <p class="banner error" role="alert">{{ message }}</p>
+  }
+  @if (queue()?.truncated) {
+    <p class="banner warn">This day has more appointments than can be shown here. Filter by doctor to see the rest.</p>
+  }
+
+  @if (queue(); as q) {
+    @if (visible().length === 0) {
+      <p class="empty">{{ q.entries.length === 0 ? 'No appointments on this day.' : 'No appointments with this status.' }}</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Status</th><th>Reason</th><th><span class="sr-only">Actions</span></th></tr>
+          </thead>
+          <tbody>
+            @for (a of visible(); track a.id) {
+              <tr>
+                <td class="nowrap">{{ time(a.startsAt) }}–{{ time(a.endsAt) }}</td>
+                <td>
+                  @if (auth.hasPermission('PATIENT_READ')) {
+                    <a class="who" [routerLink]="['/patients', a.patient.id]"><span><strong>{{ a.patient.fullName }}</strong><small>{{ a.patient.patientNumber }}</small></span></a>
+                  } @else {
+                    <span class="who"><span><strong>{{ a.patient.fullName }}</strong><small>{{ a.patient.patientNumber }}</small></span></span>
+                  }
+                </td>
+                <td>{{ a.provider.fullName }}</td>
+                <td>
+                  <app-status-pill [label]="label(a.status)" [tone]="tone(a.status)" />
+                  @if (a.source === 'WALK_IN') { <small class="tag">Walk-in</small> }
+                  @if (a.status === 'CHECKED_IN' && a.checkedInAt) { <small class="tag">since {{ time(a.checkedInAt) }}</small> }
+                </td>
+                <td class="reason">{{ a.reason ?? '—' }}</td>
+                <td class="actions">
+                  @if (canCheckIn(a)) {
+                    <button type="button" class="btn small primary" [disabled]="working() === a.id" (click)="checkIn(a)">Check in</button>
+                  }
+                  @if (canNoShow(a)) {
+                    <button type="button" class="btn small" [disabled]="working() === a.id" (click)="noShow(a)">No-show</button>
+                  }
+                  @if (canMove(a)) {
+                    <a class="btn small" [routerLink]="['/appointments', a.id, 'reschedule']">Reschedule</a>
+                  }
+                  @if (canCancel(a)) {
+                    <button type="button" class="btn small danger" [disabled]="working() === a.id" (click)="startCancel(a)">Cancel</button>
+                  }
+                </td>
+              </tr>
+              @if (cancelling() === a.id) {
+                <tr class="cancel-row">
+                  <td colspan="6">
+                    <form class="cancel" (submit)="$event.preventDefault(); confirmCancel(a)" novalidate>
+                      <div class="field grow">
+                        <label [for]="'reason-' + a.id">Why is this appointment being cancelled? (kept on the record)</label>
+                        <input [id]="'reason-' + a.id" [formControl]="reason" maxlength="300" placeholder="e.g. Patient called to cancel" />
+                        @if (reason.touched && reason.invalid) { <span class="err">A reason is required.</span> }
+                      </div>
+                      <button type="submit" class="btn danger" [disabled]="working() === a.id">Cancel appointment</button>
+                      <button type="button" class="btn" (click)="cancelling.set(null)">Keep it</button>
+                    </form>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  } @else if (loading()) {
+    <p class="empty">Loading appointments…</p>
+  }
+</section>
