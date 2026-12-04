@@ -6,3 +6,6 @@ backend/target/
 frontend/node_modules/
 frontend/dist/
 frontend/.angular/
+
+# Local development settings (contain passwords)
+backend/config/
