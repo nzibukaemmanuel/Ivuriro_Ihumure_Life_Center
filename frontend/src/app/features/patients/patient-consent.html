@@ -1,0 +1,73 @@
+<section class="card">
+  <h2>Consent</h2>
+  @if (error(); as message) {
+    <p class="banner error" role="alert">{{ message }}</p>
+  }
+
+  @if (summary(); as s) {
+    <ul class="rows">
+      @for (c of s.current; track c.consentType) {
+        <li>
+          <span>
+            <strong>{{ title(c.consentType) }}</strong>
+            @if (c.since) { <small>since {{ c.since | date: 'd MMM y' }}@if (c.givenBy && c.givenBy !== 'PATIENT') { , given by {{ label(c.givenBy).toLowerCase() }} }</small> }
+          </span>
+          <app-status-pill [label]="label(c.status)" [tone]="tone(c.status)" />
+        </li>
+      }
+    </ul>
+
+    @if (canWrite()) {
+      <form class="inline" [formGroup]="form" (ngSubmit)="save()" novalidate aria-label="Record consent">
+        <div class="field">
+          <label for="consentType">Consent for</label>
+          <select id="consentType" formControlName="consentType">
+            <option value="DATA_PROCESSING">Use of personal data</option>
+            <option value="CROSS_BORDER_STORAGE">Storage outside Uganda</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="decision">Decision</label>
+          <select id="decision" formControlName="decision">
+            <option value="GRANT">Grant</option>
+            <option value="WITHDRAW">Withdraw</option>
+            <option value="DECLINE">Decline</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="givenBy">Given by</label>
+          <select id="givenBy" formControlName="givenBy">
+            @if (!isMinor()) { <option value="PATIENT">The patient</option> }
+            <option value="GUARDIAN">Parent or guardian</option>
+            <option value="REPRESENTATIVE">Representative</option>
+          </select>
+        </div>
+        @if (needsNote()) {
+          <div class="field grow">
+            <label for="note">Who? (name and relationship)</label>
+            <input id="note" formControlName="note" maxlength="300" />
+          </div>
+        }
+        <button type="submit" class="btn small primary" [disabled]="busy()">Record</button>
+      </form>
+    }
+
+    @if (s.history.length > 0) {
+      <details>
+        <summary>History ({{ s.history.length }})</summary>
+        <ul class="rows history">
+          @for (h of s.history; track h.id) {
+            <li>
+              <span>
+                {{ title(h.consentType) }}: <strong>{{ h.granted ? 'granted' : 'not granted' }}</strong>
+                by {{ label(h.givenBy).toLowerCase() }}
+                @if (h.note) { ({{ h.note }}) }
+              </span>
+              <small>{{ h.recordedAt | date: 'd MMM y, HH:mm' }}</small>
+            </li>
+          }
+        </ul>
+      </details>
+    }
+  }
+</section>

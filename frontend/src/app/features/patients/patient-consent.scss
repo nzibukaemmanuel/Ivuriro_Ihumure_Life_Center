@@ -1,0 +1,14 @@
+.rows {
+  display: grid; margin-bottom: 12px;
+  li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--c-border); }
+  li:last-child { border-bottom: 0; }
+  li > span { display: grid; gap: 2px; }
+  small { color: var(--c-text-2); font-size: 12px; }
+}
+
+.inline {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding-top: 12px; border-top: 1px dashed var(--c-border);
+  .grow { flex: 1; min-width: 200px; }
+}
+
+details { margin-top: 12px; font-size: 13px; summary { cursor: pointer; color: var(--c-primary); } .history { margin-top: 8px; margin-bottom: 0; } }
