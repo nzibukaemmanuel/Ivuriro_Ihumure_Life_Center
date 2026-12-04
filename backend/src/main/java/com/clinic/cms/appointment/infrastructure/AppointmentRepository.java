@@ -1,8 +1,15 @@
 package com.clinic.cms.appointment.infrastructure;
 
 import com.clinic.cms.appointment.domain.Appointment;
+import com.clinic.cms.appointment.domain.AppointmentStatus;
+import java.time.Instant;
+import java.util.Collection;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface AppointmentRepository extends JpaRepository<Appointment, UUID> {
+
+    /** Appointments of a provider in the given statuses that overlap [from, to). */
+    long countByProviderIdAndStatusInAndStartsAtLessThanAndEndsAtGreaterThan(
+            UUID providerId, Collection<AppointmentStatus> statuses, Instant to, Instant from);
 }
