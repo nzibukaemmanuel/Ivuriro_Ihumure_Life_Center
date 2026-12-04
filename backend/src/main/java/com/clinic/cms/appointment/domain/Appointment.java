@@ -1,0 +1,94 @@
+package com.clinic.cms.appointment.domain;
+
+import com.clinic.cms.common.domain.AuditableEntity;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
+import java.time.Instant;
+import java.util.UUID;
+import lombok.Getter;
+
+/**
+ * One patient seeing one provider for one period. The database refuses overlapping appointments for the
+ * same provider or the same patient, so double-booking cannot happen even when two people book at once.
+ */
+@Getter
+@Entity
+@Table(name = "appointments")
+public class Appointment extends AuditableEntity {
+
+    @Column(name = "patient_id", nullable = false, updatable = false)
+    private UUID patientId;
+
+    @Column(name = "provider_id", nullable = false)
+    private UUID providerId;
+
+    @Column(name = "starts_at", nullable = false)
+    private Instant startsAt;
+
+    @Column(name = "ends_at", nullable = false)
+    private Instant endsAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10, updatable = false)
+    private AppointmentSource source;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 12)
+    private AppointmentStatus status = AppointmentStatus.SCHEDULED;
+
+    @Column(length = 300)
+    private String reason;
+
+    @Column(name = "cancel_reason", length = 300)
+    private String cancelReason;
+
+    @Column(name = "cancelled_at")
+    private Instant cancelledAt;
+
+    @Column(name = "cancelled_by")
+    private UUID cancelledBy;
+
+    @Column(name = "checked_in_at")
+    private Instant checkedInAt;
+
+    @Column(name = "checked_in_by")
+    private UUID checkedInBy;
+
+    @Column(name = "created_by")
+    private UUID createdBy;
+
+    @Column(name = "updated_by")
+    private UUID updatedBy;
+
+    @Version
+    private long version;
+
+    protected Appointment() {
+        // for JPA
+    }
+
+    public Appointment(UUID patientId, UUID providerId, Instant startsAt, Instant endsAt, AppointmentSource source,
+                       String reason, UUID actorId) {
+        this.patientId = patientId;
+        this.providerId = providerId;
+        this.startsAt = startsAt;
+        this.endsAt = endsAt;
+        this.source = source;
+        this.reason = reason == null || reason.isBlank() ? null : reason.trim();
+        this.createdBy = actorId;
+        this.updatedBy = actorId;
+    }
+
+    /** Frees the slot. The reason is validated by the service; the database refuses a cancellation without one. */
+    public void cancel(String reason, UUID actorId) {
+        this.status = AppointmentStatus.CANCELLED;
+        this.cancelReason = reason == null || reason.isBlank() ? null : reason.trim();
+        this.cancelledAt = Instant.now();
+        this.cancelledBy = actorId;
+        this.updatedBy = actorId;
+    }
+}
