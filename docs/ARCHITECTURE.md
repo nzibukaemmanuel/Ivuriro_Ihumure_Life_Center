@@ -60,3 +60,8 @@ Angular standalone components, lazy-loaded features: `core/` (auth, interceptors
 - Status filter chips work on the loaded day, so counts stay correct. There is no polling: staff press Refresh.
 - Buttons follow permissions (check-in/no-show: `APPOINTMENT_CHECKIN`; book/move/cancel: `APPOINTMENT_WRITE`; schedule editing: `SCHEDULE_WRITE`); the server remains the real gate.
 - Adding time off that overlaps booked visits does not touch them; the screen warns how many are affected so staff can contact patients.
+
+## Frontend staff accounts (implemented)
+- `features/users/`: staff list (`/users`), add (`/users/new`) and edit (`/users/:id/edit`). Routes use `permissionGuard('USER_READ' | 'USER_WRITE')` and the sidebar shows "Staff" only to holders of `USER_READ`. Only the Administrator holds these permissions; the server enforces this regardless of what the screens show.
+- Creating an account suggests a random temporary password (shown once after creation, to hand over in person). The new person must change it at first sign-in.
+- An administrator cannot deactivate or reset their own account (the server refuses too), and the last active administrator cannot be removed.
