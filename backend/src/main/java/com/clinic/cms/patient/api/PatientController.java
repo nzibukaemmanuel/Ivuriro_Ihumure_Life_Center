@@ -64,6 +64,20 @@ class PatientController {
         return service.update(actor(jwt), id, body.version(), body.toDetails());
     }
 
+    /** Administrators only (PATIENT_ARCHIVE). Archived patients disappear from everyday lists but are never deleted. */
+    @PostMapping("/{id}/archive")
+    @PreAuthorize("hasAuthority('PATIENT_ARCHIVE')")
+    PatientView archive(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
+                        @Valid @RequestBody ArchivePatientRequest body) {
+        return service.archive(actor(jwt), id, body.reason());
+    }
+
+    @PostMapping("/{id}/restore")
+    @PreAuthorize("hasAuthority('PATIENT_ARCHIVE')")
+    PatientView restore(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        return service.restore(actor(jwt), id);
+    }
+
     private static UUID actor(Jwt jwt) {
         return UUID.fromString(jwt.getSubject());
     }
