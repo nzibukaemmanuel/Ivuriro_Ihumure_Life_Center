@@ -2,6 +2,7 @@ package com.clinic.cms.audit.application;
 
 import com.clinic.cms.appointment.application.AppointmentEvent;
 import com.clinic.cms.appointment.application.ScheduleEvent;
+import com.clinic.cms.billing.application.BillingEvent;
 import com.clinic.cms.auth.application.AuthEvent;
 import com.clinic.cms.patient.application.PatientEvent;
 import com.clinic.cms.user.application.UserEvent;
@@ -24,6 +25,7 @@ class AuditEventListener {
     private static final String PATIENT = "PATIENT";
     private static final String PROVIDER = "PROVIDER";
     private static final String APPOINTMENT = "APPOINTMENT";
+    private static final String BILLING_ENTRY = "BILLING_ENTRY";
 
     private final AuditService audit;
 
@@ -140,6 +142,28 @@ class AuditEventListener {
                     audit.record("APPOINTMENT_CANCELLED", e.actorId(), APPOINTMENT, e.appointmentId(), null, null);
             case AppointmentEvent.NoShow e ->
                     audit.record("APPOINTMENT_NO_SHOW", e.actorId(), APPOINTMENT, e.appointmentId(), null, null);
+        }
+    }
+
+    @EventListener
+    void on(BillingEvent event) {
+        switch (event) {
+            case BillingEvent.ChargeAdded e ->
+                    audit.record("CHARGE_ADDED", e.actorId(), BILLING_ENTRY, e.entryId(), null,
+                            Map.of("patientId", e.patientId().toString(), "amountUgx", Long.toString(e.amountUgx())));
+            case BillingEvent.PaymentRecorded e ->
+                    audit.record("PAYMENT_RECORDED", e.actorId(), BILLING_ENTRY, e.entryId(), null,
+                            Map.of("patientId", e.patientId().toString(), "amountUgx", Long.toString(e.amountUgx()),
+                                    "method", e.method().name()));
+            case BillingEvent.Reversed e ->
+                    audit.record("BILLING_ENTRY_REVERSED", e.actorId(), BILLING_ENTRY, e.entryId(), null,
+                            Map.of("patientId", e.patientId().toString(), "reverses", e.originalId().toString(),
+                                    "type", e.type().name(), "amountUgx", Long.toString(e.amountUgx())));
+            case BillingEvent.AccountViewed e ->
+                    audit.record("BILLING_ACCOUNT_VIEWED", e.actorId(), PATIENT, e.patientId(), null, null);
+            case BillingEvent.DebtorsListed e ->
+                    audit.record("DEBTORS_LISTED", e.actorId(), BILLING_ENTRY, null, null,
+                            Map.of("results", Integer.toString(e.resultCount())));
         }
     }
 

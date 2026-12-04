@@ -1,0 +1,23 @@
+package com.clinic.cms.billing.application;
+
+import com.clinic.cms.billing.domain.EntryType;
+import com.clinic.cms.billing.domain.PaymentMethod;
+import java.util.UUID;
+
+/** Money events published for the audit module. Ids, amounts and codes only; never descriptions, references or names. */
+public sealed interface BillingEvent {
+
+    record ChargeAdded(UUID actorId, UUID entryId, UUID patientId, long amountUgx) implements BillingEvent { }
+
+    record PaymentRecorded(UUID actorId, UUID entryId, UUID patientId, long amountUgx, PaymentMethod method)
+            implements BillingEvent { }
+
+    record Reversed(UUID actorId, UUID entryId, UUID originalId, UUID patientId, EntryType type, long amountUgx)
+            implements BillingEvent { }
+
+    /** Someone opened one patient's account (it shows a name and what they owe, so the read is recorded). */
+    record AccountViewed(UUID actorId, UUID patientId) implements BillingEvent { }
+
+    /** Someone listed who owes money. How many rows, never who. */
+    record DebtorsListed(UUID actorId, int resultCount) implements BillingEvent { }
+}
