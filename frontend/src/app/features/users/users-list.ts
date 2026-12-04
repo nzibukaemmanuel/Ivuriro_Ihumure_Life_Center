@@ -6,6 +6,7 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Observable, debounceTime, distinctUntilChanged } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
+import { RowMenu, RowMenuItem } from '../../shared/ui/row-menu';
 import { StatusPill } from '../../shared/ui/status-pill';
 import { Page } from '../patients/patient.models';
 import { describeError } from '../patients/patient.service';
@@ -16,7 +17,7 @@ import { UserService, generatePassword } from './user.service';
 /** Staff accounts: find, edit roles, deactivate or re-activate, and issue a new temporary password. */
 @Component({
   selector: 'app-users-list',
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, StatusPill],
+  imports: [ReactiveFormsModule, DatePipe, StatusPill, RowMenu, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './users-list.html',
   styleUrls: ['../patients/patients.scss', './users.scss'],
@@ -78,6 +79,17 @@ export class UsersList {
 
   protected roleLabel(code: string): string {
     return this.roleNames().get(code) ?? code;
+  }
+
+  /** What the signed-in person may do with this account: nothing without USER_WRITE, and never to themselves. */
+  protected menu(u: UserAccount): RowMenuItem[] {
+    if (!this.auth.hasPermission('USER_WRITE')) return [];
+    const items: RowMenuItem[] = [{ label: 'Edit', link: ['/users', u.id, 'edit'] }];
+    if (!this.isMe(u)) {
+      items.push({ label: 'Reset password', action: () => this.startReset(u), disabled: this.working() === u.id });
+      items.push({ label: u.status === 'ACTIVE' ? 'Deactivate' : 'Activate', action: () => this.toggle(u), danger: u.status === 'ACTIVE', disabled: this.working() === u.id });
+    }
+    return items;
   }
 
   protected isMe(u: UserAccount): boolean {

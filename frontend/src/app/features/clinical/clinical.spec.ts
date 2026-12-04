@@ -1,7 +1,7 @@
 import { HttpTestingController } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AuthService } from '../../core/auth/auth.service';
-import { configure } from '../patients/patients.testing';
+import { configure, menuLabels } from '../patients/patients.testing';
 import { Assessment, Consultation, Visit } from './clinical.models';
 import { ClinicalService } from './clinical.service';
 import { ConsultationPanel } from './consultation-panel';
@@ -43,10 +43,12 @@ describe('ClinicalService', () => {
 });
 
 describe('VisitsQueue', () => {
+  let queueFixture: ComponentFixture<unknown>;
   function setup(permissions: string[], visits: Visit[]) {
     configure(permissions);
     const http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(VisitsQueue);
+    queueFixture = fixture;
     fixture.detectChanges();
     http.expectOne((r) => r.url === '/api/v1/visits').flush(visits);
     fixture.detectChanges();
@@ -57,12 +59,12 @@ describe('VisitsQueue', () => {
     const el = setup(['CLINICAL_READ', 'TRIAGE_WRITE'], [{ ...VISIT, status: 'WAITING', latest: null, history: [] }]);
     expect(el.textContent).toContain('Grace Akello');
     expect(el.textContent).toContain('Waiting for vitals');
-    expect(el.querySelector('tbody a.btn')?.textContent?.trim()).toBe('Take vitals');
+    expect(menuLabels(queueFixture)[0]).toEqual(['Take vitals']);
   });
 
   it('offers a doctor "See patient" once vitals are done', () => {
     const el = setup(['CLINICAL_READ'], [VISIT]);
-    expect(el.querySelector('tbody a.btn')?.textContent?.trim()).toBe('See patient');
+    expect(menuLabels(queueFixture)[0]).toEqual(['See patient']);
   });
 
   it('says so when nobody has been checked in', () => {

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { clinicTime } from '../../core/clinic-time';
 import { AuthService } from '../../core/auth/auth.service';
+import { RowMenu, RowMenuItem } from '../../shared/ui/row-menu';
 import { StatusPill, PillTone } from '../../shared/ui/status-pill';
 import { describeError } from '../patients/patient.service';
 import { PRIORITY_LABELS, Priority, STATUS_LABELS, Visit, VisitStatus } from './clinical.models';
@@ -10,7 +11,7 @@ import { ClinicalService } from './clinical.service';
 /** Today's patients at the clinic, most urgent first: the nurse takes vitals from here, the doctor picks who to see. */
 @Component({
   selector: 'app-visits-queue',
-  imports: [RouterLink, StatusPill],
+  imports: [StatusPill, RowMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './visits-queue.html',
   styleUrls: ['../patients/patients.scss', '../users/users.scss', './clinical.scss'],
@@ -59,6 +60,12 @@ export class VisitsQueue {
 
   protected priorityTone(p: Priority): PillTone {
     return p === 'EMERGENCY' ? 'orange' : p === 'URGENT' ? 'orange' : 'gray';
+  }
+
+  protected menu(v: Visit): RowMenuItem[] {
+    const items: RowMenuItem[] = [{ label: this.actionLabel(v), link: ['/visits', v.id] }];
+    if (this.auth.hasPermission('PATIENT_READ')) items.push({ label: 'Patient record', link: ['/patients', v.patient.id] });
+    return items;
   }
 
   protected actionLabel(v: Visit): string {

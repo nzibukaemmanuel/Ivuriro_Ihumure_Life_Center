@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
+import { RowMenu, RowMenuItem } from '../../shared/ui/row-menu';
 import { StatusPill } from '../../shared/ui/status-pill';
 import { describeError } from '../patients/patient.service';
 import { Account, Entry, METHOD_LABELS, PaymentMethod, TYPE_LABELS, ugx } from './billing.models';
@@ -14,7 +15,7 @@ const MAX_AMOUNT = 100_000_000;
 /** One patient's account: what they owe, the full history, and (for the accountant) recording charges and payments. */
 @Component({
   selector: 'app-account',
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, StatusPill],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe, StatusPill, RowMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './account.html',
   styleUrls: ['../patients/patients.scss', '../users/users.scss', './billing.scss'],
@@ -78,6 +79,10 @@ export class AccountPage {
 
   protected needsReference(): boolean {
     return this.paymentForm.controls.method.value !== 'CASH';
+  }
+
+  protected menu(e: Entry): RowMenuItem[] {
+    return this.canReverse(e) ? [{ label: 'Reverse entry', action: () => this.startReverse(e), danger: true, disabled: this.working() }] : [];
   }
 
   protected canReverse(e: Entry): boolean {

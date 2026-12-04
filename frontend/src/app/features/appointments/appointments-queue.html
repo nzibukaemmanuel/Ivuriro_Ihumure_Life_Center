@@ -65,7 +65,7 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Status</th><th>Reason</th><th><span class="sr-only">Actions</span></th></tr>
+            <tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Status</th><th>Reason</th><th class="action-col">Action</th></tr>
           </thead>
           <tbody>
             @for (a of visible(); track a.id) {
@@ -85,20 +85,7 @@
                   @if (a.status === 'CHECKED_IN' && a.checkedInAt) { <small class="tag">since {{ time(a.checkedInAt) }}</small> }
                 </td>
                 <td class="reason">{{ a.reason ?? '—' }}</td>
-                <td class="actions">
-                  @if (canCheckIn(a)) {
-                    <button type="button" class="btn small primary" [disabled]="working() === a.id" (click)="checkIn(a)">Check in</button>
-                  }
-                  @if (canNoShow(a)) {
-                    <button type="button" class="btn small" [disabled]="working() === a.id" (click)="noShow(a)">No-show</button>
-                  }
-                  @if (canMove(a)) {
-                    <a class="btn small" [routerLink]="['/appointments', a.id, 'reschedule']">Reschedule</a>
-                  }
-                  @if (canCancel(a)) {
-                    <button type="button" class="btn small danger" [disabled]="working() === a.id" (click)="startCancel(a)">Cancel</button>
-                  }
-                </td>
+                <td class="actions"><app-row-menu [items]="menu(a)" [label]="'Actions for ' + a.patient.fullName" /></td>
               </tr>
               @if (cancelling() === a.id) {
                 <tr class="cancel-row">

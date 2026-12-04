@@ -75,3 +75,6 @@ Angular standalone components, lazy-loaded features: `core/` (auth, interceptors
 - `features/users/`: staff list (`/users`), add (`/users/new`) and edit (`/users/:id/edit`). Routes use `permissionGuard('USER_READ' | 'USER_WRITE')` and the sidebar shows "Staff" only to holders of `USER_READ`. Only the Administrator holds these permissions; the server enforces this regardless of what the screens show.
 - Creating an account suggests a random temporary password (shown once after creation, to hand over in person). The new person must change it at first sign-in.
 - An administrator cannot deactivate or reset their own account (the server refuses too), and the last active administrator cannot be removed.
+
+## Table row actions
+Every table ends with an "Action" column holding a kebab menu (`shared/ui/row-menu.ts`). Each screen builds the menu items from the signed-in user's permissions (`menu(row)`), and a row with no permitted action shows no button. The menu is a convenience only: the backend still enforces every permission.

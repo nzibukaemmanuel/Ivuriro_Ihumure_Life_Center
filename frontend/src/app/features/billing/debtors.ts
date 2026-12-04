@@ -1,18 +1,20 @@
+import { AuthService } from '../../core/auth/auth.service';
 import { PAGE_SIZE } from '../../core/paging';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { RowMenu, RowMenuItem } from '../../shared/ui/row-menu';
 import { PatientPicker } from '../appointments/patient-picker';
 import { PatientSummary } from '../patients/patient.models';
 import { describeError } from '../patients/patient.service';
-import { Debtors, ugx } from './billing.models';
+import { Debtor, Debtors, ugx } from './billing.models';
 import { BillingService } from './billing.service';
 
 
 /** Who owes the clinic money, largest debt first, plus a way to open any patient's account. */
 @Component({
   selector: 'app-debtors',
-  imports: [RouterLink, DatePipe, PatientPicker],
+  imports: [RouterLink, DatePipe, PatientPicker, RowMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './debtors.html',
   styleUrls: ['../patients/patients.scss', '../users/users.scss', './billing.scss'],
@@ -20,6 +22,7 @@ import { BillingService } from './billing.service';
 export class DebtorsPage {
   private readonly billing = inject(BillingService);
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
 
   protected readonly page = signal(0);
   protected readonly result = signal<Debtors | null>(null);
@@ -49,6 +52,12 @@ export class DebtorsPage {
   protected go(delta: number): void {
     this.page.update((p) => p + delta);
     this.load();
+  }
+
+  protected menu(d: Debtor): RowMenuItem[] {
+    const items: RowMenuItem[] = [{ label: 'Open account', link: ['/billing/patients', d.patientId] }];
+    if (this.auth.hasPermission('PATIENT_READ')) items.push({ label: 'Patient record', link: ['/patients', d.patientId] });
+    return items;
   }
 
   protected open(p: PatientSummary): void {

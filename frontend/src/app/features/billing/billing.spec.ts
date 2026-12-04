@@ -1,6 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { configure, page } from '../patients/patients.testing';
+import { configure, menuAction, menuLabels, page } from '../patients/patients.testing';
 import { AccountPage } from './account';
 import { Account, Debtors, Entry, ugx } from './billing.models';
 import { BillingService } from './billing.service';
@@ -88,7 +88,7 @@ describe('AccountPage', () => {
     http.expectOne('/api/v1/billing/patients/p1').flush(account);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    const button = (text: string) => [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === text) as HTMLButtonElement | undefined;
+    const button = (text: string) => ([...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === text) as HTMLButtonElement | undefined) ?? (menuAction(fixture, text) as HTMLButtonElement | undefined);
     const type = (selector: string, value: string) => {
       const input = el.querySelector(selector) as HTMLInputElement;
       input.value = value;
@@ -109,17 +109,17 @@ describe('AccountPage', () => {
   });
 
   it('gives a read-only viewer no forms and no reverse buttons', () => {
-    const { el, button } = setup(['BILLING_READ']);
+    const { el, fixture } = setup(['BILLING_READ']);
     expect(el.textContent).not.toContain('Add a charge');
     expect(el.textContent).not.toContain('Record a payment');
-    expect(button('Reverse')).toBeUndefined();
+    expect(menuLabels(fixture).flat()).toEqual([]);
   });
 
   it('offers the accountant both forms and a reverse button per live entry', () => {
-    const { el } = setup(['BILLING_READ', 'BILLING_WRITE']);
+    const { el, fixture } = setup(['BILLING_READ', 'BILLING_WRITE']);
     expect(el.textContent).toContain('Add a charge');
     expect(el.textContent).toContain('Record a payment');
-    expect([...el.querySelectorAll('button')].filter((b) => b.textContent?.trim() === 'Reverse').length).toBe(2);
+    expect(menuLabels(fixture)).toEqual([['Reverse entry'], ['Reverse entry']]);
   });
 
   it('does not offer to reverse something already reversed, or a reversal', () => {
@@ -127,8 +127,8 @@ describe('AccountPage', () => {
       ...ACCOUNT,
       entries: [{ ...PAYMENT, id: 'e3', type: 'PAYMENT_REVERSAL', reversesId: 'e2' }, { ...PAYMENT, reversed: true }, CHARGE],
     };
-    const { el } = setup(['BILLING_READ', 'BILLING_WRITE'], reversed);
-    expect([...el.querySelectorAll('button')].filter((b) => b.textContent?.trim() === 'Reverse').length).toBe(1);
+    const { fixture } = setup(['BILLING_READ', 'BILLING_WRITE'], reversed);
+    expect(menuLabels(fixture).flat()).toEqual(['Reverse entry']);
   });
 
   it('refuses a mobile money payment with no reference without calling the server', () => {
@@ -173,7 +173,7 @@ describe('AccountPage', () => {
 
   it('asks for a reason before reversing', () => {
     const { fixture, http, el, button } = setup(['BILLING_READ', 'BILLING_WRITE']);
-    button('Reverse')!.click();
+    button('Reverse entry')!.click();
     fixture.detectChanges();
     button('Reverse this entry')!.click();
     fixture.detectChanges();

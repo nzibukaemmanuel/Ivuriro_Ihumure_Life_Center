@@ -22,7 +22,7 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Arrived</th><th>Patient</th><th>Reason</th><th>Priority</th><th>Status</th><th>Doctor</th><th><span class="sr-only">Open</span></th></tr>
+            <tr><th>Arrived</th><th>Patient</th><th>Reason</th><th>Priority</th><th>Status</th><th>Doctor</th><th class="action-col">Action</th></tr>
           </thead>
           <tbody>
             @for (v of list; track v.id) {
@@ -38,7 +38,7 @@
                 <td><app-status-pill [label]="priorityLabel(v.priority)" [tone]="priorityTone(v.priority)" /></td>
                 <td><app-status-pill [label]="statusLabel(v.status)" [tone]="statusTone(v.status)" /></td>
                 <td>{{ v.provider.fullName }}</td>
-                <td class="actions"><a class="btn small" [routerLink]="['/visits', v.id]">{{ actionLabel(v) }}</a></td>
+                <td class="actions"><app-row-menu [items]="menu(v)" [label]="'Actions for ' + v.patient.fullName" /></td>
               </tr>
             }
           </tbody>

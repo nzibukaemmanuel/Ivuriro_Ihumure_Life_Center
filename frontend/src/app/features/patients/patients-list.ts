@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { Avatar } from '../../shared/ui/avatar';
+import { RowMenu, RowMenuItem } from '../../shared/ui/row-menu';
 import { StatusPill } from '../../shared/ui/status-pill';
 import { Page, PatientQuery, PatientStatus, PatientSummary } from './patient.models';
 import { PatientService, describeError } from './patient.service';
@@ -13,7 +14,7 @@ import { PatientService, describeError } from './patient.service';
 
 @Component({
   selector: 'app-patients-list',
-  imports: [ReactiveFormsModule, RouterLink, Avatar, StatusPill],
+  imports: [ReactiveFormsModule, RouterLink, Avatar, StatusPill, RowMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './patients-list.html',
   styleUrls: ['./patients.scss', './patients-list.scss'],
@@ -79,6 +80,14 @@ export class PatientsList {
         this.error.set(describeError(e, 'Could not load patients.'));
       },
     });
+  }
+
+  /** Open the record for anyone who can see this list; edit and billing only for those allowed. */
+  protected menu(p: PatientSummary): RowMenuItem[] {
+    const items: RowMenuItem[] = [{ label: 'Open record', link: ['/patients', p.id] }];
+    if (p.status === 'ACTIVE' && this.auth.hasPermission('PATIENT_WRITE')) items.push({ label: 'Edit details', link: ['/patients', p.id, 'edit'] });
+    if (this.auth.hasPermission('BILLING_READ')) items.push({ label: 'Billing account', link: ['/billing/patients', p.id] });
+    return items;
   }
 
   protected fullName(p: PatientSummary): string {

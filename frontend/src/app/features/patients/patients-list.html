@@ -36,7 +36,7 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Patient</th><th>Age / sex</th><th>Phone</th><th>District</th><th>Status</th></tr>
+            <tr><th>Patient</th><th>Age / sex</th><th>Phone</th><th>District</th><th>Status</th><th class="action-col">Action</th></tr>
           </thead>
           <tbody>
             @for (p of r.content; track p.id) {
@@ -51,6 +51,7 @@
                 <td>{{ p.phone ?? '—' }}</td>
                 <td>{{ p.district ?? '—' }}</td>
                 <td><app-status-pill [label]="p.status === 'ACTIVE' ? 'Active' : 'Archived'" [tone]="p.status === 'ACTIVE' ? 'green' : 'gray'" /></td>
+                <td class="actions"><app-row-menu [items]="menu(p)" [label]="'Actions for ' + fullName(p)" /></td>
               </tr>
             }
           </tbody>

@@ -97,7 +97,7 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>When</th><th>What</th><th>Details</th><th class="num">Amount</th><th>Recorded by</th><th><span class="sr-only">Actions</span></th></tr>
+            <tr><th>When</th><th>What</th><th>Details</th><th class="num">Amount</th><th>Recorded by</th><th class="action-col">Action</th></tr>
           </thead>
           <tbody>
             @for (e of a.entries; track e.id) {
@@ -116,11 +116,7 @@
                   {{ e.type === 'PAYMENT' || e.type === 'CHARGE_REVERSAL' ? '−' : '' }}{{ ugx(e.amountUgx) }}
                 </td>
                 <td>{{ e.recordedBy ?? '—' }}</td>
-                <td class="actions">
-                  @if (canReverse(e)) {
-                    <button type="button" class="btn small" [disabled]="working()" (click)="startReverse(e)">Reverse</button>
-                  }
-                </td>
+                <td class="actions"><app-row-menu [items]="menu(e)" label="Actions for this entry" /></td>
               </tr>
               @if (reversing() === e.id) {
                 <tr class="reason-row">

@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
-import { configure, page } from '../patients/patients.testing';
+import { configure, menuAction, page } from '../patients/patients.testing';
 import { Role, UserAccount } from './user.models';
 import { UserForm } from './user-form';
 import { UserService, generatePassword } from './user.service';
@@ -59,7 +59,7 @@ describe('UsersList', () => {
     http.expectOne((r) => r.url === '/api/v1/users').flush(page(rows));
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    const button = (text: string) => [...el.querySelectorAll('button, a.btn')].find((b) => b.textContent?.trim().endsWith(text)) as HTMLElement | undefined;
+    const button = (text: string) => ([...el.querySelectorAll('button, a.btn')].find((b) => b.textContent?.trim().endsWith(text)) as HTMLElement | undefined) ?? menuAction(fixture, text);
     return { fixture, http, el, button };
   }
 

@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { Patient, PatientSummary } from './patient.models';
@@ -30,4 +30,37 @@ export const PATIENT: Patient = {
 
 export function page<T>(content: T[], pageNo = 0, totalPages = 1, total = content.length) {
   return { content, page: pageNo, size: 20, totalElements: total, totalPages };
+}
+
+/**
+ * Every row action now lives in a kebab menu. Opens each row's menu in turn and returns the item with this label, leaving
+ * that menu open so the test can click it; undefined when no row offers it.
+ */
+export function menuAction(fixture: ComponentFixture<unknown>, label: string): HTMLElement | undefined {
+  const root = fixture.nativeElement as HTMLElement;
+  for (const kebab of Array.from(root.querySelectorAll<HTMLElement>('button.kebab'))) {
+    const wasOpen = kebab.getAttribute('aria-expanded') === 'true';
+    if (!wasOpen) {
+      kebab.click();
+      fixture.detectChanges();
+    }
+    const item = Array.from(root.querySelectorAll<HTMLElement>('[role="menuitem"]')).find((i) => i.textContent?.trim() === label);
+    if (item) return item;
+    kebab.click();
+    fixture.detectChanges();
+  }
+  return undefined;
+}
+
+/** The labels each row's menu offers, in row order (menus are closed again afterwards). */
+export function menuLabels(fixture: ComponentFixture<unknown>): string[][] {
+  const root = fixture.nativeElement as HTMLElement;
+  return Array.from(root.querySelectorAll<HTMLElement>('button.kebab')).map((kebab) => {
+    kebab.click();
+    fixture.detectChanges();
+    const labels = Array.from(root.querySelectorAll<HTMLElement>('[role="menuitem"]')).map((i) => i.textContent?.trim() ?? '');
+    kebab.click();
+    fixture.detectChanges();
+    return labels;
+  });
 }

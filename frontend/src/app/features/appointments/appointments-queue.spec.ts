@@ -1,5 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { menuAction } from '../patients/patients.testing';
 import { AppointmentsQueue } from './appointments-queue';
 import { APPOINTMENT, DOCTOR, configure, queue } from './appointments.testing';
 
@@ -20,7 +21,7 @@ describe('AppointmentsQueue', () => {
     http.expectOne((r) => r.url === '/api/v1/appointments').flush(queue(entries));
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    const button = (text: string) => [...el.querySelectorAll('button, a.btn')].find((b) => b.textContent?.trim().endsWith(text)) as HTMLElement | undefined;
+    const button = (text: string) => ([...el.querySelectorAll('button, a.btn')].find((b) => b.textContent?.trim().endsWith(text)) as HTMLElement | undefined) ?? menuAction(fixture, text);
     return { fixture, http, el, button };
   }
 
@@ -63,19 +64,19 @@ describe('AppointmentsQueue', () => {
   it('does not offer no-show before the appointment time', () => {
     const { button } = setup(['APPOINTMENT_READ', 'APPOINTMENT_CHECKIN']);
     expect(button('Check in')).toBeTruthy();
-    expect(button('No-show')).toBeUndefined();
+    expect(button('Mark no-show')).toBeUndefined();
   });
 
   it('offers no-show once the time has passed', () => {
     const late = { ...APPOINTMENT, startsAt: '2026-12-07T04:00:00Z', endsAt: '2026-12-07T04:30:00Z' };
     const { http, button } = setup(['APPOINTMENT_READ', 'APPOINTMENT_CHECKIN'], [late]);
-    button('No-show')!.click();
+    button('Mark no-show')!.click();
     expect(http.expectOne('/api/v1/appointments/a1/no-show').request.body).toEqual({ version: 2 });
   });
 
   it('shows each role only the actions it may take', () => {
     const nurse = setup(['APPOINTMENT_READ', 'APPOINTMENT_CHECKIN']);
-    expect(nurse.button('Cancel')).toBeUndefined();
+    expect(nurse.button('Cancel appointment')).toBeUndefined();
     expect(nurse.button('Reschedule')).toBeUndefined();
     expect(nurse.button('Book appointment')).toBeUndefined();
     expect(nurse.button('Walk-in')).toBeTruthy();
@@ -83,7 +84,7 @@ describe('AppointmentsQueue', () => {
 
     const doctor = setup(['APPOINTMENT_READ', 'APPOINTMENT_WRITE']);
     expect(doctor.button('Check in')).toBeUndefined();
-    expect(doctor.button('Cancel')).toBeTruthy();
+    expect(doctor.button('Cancel appointment')).toBeTruthy();
     expect(doctor.button('Reschedule')?.getAttribute('href')).toBe('/appointments/a1/reschedule');
     expect(doctor.button('Book appointment')).toBeTruthy();
     expect(doctor.button('Walk-in')).toBeUndefined();
@@ -91,7 +92,7 @@ describe('AppointmentsQueue', () => {
 
   it('will not cancel without a reason, and sends it with the version when given', () => {
     const { fixture, http, el, button } = setup(['APPOINTMENT_READ', 'APPOINTMENT_WRITE']);
-    button('Cancel')!.click();
+    button('Cancel appointment')!.click();
     fixture.detectChanges();
 
     (el.querySelector('form.cancel') as HTMLFormElement).dispatchEvent(new Event('submit'));

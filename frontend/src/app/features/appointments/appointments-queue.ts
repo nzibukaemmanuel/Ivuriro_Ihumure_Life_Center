@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { addDays, clinicDate, clinicTime, isDateString, longDate, todayInClinic } from '../../core/clinic-time';
+import { RowMenu, RowMenuItem } from '../../shared/ui/row-menu';
 import { PillTone, StatusPill } from '../../shared/ui/status-pill';
 import { describeError } from '../patients/patient.service';
 import { Appointment, AppointmentStatus, Provider, Queue } from './appointment.models';
@@ -20,7 +21,7 @@ const STATUS_ORDER: readonly AppointmentStatus[] = ['CHECKED_IN', 'SCHEDULED', '
 /** One clinic day for the front desk: who is waiting, who is expected, and what has happened. */
 @Component({
   selector: 'app-appointments-queue',
-  imports: [ReactiveFormsModule, RouterLink, StatusPill],
+  imports: [ReactiveFormsModule, RouterLink, StatusPill, RowMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './appointments-queue.html',
   styleUrls: ['../patients/patients.scss', './appointments.scss', './appointments-queue.scss'],
@@ -140,6 +141,17 @@ export class AppointmentsQueue {
 
   protected canCancel(a: Appointment): boolean {
     return a.status === 'SCHEDULED' && this.auth.hasPermission('APPOINTMENT_WRITE');
+  }
+
+  protected menu(a: Appointment): RowMenuItem[] {
+    const busy = this.working() === a.id;
+    const items: RowMenuItem[] = [];
+    if (this.auth.hasPermission('PATIENT_READ')) items.push({ label: 'Open patient', link: ['/patients', a.patient.id] });
+    if (this.canCheckIn(a)) items.push({ label: 'Check in', action: () => this.checkIn(a), disabled: busy });
+    if (this.canNoShow(a)) items.push({ label: 'Mark no-show', action: () => this.noShow(a), disabled: busy });
+    if (this.canMove(a)) items.push({ label: 'Reschedule', link: ['/appointments', a.id, 'reschedule'] });
+    if (this.canCancel(a)) items.push({ label: 'Cancel appointment', action: () => this.startCancel(a), danger: true, disabled: busy });
+    return items;
   }
 
   protected checkIn(a: Appointment): void {
