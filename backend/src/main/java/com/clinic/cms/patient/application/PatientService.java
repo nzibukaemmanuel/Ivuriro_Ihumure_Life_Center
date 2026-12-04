@@ -1,9 +1,11 @@
 package com.clinic.cms.patient.application;
 
 import com.clinic.cms.common.error.BusinessRuleException;
+import com.clinic.cms.common.error.ConflictWithDetailsException;
 import com.clinic.cms.common.error.NotFoundException;
 import com.clinic.cms.patient.domain.Patient;
 import com.clinic.cms.patient.domain.PatientDetails;
+import com.clinic.cms.patient.infrastructure.PatientDuplicateReader;
 import com.clinic.cms.patient.infrastructure.PatientRepository;
 import java.lang.reflect.InvocationTargetException;
 import java.time.Clock;
@@ -24,18 +26,31 @@ import org.springframework.transaction.annotation.Transactional;
 public class PatientService {
 
     private final PatientRepository patients;
+    private final PatientDuplicateReader duplicates;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
+    /**
+     * @param confirmedNotDuplicate true when the person registering has seen the possible matches and says
+     *                              this is a different patient; otherwise possible matches stop the registration
+     */
     @Transactional
-    public PatientView register(UUID actorId, PatientDetails requested) {
+    public PatientView register(UUID actorId, PatientDetails requested, boolean confirmedNotDuplicate) {
         PatientDetails details = PatientRules.check(requested, today());
         if (details.nationalId() != null && patients.existsByNationalId(details.nationalId())) {
             throw new BusinessRuleException("DUPLICATE_NATIONAL_ID",
                     "A patient with this National ID is already registered");
         }
+        List<DuplicateCandidate> matches = findPossibleDuplicates(details);
+        if (!matches.isEmpty() && !confirmedNotDuplicate) {
+            throw new ConflictWithDetailsException("POSSIBLE_DUPLICATE",
+                    "This patient may already be registered. Check the matches, then confirm if it is someone else", matches);
+        }
         Patient saved = patients.saveAndFlush(new Patient(details, actorId));
         events.publishEvent(new PatientEvent.Registered(actorId, saved.getId()));
+        if (!matches.isEmpty()) {
+            events.publishEvent(new PatientEvent.DuplicateWarningOverridden(actorId, saved.getId(), matches.size()));
+        }
         return PatientView.from(saved, today());
     }
 
@@ -66,6 +81,32 @@ public class PatientService {
         Patient saved = patients.saveAndFlush(patient);
         events.publishEvent(new PatientEvent.Updated(actorId, id, changed));
         return PatientView.from(saved, today());
+    }
+
+    private List<DuplicateCandidate> findPossibleDuplicates(PatientDetails d) {
+        return duplicates.find(d.firstName().trim(), d.lastName().trim(), d.dateOfBirth(), d.phone()).stream()
+                .map(m -> new DuplicateCandidate(m.id(), m.patientNumber(), m.firstName(), m.lastName(),
+                        m.dateOfBirth(), m.district(), mask(m.phone()), m.status(), reasons(m)))
+                .toList();
+    }
+
+    private static List<String> reasons(PatientDuplicateReader.Match m) {
+        List<String> r = new ArrayList<>();
+        if (m.phoneMatch()) {
+            r.add("PHONE_AND_NAME");
+        }
+        if (m.birthDateMatch()) {
+            r.add("BIRTHDATE_AND_NAME");
+        }
+        return r;
+    }
+
+    /** +256700123456 becomes +2567*****456: enough to recognise, not enough to copy. */
+    static String mask(String phone) {
+        if (phone == null || phone.length() < 9) {
+            return null;
+        }
+        return phone.substring(0, 5) + "*".repeat(phone.length() - 8) + phone.substring(phone.length() - 3);
     }
 
     private LocalDate today() {
