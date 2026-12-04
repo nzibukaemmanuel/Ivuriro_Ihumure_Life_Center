@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Page } from '../patients/patient.models';
-import { Role, UserAccount, UserQuery } from './user.models';
+import { Role, StaffDetails, UserAccount, UserQuery } from './user.models';
 
 const USERS = '/api/v1/users';
 
@@ -30,11 +30,11 @@ export class UserService {
     return this.http.get<Role[]>('/api/v1/roles');
   }
 
-  create(u: { email: string; fullName: string; temporaryPassword: string; roleCodes: string[] }): Observable<UserAccount> {
+  create(u: { email: string; fullName: string; temporaryPassword: string; roleCodes: string[] } & StaffDetails): Observable<UserAccount> {
     return this.http.post<UserAccount>(USERS, u);
   }
 
-  update(id: string, u: { fullName: string; roleCodes: string[] }): Observable<UserAccount> {
+  update(id: string, u: { fullName: string; roleCodes: string[] } & StaffDetails): Observable<UserAccount> {
     return this.http.put<UserAccount>(`${USERS}/${id}`, u);
   }
 

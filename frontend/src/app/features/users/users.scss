@@ -15,3 +15,5 @@ td { padding: 10px; border-bottom: 1px solid var(--c-border); vertical-align: mi
 .pw { display: flex; gap: 8px; align-items: flex-end; .grow { flex: 1; } }
 .form-actions { display: flex; gap: 8px; justify-content: flex-end; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sub { font-size: 14px; font-weight: 600; margin: 4px 0 0; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }

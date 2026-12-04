@@ -11,6 +11,21 @@ export interface UserAccount {
   lastLoginAt: string | null;
   createdAt: string;
   version: number;
+  staffNumber: string;
+  phone: string | null;
+  nationalId: string | null;
+  jobTitle: string | null;
+  department: string | null;
+  professionalLicenseNumber: string | null;
+}
+
+/** Identification beyond name and email; every field is optional. */
+export interface StaffDetails {
+  phone: string | null;
+  nationalId: string | null;
+  jobTitle: string | null;
+  department: string | null;
+  professionalLicenseNumber: string | null;
 }
 
 export interface Role {

@@ -15,6 +15,7 @@
     <p class="banner info" role="status">Account created for {{ c.email }}.</p>
     <p>Temporary password (shown only now; give it to them in person):</p>
     <p><strong>{{ c.password }}</strong></p>
+    <p class="muted">Staff number: {{ c.staffNumber }}</p>
     <div class="form-actions">
       <a class="btn" routerLink="/users/new" (click)="created.set(null)">Add another</a>
       <a class="btn primary" routerLink="/users">Done</a>
@@ -29,11 +30,43 @@
       <input id="fullName" formControlName="fullName" autocomplete="off" />
       @if (problem('fullName', 'Full name is required'); as m) { <span class="err">{{ m }}</span> }
     </div>
+    @if (staffNumber(); as number) {
+      <p class="muted">Staff number: <strong>{{ number }}</strong></p>
+    }
     <div class="field">
       <label for="email">Email *</label>
       <input id="email" type="email" formControlName="email" autocomplete="off" />
       @if (problem('email', 'Enter a valid email address'); as m) { <span class="err">{{ m }}</span> }
     </div>
+    <h2 class="sub">Identification</h2>
+    <div class="two">
+      <div class="field">
+        <label for="jobTitle">Job title</label>
+        <input id="jobTitle" formControlName="jobTitle" autocomplete="off" placeholder="e.g. Medical Officer" />
+      </div>
+      <div class="field">
+        <label for="department">Department</label>
+        <input id="department" formControlName="department" autocomplete="off" placeholder="e.g. Outpatient" />
+      </div>
+      <div class="field">
+        <label for="phone">Phone</label>
+        <input id="phone" type="tel" formControlName="phone" autocomplete="off" placeholder="0700 123 456" />
+        @if (serverProblem('phone'); as m) { <span class="err">{{ m }}</span> }
+      </div>
+      <div class="field">
+        <label for="nationalId">National ID (NIN)</label>
+        <input id="nationalId" formControlName="nationalId" autocomplete="off" />
+        @if (problem('nationalId', 'National ID must be 14 letters and digits'); as m) { <span class="err">{{ m }}</span> }
+        @if (serverProblem('nationalId'); as m) { <span class="err">{{ m }}</span> }
+      </div>
+      <div class="field">
+        <label for="professionalLicenseNumber">Professional licence number</label>
+        <input id="professionalLicenseNumber" formControlName="professionalLicenseNumber" autocomplete="off" />
+        <span class="hint">For example the medical, nursing or pharmacy council registration number.</span>
+        @if (serverProblem('professionalLicenseNumber'); as m) { <span class="err">{{ m }}</span> }
+      </div>
+    </div>
+
     @if (!editing) {
       <div class="pw">
         <div class="field grow">

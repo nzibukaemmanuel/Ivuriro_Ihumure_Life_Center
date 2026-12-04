@@ -16,6 +16,8 @@ const ROLES: Role[] = [
 const RITA: UserAccount = {
   id: 'u1', email: 'rita@clinic.example', fullName: 'Rita Reception', status: 'ACTIVE', mustChangePassword: true,
   locked: false, roles: ['RECEPTIONIST'], lastLoginAt: null, createdAt: '2026-12-01T08:00:00Z', version: 1,
+  staffNumber: 'STF-000002', phone: '+256700123456', nationalId: 'CM12345678ABCD', jobTitle: 'Front Desk Officer',
+  department: 'Reception', professionalLicenseNumber: null,
 };
 
 describe('generatePassword', () => {
@@ -67,6 +69,10 @@ describe('UsersList', () => {
     expect(row.textContent).toContain('Rita Reception');
     expect(row.textContent).toContain('rita@clinic.example');
     expect(row.textContent).toContain('Receptionist');
+    expect(row.textContent).toContain('STF-000002');
+    expect(row.textContent).toContain('Front Desk Officer · Reception');
+    expect(row.textContent).toContain('+256700123456');
+    expect(row.textContent).not.toContain('CM12345678ABCD'); // the National ID is not shown in the list
     expect(row.textContent).toContain('must change password');
     expect(row.textContent).toContain('Never');
   });
@@ -171,11 +177,61 @@ describe('UserForm', () => {
     const req = http.expectOne((r) => r.method === 'POST' && r.url === '/api/v1/users');
     expect(req.request.body).toEqual({
       email: 'nora@clinic.example', fullName: 'Nora Nurse', temporaryPassword: password, roleCodes: ['RECEPTIONIST'],
+      phone: null, nationalId: null, jobTitle: null, department: null, professionalLicenseNumber: null,
     });
-    req.flush({ ...RITA, id: 'u2' });
+    req.flush({ ...RITA, id: 'u2', staffNumber: 'STF-000009' });
     fixture.detectChanges();
     expect(el.textContent).toContain('Account created for nora@clinic.example');
+    expect(el.textContent).toContain('Staff number: STF-000009');
     expect(el.textContent).toContain(password);
+  });
+
+  it('sends the identification details, trimmed, with empty ones as nothing', () => {
+    const { fixture, http, el, type, submit } = setup();
+    fixture.detectChanges();
+    type('#fullName', 'Dr Daniel');
+    type('#email', 'daniel@clinic.example');
+    type('#jobTitle', ' Medical Officer ');
+    type('#phone', '0700 123 456');
+    type('#nationalId', 'cm12345678abcd');
+    type('#professionalLicenseNumber', 'UMDPC/1234');
+    (el.querySelectorAll('.role input')[2] as HTMLInputElement).click(); // Doctor
+    submit();
+    const req = http.expectOne((r) => r.method === 'POST' && r.url === '/api/v1/users');
+    expect(req.request.body).toMatchObject({
+      jobTitle: 'Medical Officer', phone: '0700 123 456', nationalId: 'cm12345678abcd',
+      professionalLicenseNumber: 'UMDPC/1234', department: null,
+    });
+    req.flush({ ...RITA, id: 'u3' });
+  });
+
+  it('will not send a National ID that is not 14 letters and digits', () => {
+    const { fixture, http, el, type, submit } = setup();
+    fixture.detectChanges();
+    type('#fullName', 'Dr Daniel');
+    type('#email', 'daniel@clinic.example');
+    type('#nationalId', 'SHORT');
+    (el.querySelectorAll('.role input')[2] as HTMLInputElement).click();
+    submit();
+    fixture.detectChanges();
+    http.expectNone('/api/v1/users');
+    expect(el.textContent).toContain('National ID must be 14 letters and digits');
+  });
+
+  it('shows a taken National ID next to that field', () => {
+    const { fixture, http, el, type, submit } = setup();
+    fixture.detectChanges();
+    type('#fullName', 'Dr Daniel');
+    type('#email', 'daniel@clinic.example');
+    type('#nationalId', 'CM12345678ABCD');
+    (el.querySelectorAll('.role input')[2] as HTMLInputElement).click();
+    submit();
+    http.expectOne((r) => r.method === 'POST').flush(
+      { code: 'STAFF_NATIONAL_ID_TAKEN', message: 'Another staff account already has this National ID' },
+      { status: 409, statusText: 'Conflict' },
+    );
+    fixture.detectChanges();
+    expect(el.querySelector('#nationalId')?.parentElement?.textContent).toContain('already has this National ID');
   });
 
   it('shows the server reason when the email is taken', () => {
@@ -201,13 +257,19 @@ describe('UserForm', () => {
     expect(el.querySelector('#temporaryPassword')).toBeNull();
     expect((el.querySelector('#email') as HTMLInputElement).disabled).toBe(true);
     expect((el.querySelectorAll('.role input')[1] as HTMLInputElement).checked).toBe(true);
+    expect((el.querySelector('#jobTitle') as HTMLInputElement).value).toBe('Front Desk Officer');
+    expect((el.querySelector('#nationalId') as HTMLInputElement).value).toBe('CM12345678ABCD');
+    expect(el.textContent).toContain('STF-000002');
 
     type('#fullName', 'Rita R. Reception');
     (el.querySelectorAll('.role input')[2] as HTMLInputElement).click(); // add Doctor
     submit();
     const req = http.expectOne('/api/v1/users/u1');
     expect(req.request.method).toBe('PUT');
-    expect(req.request.body).toEqual({ fullName: 'Rita R. Reception', roleCodes: ['RECEPTIONIST', 'DOCTOR'] });
+    expect(req.request.body).toEqual({
+      fullName: 'Rita R. Reception', roleCodes: ['RECEPTIONIST', 'DOCTOR'], phone: '+256700123456', nationalId: 'CM12345678ABCD',
+      jobTitle: 'Front Desk Officer', department: 'Reception', professionalLicenseNumber: null,
+    });
     req.flush(RITA);
     expect(navigate).toHaveBeenCalledWith(['/users']);
   });

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, effect, inject, input, signal, untr
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { describeError } from '../patients/patient.service';
-import { Role } from './user.models';
+import { Role, StaffDetails } from './user.models';
 import { UserService, generatePassword } from './user.service';
 
 /** Add a staff member (`/users/new`) or change a member's name and roles (`/users/:id/edit`). */
@@ -24,11 +24,19 @@ export class UserForm {
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly rolesTouched = signal(false);
-  protected readonly created = signal<{ email: string; password: string } | null>(null);
+  protected readonly created = signal<{ email: string; password: string; staffNumber: string } | null>(null);
+  protected readonly staffNumber = signal<string | null>(null);
+  /** Server messages keyed by form field, such as a National ID already used by another account. */
+  protected readonly fieldErrors = signal<Record<string, string>>({});
 
   protected readonly form = new FormGroup({
     email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email, Validators.maxLength(254)] }),
     fullName: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(150)] }),
+    phone: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(30)] }),
+    nationalId: new FormControl('', { nonNullable: true, validators: [Validators.pattern(/^\s*$|^\s*[A-Za-z0-9]{14}\s*$/)] }),
+    jobTitle: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(100)] }),
+    department: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(100)] }),
+    professionalLicenseNumber: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(50)] }),
     temporaryPassword: new FormControl(generatePassword(), { nonNullable: true, validators: [Validators.required, Validators.minLength(12)] }),
   });
 
@@ -54,7 +62,16 @@ export class UserForm {
     this.form.controls.email.disable();
     this.users.get(id).subscribe({
       next: (u) => {
-        this.form.patchValue({ email: u.email, fullName: u.fullName });
+        this.form.patchValue({
+          email: u.email,
+          fullName: u.fullName,
+          phone: u.phone ?? '',
+          nationalId: u.nationalId ?? '',
+          jobTitle: u.jobTitle ?? '',
+          department: u.department ?? '',
+          professionalLicenseNumber: u.professionalLicenseNumber ?? '',
+        });
+        this.staffNumber.set(u.staffNumber);
         this.selected.set(u.roles);
       },
       error: (e: unknown) => this.error.set(describeError(e, 'Could not load this account.')),
@@ -74,9 +91,25 @@ export class UserForm {
     this.form.controls.temporaryPassword.setValue(generatePassword());
   }
 
-  protected problem(name: 'email' | 'fullName' | 'temporaryPassword', text: string): string | null {
+  protected problem(name: 'email' | 'fullName' | 'temporaryPassword' | 'nationalId', text: string): string | null {
     const c = this.form.controls[name];
     return c.invalid && (c.touched || c.dirty) ? text : null;
+  }
+
+  protected serverProblem(field: string): string | null {
+    return this.fieldErrors()[field] ?? null;
+  }
+
+  private details(): StaffDetails {
+    const v = this.form.getRawValue();
+    const clean = (s: string) => s.trim() || null;
+    return {
+      phone: clean(v.phone),
+      nationalId: clean(v.nationalId),
+      jobTitle: clean(v.jobTitle),
+      department: clean(v.department),
+      professionalLicenseNumber: clean(v.professionalLicenseNumber),
+    };
   }
 
   protected submit(): void {
@@ -88,18 +121,25 @@ export class UserForm {
     const v = this.form.getRawValue();
     this.busy.set(true);
     this.error.set(null);
+    this.fieldErrors.set({});
     if (this.editing) {
-      this.users.update(this.id()!, { fullName: v.fullName.trim(), roleCodes: this.selected() }).subscribe({
+      this.users.update(this.id()!, { fullName: v.fullName.trim(), roleCodes: this.selected(), ...this.details() }).subscribe({
         next: () => void this.router.navigate(['/users']),
         error: (e: unknown) => this.fail(e),
       });
     } else {
       this.users
-        .create({ email: v.email.trim(), fullName: v.fullName.trim(), temporaryPassword: v.temporaryPassword, roleCodes: this.selected() })
+        .create({
+          email: v.email.trim(),
+          fullName: v.fullName.trim(),
+          temporaryPassword: v.temporaryPassword,
+          roleCodes: this.selected(),
+          ...this.details(),
+        })
         .subscribe({
-          next: () => {
+          next: (u) => {
             this.busy.set(false);
-            this.created.set({ email: v.email.trim(), password: v.temporaryPassword });
+            this.created.set({ email: v.email.trim(), password: v.temporaryPassword, staffNumber: u.staffNumber });
           },
           error: (e: unknown) => this.fail(e),
         });
@@ -108,6 +148,12 @@ export class UserForm {
 
   private fail(e: unknown): void {
     this.busy.set(false);
-    this.error.set(describeError(e));
+    const body = (e as { error?: { code?: string; violations?: { field: string; message: string }[] } })?.error;
+    const byField: Record<string, string> = {};
+    body?.violations?.forEach((x) => (byField[x.field] = x.message));
+    if (body?.code === 'STAFF_NATIONAL_ID_TAKEN') byField['nationalId'] = 'Another staff account already has this National ID.';
+    if (body?.code === 'STAFF_LICENSE_TAKEN') byField['professionalLicenseNumber'] = 'Another staff account already has this licence number.';
+    this.fieldErrors.set(byField);
+    this.error.set(Object.keys(byField).length > 0 ? 'Please correct the highlighted details.' : describeError(e));
   }
 }

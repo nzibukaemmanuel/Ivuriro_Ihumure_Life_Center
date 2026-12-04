@@ -14,7 +14,7 @@
   <div class="toolbar">
     <div class="field grow">
       <label for="q">Search</label>
-      <input id="q" type="search" [formControl]="search" placeholder="Name or email" autocomplete="off" />
+      <input id="q" type="search" [formControl]="search" placeholder="Name, email or staff number" autocomplete="off" />
     </div>
     <div class="field">
       <label for="status">Show</label>
@@ -41,7 +41,16 @@
           <tbody>
             @for (u of r.content; track u.id) {
               <tr>
-                <td><span class="who"><strong>{{ u.fullName }}</strong><small>{{ u.email }}</small></span></td>
+                <td>
+                  <span class="who">
+                    <strong>{{ u.fullName }}</strong>
+                    <small>{{ u.staffNumber }} · {{ u.email }}</small>
+                    @if (u.jobTitle || u.department) {
+                      <small>{{ u.jobTitle }}{{ u.jobTitle && u.department ? ' · ' : '' }}{{ u.department }}</small>
+                    }
+                    @if (u.phone) { <small>{{ u.phone }}</small> }
+                  </span>
+                </td>
                 <td>
                   @for (code of u.roles; track code; let last = $last) {
                     {{ roleLabel(code) }}{{ last ? '' : ', ' }}
