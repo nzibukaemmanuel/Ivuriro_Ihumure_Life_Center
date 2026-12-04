@@ -1,0 +1,21 @@
+.tabs { display: flex; gap: 4px; margin-bottom: 12px; border-bottom: 1px solid var(--c-border);
+  button { background: none; border: 0; padding: 8px 14px; cursor: pointer; color: var(--c-text-2); border-bottom: 2px solid transparent; font: inherit;
+    &.on { color: var(--c-primary); border-bottom-color: var(--c-primary); font-weight: 600; } } }
+.mail { display: grid; grid-template-columns: minmax(240px, 340px) 1fr; gap: 16px; align-items: start; }
+@media (max-width: 800px) { .mail { grid-template-columns: 1fr; } }
+.list { list-style: none; margin: 0; padding: 0; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 10px; overflow: hidden;
+  li + li { border-top: 1px solid var(--c-border); }
+  button { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; background: none; border: 0; padding: 10px 14px; cursor: pointer; color: var(--c-text); font: inherit;
+    &:hover { background: var(--c-hover); } &.unread { background: var(--c-unread); } &.unread .subject { font-weight: 700; } &.current { outline: 2px solid var(--c-primary); outline-offset: -2px; } }
+  .who { font-size: 12px; color: var(--c-text-2); }
+  .subject { font-weight: 500; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  small { font-size: 12px; color: var(--c-text-3); }
+  .none { padding: 16px; color: var(--c-text-2); font-size: 14px; } }
+.reader { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 10px; padding: 18px; min-height: 160px;
+  h2 { margin: 0 0 6px; font-size: 18px; }
+  .body { white-space: pre-wrap; overflow-wrap: anywhere; margin: 14px 0; }
+  .actions { display: flex; gap: 10px; margin-top: 12px; }
+  textarea, select { width: 100%; font: inherit; }
+  .err { color: var(--c-error-text); } }
+.banner.ok { padding: 10px 14px; margin-bottom: 12px; border-radius: 8px; background: var(--c-unread); color: var(--c-text); font-size: 13px; }
+.banner.error { padding: 10px 14px; margin-bottom: 12px; border-radius: 8px; background: var(--c-error-bg); color: var(--c-error-text); font-size: 13px; }

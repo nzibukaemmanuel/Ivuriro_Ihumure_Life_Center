@@ -213,6 +213,19 @@ Every signed-in staff member has their own; no extra permission is needed, and e
 | POST /notifications/{id}/read | 204. 404 if it is not yours (the same answer as for one that does not exist). |
 | POST /notifications/read-all | 204. |
 
+## Messages (`/api/v1/messages`)
+
+Short staff-to-staff messages. Every signed-in person has them; no extra permission. Everything is scoped to the caller.
+
+| Call | Result |
+|---|---|
+| GET /messages/inbox | Up to 100 received messages, newest first: `[{id, otherId, otherName (sender), subject, body, createdAt, read}]`. |
+| GET /messages/sent | The same shape for messages you sent (`otherName` is the recipient; `read` is always true). |
+| GET /messages/unread-count | `{unread}`: drives the header and sidebar badges. |
+| GET /messages/people | Active colleagues you can write to: `[{id, name, role}]`, not including you. |
+| POST /messages | `{recipientId, subject (max 150), body (max 2000)}` gives 201 and the message. 400 lists every problem (missing, too long, to yourself, to someone who is disabled or unknown). |
+| POST /messages/{id}/read | 204. 404 unless you are the recipient. |
+
 Created automatically: a new lab order tells the active lab technicians; a verified result tells the doctor who ordered it ("abnormal" is added when the flag is not NORMAL); a new prescription tells the active pharmacists. The person who did the action is not told. Text is generic (test code, item count) and never names a patient; the link opens the visit, laboratory or pharmacy page.
 
 ## Audit log

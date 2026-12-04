@@ -22,6 +22,8 @@ export class Header {
   readonly user = input.required<HeaderUser>();
   readonly unreadNotifications = input(0);
   readonly notifications = input<readonly AppNotification[]>([]);
+  readonly unreadMessages = input(0);
+  readonly openMessages = output<void>();
   readonly openNotification = output<AppNotification>();
   readonly markAllRead = output<void>();
   protected readonly panelOpen = signal(false);

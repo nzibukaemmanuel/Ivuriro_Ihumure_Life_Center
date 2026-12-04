@@ -6,6 +6,7 @@ import com.clinic.cms.billing.application.BillingEvent;
 import com.clinic.cms.clinical.application.ClinicalEvent;
 import com.clinic.cms.laboratory.application.LabEvent;
 import com.clinic.cms.pharmacy.application.PharmacyEvent;
+import com.clinic.cms.message.application.MessageEvent;
 import com.clinic.cms.report.application.ReportEvent;
 import com.clinic.cms.auth.application.AuthEvent;
 import com.clinic.cms.patient.application.PatientEvent;
@@ -150,6 +151,13 @@ class AuditEventListener {
                     audit.record("APPOINTMENT_CANCELLED", e.actorId(), APPOINTMENT, e.appointmentId(), null, null);
             case AppointmentEvent.NoShow e ->
                     audit.record("APPOINTMENT_NO_SHOW", e.actorId(), APPOINTMENT, e.appointmentId(), null, null);
+        }
+    }
+
+    @EventListener
+    void on(MessageEvent event) {
+        if (event instanceof MessageEvent.Sent e) {
+            audit.record("MESSAGE_SENT", e.senderId(), "MESSAGE", e.messageId(), null, Map.of("recipientId", e.recipientId().toString()));
         }
     }
 

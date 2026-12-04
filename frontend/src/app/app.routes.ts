@@ -50,7 +50,7 @@ export const routes: Routes = [
       { path: 'pharmacy', title: 'Pharmacy', canActivate: [permissionGuard('PHARMACY_READ')], loadComponent: () => import('./features/pharmacy/pharmacy-worklist').then((m) => m.PharmacyWorklist) },
       { path: 'pharmacy/stock', title: 'Medicine stock', canActivate: [permissionGuard('PHARMACY_READ')], loadComponent: () => import('./features/pharmacy/stock-page').then((m) => m.StockPage) },
       { path: 'laboratory', title: 'Laboratory', canActivate: [permissionGuard('LAB_READ')], loadComponent: () => import('./features/laboratory/lab-worklist').then((m) => m.LabWorklist) },
-      { path: 'messages', title: 'Messages', loadComponent: placeholder, data: { title: 'Messages', phase: 'Phase 10' } },
+      { path: 'messages', title: 'Messages', loadComponent: () => import('./features/messages/messages-page').then((m) => m.MessagesPage) },
       { path: 'settings', title: 'Settings', loadComponent: placeholder, data: { title: 'Settings', phase: 'Phase 2' } },
       { path: 'privacy', title: 'Privacy Policy', loadComponent: placeholder, data: { title: 'Privacy Policy', phase: 'Phase 11' } },
       { path: 'terms', title: 'Terms of Service', loadComponent: placeholder, data: { title: 'Terms of Service', phase: 'Phase 11' } },

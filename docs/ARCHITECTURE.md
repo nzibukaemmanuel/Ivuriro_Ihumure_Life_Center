@@ -75,6 +75,7 @@ Angular standalone components, lazy-loaded features: `core/` (auth, interceptors
 ## Reports and notifications (Phase 10)
 - `report` module: `ReportService` is the one place allowed to read across other modules' tables, and only to count and add up (a decision, to avoid a reporting API in every module). One endpoint, `/reports/summary`.
 - `notification` module: `NotificationListener` turns lab and pharmacy events into rows in `notifications`, in the publisher's transaction, so a notification exists exactly when the action did. The header bell polls once a minute and opens a panel; choosing one marks it read and goes to its link.
+- `message` module: staff-to-staff messages (inbox, sent, compose, reply). Plain JDBC service scoped to the signed-in user. The header mail icon and the sidebar entry both show the unread count, refreshed every minute with the notification bell. Sending publishes `MessageEvent.Sent` for the audit module.
 - The earlier idea of an outbox table is not needed for in-app notifications. It stays as the plan if email or SMS is added.
 
 ## Invoices and receipts (Phase 9)

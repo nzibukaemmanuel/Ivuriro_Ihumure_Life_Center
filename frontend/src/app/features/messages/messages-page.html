@@ -1,0 +1,77 @@
+<div class="page-head">
+  <div>
+    <h1>Messages</h1>
+    <p>Short notes between staff. Keep patient details in the patient's chart, not here.</p>
+  </div>
+  <button type="button" class="btn primary" (click)="compose()">New message</button>
+</div>
+
+<div class="tabs" role="tablist" aria-label="Folders">
+  <button type="button" role="tab" [attr.aria-selected]="folder() === 'inbox'" [class.on]="folder() === 'inbox'" (click)="show('inbox')">Inbox</button>
+  <button type="button" role="tab" [attr.aria-selected]="folder() === 'sent'" [class.on]="folder() === 'sent'" (click)="show('sent')">Sent</button>
+</div>
+
+@if (error(); as message) { <p class="banner error" role="alert">{{ message }}</p> }
+@if (notice(); as message) { <p class="banner ok" role="status">{{ message }}</p> }
+
+<div class="mail">
+  <ul class="list" aria-label="Messages">
+    @for (m of messages(); track m.id) {
+      <li>
+        <button type="button" [class.unread]="!m.read" [class.current]="selected()?.id === m.id" (click)="open(m)">
+          <span class="who">{{ folder() === 'inbox' ? 'From' : 'To' }} {{ m.otherName }}</span>
+          <strong class="subject">{{ m.subject }}</strong>
+          <small>{{ m.createdAt | date: 'd MMM, HH:mm' }}</small>
+        </button>
+      </li>
+    } @empty {
+      @if (!loading()) {
+        <li class="none">{{ folder() === 'inbox' ? 'Your inbox is empty.' : 'You have not sent any messages.' }}</li>
+      }
+    }
+  </ul>
+
+  <section class="reader" aria-live="polite">
+    @if (composing()) {
+      <form [formGroup]="form" (ngSubmit)="send()" novalidate>
+        <h2>New message</h2>
+        <div class="field">
+          <label for="m-to">To</label>
+          <select id="m-to" formControlName="recipientId">
+            <option value="">Choose a person</option>
+            @for (p of people(); track p.id) {
+              <option [value]="p.id">{{ p.name }}{{ p.role ? ' (' + p.role + ')' : '' }}</option>
+            }
+          </select>
+          @if (form.controls.recipientId.touched && form.controls.recipientId.invalid) { <small class="err">Choose who to send this to.</small> }
+        </div>
+        <div class="field">
+          <label for="m-subject">Subject</label>
+          <input id="m-subject" type="text" formControlName="subject" [attr.maxlength]="maxSubject" />
+          @if (form.controls.subject.touched && form.controls.subject.invalid) { <small class="err">A subject is required.</small> }
+        </div>
+        <div class="field">
+          <label for="m-body">Message</label>
+          <textarea id="m-body" rows="8" formControlName="body" [attr.maxlength]="maxBody"></textarea>
+          <small class="muted">{{ form.controls.body.value.length }} / {{ maxBody }}</small>
+          @if (form.controls.body.touched && form.controls.body.invalid) { <small class="err">Write a message.</small> }
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn primary" [disabled]="sending()">Send</button>
+          <button type="button" class="btn" (click)="cancel()">Cancel</button>
+        </div>
+      </form>
+    } @else if (selected(); as m) {
+      <article>
+        <h2>{{ m.subject }}</h2>
+        <p class="muted">{{ folder() === 'inbox' ? 'From' : 'To' }} {{ m.otherName }} · {{ m.createdAt | date: 'd MMM y, HH:mm' }}</p>
+        <p class="body">{{ m.body }}</p>
+        @if (folder() === 'inbox') {
+          <button type="button" class="btn" (click)="compose(m)">Reply</button>
+        }
+      </article>
+    } @else {
+      <p class="muted">Choose a message to read it, or write a new one.</p>
+    }
+  </section>
+</div>

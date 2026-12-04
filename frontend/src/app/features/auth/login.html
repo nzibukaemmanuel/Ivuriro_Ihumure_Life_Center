@@ -10,7 +10,7 @@
     }
 
     <label for="password">Password</label>
-    <input id="password" type="password" formControlName="password" autocomplete="current-password" />
+    <app-password-input inputId="password" [control]="form.controls.password" autocomplete="current-password" />
     @if (form.controls.password.touched && form.controls.password.invalid) {
       <span class="field-error">Enter your password.</span>
     }

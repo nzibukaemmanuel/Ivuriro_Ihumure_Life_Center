@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { MessageService } from '../../core/messages/message.service';
 import { AppNotification, NotificationService } from '../../core/notifications/notification.service';
 import { Header, HeaderUser } from '../header/header';
 import { Sidebar } from '../sidebar/sidebar';
@@ -29,12 +30,17 @@ export class Shell implements OnInit {
     return { name: u?.fullName ?? '', role: roleLabel(u?.roles[0]) };
   });
   protected readonly notifications = inject(NotificationService);
+  protected readonly messages = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly year = new Date().getFullYear();
 
   ngOnInit(): void {
     this.notifications.refresh();
-    const timer = setInterval(() => this.notifications.refresh(), 60_000);
+    this.messages.refreshUnread();
+    const timer = setInterval(() => {
+      this.notifications.refresh();
+      this.messages.refreshUnread();
+    }, 60_000);
     this.destroyRef.onDestroy(() => clearInterval(timer));
   }
 
@@ -49,6 +55,10 @@ export class Shell implements OnInit {
     } else {
       this.notifications.markRead(n.id).subscribe({ next: go, error: go });
     }
+  }
+
+  protected openMessages(): void {
+    void this.router.navigate(['/messages']);
   }
 
   protected markAllRead(): void {
