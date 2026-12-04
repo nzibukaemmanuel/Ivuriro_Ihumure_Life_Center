@@ -1,0 +1,69 @@
+package com.clinic.cms.user.application;
+
+import com.clinic.cms.common.error.BusinessRuleException;
+import com.clinic.cms.common.error.NotFoundException;
+import com.clinic.cms.user.domain.PasswordPolicy;
+import com.clinic.cms.user.domain.Role;
+import com.clinic.cms.user.domain.User;
+import com.clinic.cms.user.infrastructure.RoleRepository;
+import com.clinic.cms.user.infrastructure.UserRepository;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Business operations on staff accounts. Controllers (step 5) delegate here. */
+@Service
+@RequiredArgsConstructor
+public class UserService {
+
+    private final UserRepository users;
+    private final RoleRepository roles;
+    private final PasswordEncoder passwordEncoder;
+
+    /** Creates an account with a temporary password the user must change at first login. */
+    @Transactional
+    public User createUser(CreateUserCommand cmd) {
+        String email = User.normalizeEmail(cmd.email());
+        if (users.existsByEmail(email)) {
+            throw new BusinessRuleException("USER_EMAIL_TAKEN", "A user with this email already exists");
+        }
+        requireStrongPassword(cmd.temporaryPassword(), email);
+
+        Set<String> codes = cmd.roleCodes() == null ? Set.of() : cmd.roleCodes();
+        List<Role> found = roles.findByCodeIn(codes);
+        if (found.size() != codes.size()) {
+            throw new BusinessRuleException("UNKNOWN_ROLE", "One or more roles do not exist");
+        }
+
+        User user = new User(email, cmd.fullName().trim(), passwordEncoder.encode(cmd.temporaryPassword()));
+        user.replaceRoles(new HashSet<>(found));
+        user.assignClinic(cmd.clinicId());
+        return users.save(user);
+    }
+
+    /** Self-service change: requires the current password, clears the must-change flag. */
+    @Transactional
+    public void changePassword(UUID userId, String currentPassword, String newPassword) {
+        User user = users.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
+        if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            throw new BusinessRuleException("INVALID_CURRENT_PASSWORD", "Current password is incorrect");
+        }
+        if (passwordEncoder.matches(newPassword, user.getPasswordHash())) {
+            throw new BusinessRuleException("PASSWORD_REUSED", "New password must differ from the current one");
+        }
+        requireStrongPassword(newPassword, user.getEmail());
+        user.changePassword(passwordEncoder.encode(newPassword), false);
+    }
+
+    private void requireStrongPassword(String password, String email) {
+        List<String> problems = PasswordPolicy.violations(password, email);
+        if (!problems.isEmpty()) {
+            throw new BusinessRuleException("WEAK_PASSWORD", "Password " + String.join(", ", problems));
+        }
+    }
+}
