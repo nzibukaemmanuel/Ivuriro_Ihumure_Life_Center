@@ -38,6 +38,26 @@ class AppointmentController {
         return service.get(actor(jwt), id);
     }
 
+    @PostMapping("/{id}/reschedule")
+    @PreAuthorize("hasAuthority('APPOINTMENT_WRITE')")
+    AppointmentView reschedule(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
+                               @Valid @RequestBody RescheduleRequest body) {
+        return service.reschedule(actor(jwt), id, body.version(), body.providerId(), body.startsAt());
+    }
+
+    @PostMapping("/{id}/cancel")
+    @PreAuthorize("hasAuthority('APPOINTMENT_WRITE')")
+    AppointmentView cancel(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
+                           @Valid @RequestBody CancelAppointmentRequest body) {
+        return service.cancel(actor(jwt), id, body.version(), body.reason());
+    }
+
+    @PostMapping("/{id}/no-show")
+    @PreAuthorize("hasAuthority('APPOINTMENT_CHECKIN')")
+    AppointmentView noShow(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @Valid @RequestBody NoShowRequest body) {
+        return service.markNoShow(actor(jwt), id, body.version());
+    }
+
     private static UUID actor(Jwt jwt) {
         return UUID.fromString(jwt.getSubject());
     }
