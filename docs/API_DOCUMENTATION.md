@@ -47,8 +47,8 @@ Permissions: `USER_READ`, `USER_WRITE`, `ROLE_READ` (all held by Administrator o
 |---|---|---|
 | GET /users | USER_READ | Paged list. Query: `search` (email or name), `status` (ACTIVE or DISABLED), `role` (code), `page` (from 0), `size` (max 100), `sort` (email, fullName, createdAt, status, lastLoginAt). |
 | GET /users/{id} | USER_READ | One user. |
-| POST /users | USER_WRITE | Body `{email, fullName, temporaryPassword, roleCodes[]}` plus optional `phone`, `nationalId`, `jobTitle`, `department`, `professionalLicenseNumber`. 201 with `Location`. The user must change the password at first login. |
-| PUT /users/{id} | USER_WRITE | Body `{fullName, roleCodes[]}` plus the optional identification fields above. Identification is replaced as sent: a field left out is cleared. |
+| POST /users | USER_WRITE | Body `{email, fullName, temporaryPassword, roleCodes[]}` plus required `phone`, `nationalId`, `jobTitle`, `department` and optional `professionalLicenseNumber`. 201 with `Location`. The user must change the password at first login. |
+| PUT /users/{id} | USER_WRITE | Body `{fullName, roleCodes[]}` plus the same identification fields (the first four required). The licence number is cleared if left out. |
 | POST /users/{id}/deactivate | USER_WRITE | Disables the account and ends all its sessions. Idempotent. |
 | POST /users/{id}/activate | USER_WRITE | Re-enables the account and clears any lockout. |
 | POST /users/{id}/reset-password | USER_WRITE | Body `{temporaryPassword}`. Ends all sessions, forces a change at next login. 204. |
