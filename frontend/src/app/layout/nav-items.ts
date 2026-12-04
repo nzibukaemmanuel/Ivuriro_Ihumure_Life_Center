@@ -14,7 +14,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Appointments', path: '/appointments', icon: 'calendar_month' },
   { label: 'Doctors', path: '/doctors', icon: 'person' },
   { label: 'Reports', path: '/reports', icon: 'description' },
-  { label: 'Billing', path: '/billing', icon: 'paid' },
+  { label: 'Billing', path: '/billing', icon: 'paid', permission: 'BILLING_READ' },
   { label: 'Pharmacy', path: '/pharmacy', icon: 'sell' },
   { label: 'Laboratory', path: '/laboratory', icon: 'science' },
   { label: 'Messages', path: '/messages', icon: 'chat_bubble', badge: 6 },

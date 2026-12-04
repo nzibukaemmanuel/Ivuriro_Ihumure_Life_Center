@@ -1,0 +1,73 @@
+<div class="page-head">
+  <div>
+    <h1>Billing</h1>
+    <p>Patients who owe the clinic money. Open any patient to see their account.</p>
+  </div>
+</div>
+
+@if (error(); as message) { <p class="banner error" role="alert">{{ message }}</p> }
+
+@if (result(); as r) {
+  <div class="totals">
+    <div class="total" [class.owing]="r.totalOwedUgx > 0" [class.clear]="r.totalOwedUgx === 0">
+      <small>Total owed to the clinic</small>
+      <strong>{{ ugx(r.totalOwedUgx) }}</strong>
+    </div>
+    <div class="total">
+      <small>Patients who owe</small>
+      <strong>{{ r.totalElements }}</strong>
+    </div>
+  </div>
+}
+
+<section class="card picker-card">
+  <h2>Open a patient's account</h2>
+  <div class="picker"><app-patient-picker (picked)="open($event)" /></div>
+</section>
+
+<section class="card" style="margin-top: 16px">
+  <h2>Patients who owe</h2>
+  @if (result(); as r) {
+    @if (r.content.length === 0) {
+      <p class="empty">Nobody owes anything right now.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Patient</th><th class="num">Charged</th><th class="num">Paid</th><th class="num">Owes</th>
+              <th>Owing since</th><th>Last payment</th><th><span class="sr-only">Open</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (d of r.content; track d.patientId) {
+              <tr>
+                <td>
+                  <span class="who">
+                    <a [routerLink]="['/billing/patients', d.patientId]">{{ d.fullName }}</a>
+                    <small>{{ d.patientNumber }}</small>
+                  </span>
+                </td>
+                <td class="num">{{ ugx(d.chargedUgx) }}</td>
+                <td class="num">{{ ugx(d.paidUgx) }}</td>
+                <td class="num"><strong>{{ ugx(d.balanceUgx) }}</strong></td>
+                <td>{{ d.oldestChargeAt ? (d.oldestChargeAt | date: 'd MMM y') : '—' }}</td>
+                <td>{{ d.lastPaymentAt ? (d.lastPaymentAt | date: 'd MMM y') : 'None yet' }}</td>
+                <td class="actions"><a class="btn small" [routerLink]="['/billing/patients', d.patientId]">Open</a></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span>Page {{ r.page + 1 }} of {{ r.totalPages }} · {{ r.totalElements }} patients</span>
+        <span>
+          <button type="button" class="btn small" [disabled]="r.page === 0" (click)="go(-1)">Previous</button>
+          <button type="button" class="btn small" [disabled]="r.page + 1 >= r.totalPages" (click)="go(1)">Next</button>
+        </span>
+      </div>
+    }
+  } @else if (loading()) {
+    <p class="empty">Loading…</p>
+  }
+</section>

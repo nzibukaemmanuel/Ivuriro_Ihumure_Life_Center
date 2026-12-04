@@ -1,0 +1,149 @@
+<div class="page-head">
+  <div>
+    @if (account(); as a) {
+      <h1>{{ a.patient.fullName }}</h1>
+      <p>
+        {{ a.patient.patientNumber }} ·
+        <a [routerLink]="['/patients', a.patient.id]">Patient record</a>
+        @if (a.patient.archived) { · <app-status-pill label="Archived" tone="gray" /> }
+      </p>
+    } @else {
+      <h1>Patient account</h1>
+    }
+  </div>
+  <a class="btn" routerLink="/billing">Back to billing</a>
+</div>
+
+@if (notice(); as message) { <p class="banner info" role="status">{{ message }}</p> }
+@if (error(); as message) { <p class="banner error" role="alert">{{ message }}</p> }
+
+@if (account(); as a) {
+  <div class="totals">
+    <div class="total"><small>Charged</small><strong>{{ ugx(a.chargedUgx) }}</strong></div>
+    <div class="total"><small>Paid</small><strong>{{ ugx(a.paidUgx) }}</strong></div>
+    <div class="total" [class.owing]="owes()" [class.clear]="!owes()">
+      <small>{{ owes() ? 'Still owes' : 'Nothing owed' }}</small>
+      <strong>{{ ugx(a.balanceUgx) }}</strong>
+    </div>
+  </div>
+
+  @if (canWrite()) {
+    <div class="grid">
+      <section class="card">
+        <h2>Add a charge</h2>
+        <form class="mini-form" [formGroup]="chargeForm" (ngSubmit)="addCharge()" novalidate>
+          <div class="field">
+            <label for="c-desc">What is it for?</label>
+            <input id="c-desc" formControlName="description" maxlength="200" placeholder="e.g. Consultation" />
+            @if (chargeForm.controls.description.touched && chargeForm.controls.description.invalid) {
+              <span class="err">Say what the charge is for.</span>
+            }
+          </div>
+          <div class="field">
+            <label for="c-amt">Amount (UGX)</label>
+            <input id="c-amt" type="number" inputmode="numeric" min="1" step="1" formControlName="amount" />
+            @if (chargeForm.controls.amount.touched && chargeForm.controls.amount.invalid) {
+              <span class="err">Enter a whole amount between 1 and 100,000,000.</span>
+            }
+          </div>
+          <div class="form-actions"><button type="submit" class="btn primary" [disabled]="working()">Add charge</button></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Record a payment</h2>
+        @if (!owes()) {
+          <p class="muted">This patient owes nothing, so there is nothing to pay.</p>
+        } @else {
+          <form class="mini-form" [formGroup]="paymentForm" (ngSubmit)="recordPayment()" novalidate>
+            <div class="field">
+              <label for="p-amt">Amount received (UGX)</label>
+              <input id="p-amt" type="number" inputmode="numeric" min="1" step="1" formControlName="amount" />
+              <span class="hint">
+                Cannot be more than {{ ugx(a.balanceUgx) }}.
+                <button type="button" class="btn small" (click)="payInFull()">Pay in full</button>
+              </span>
+              @if (paymentForm.controls.amount.touched && paymentForm.controls.amount.invalid) {
+                <span class="err">Enter a whole amount of at least 1.</span>
+              }
+            </div>
+            <div class="field">
+              <label for="p-method">Paid by</label>
+              <select id="p-method" formControlName="method">
+                @for (m of methods; track m.value) { <option [value]="m.value">{{ m.label }}</option> }
+              </select>
+            </div>
+            @if (needsReference()) {
+              <div class="field">
+                <label for="p-ref">Transaction or slip number</label>
+                <input id="p-ref" formControlName="reference" maxlength="60" />
+                @if (paymentForm.controls.reference.touched && !paymentForm.controls.reference.value.trim()) {
+                  <span class="err">Enter the transaction or slip number.</span>
+                }
+              </div>
+            }
+            <div class="form-actions"><button type="submit" class="btn primary" [disabled]="working()">Record payment</button></div>
+          </form>
+        }
+      </section>
+    </div>
+  }
+
+  <section class="card">
+    <h2>History</h2>
+    @if (a.entries.length === 0) {
+      <p class="empty">Nothing has been charged to this patient yet.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>When</th><th>What</th><th>Details</th><th class="num">Amount</th><th>Recorded by</th><th><span class="sr-only">Actions</span></th></tr>
+          </thead>
+          <tbody>
+            @for (e of a.entries; track e.id) {
+              <tr>
+                <td>{{ e.recordedAt | date: 'd MMM y, HH:mm' }}</td>
+                <td>
+                  <app-status-pill [label]="typeLabel(e.type)"
+                    [tone]="e.type === 'PAYMENT' ? 'green' : e.type === 'CHARGE' ? 'orange' : 'gray'" />
+                  @if (e.reversed) { <small class="tag">reversed</small> }
+                </td>
+                <td [class.struck]="e.reversed">
+                  {{ e.description }}
+                  @if (e.paymentMethod) { {{ methodLabel(e.paymentMethod) }}{{ e.reference ? ' · ' + e.reference : '' }} }
+                </td>
+                <td class="num" [class.struck]="e.reversed">
+                  {{ e.type === 'PAYMENT' || e.type === 'CHARGE_REVERSAL' ? '−' : '' }}{{ ugx(e.amountUgx) }}
+                </td>
+                <td>{{ e.recordedBy ?? '—' }}</td>
+                <td class="actions">
+                  @if (canReverse(e)) {
+                    <button type="button" class="btn small" [disabled]="working()" (click)="startReverse(e)">Reverse</button>
+                  }
+                </td>
+              </tr>
+              @if (reversing() === e.id) {
+                <tr class="reason-row">
+                  <td colspan="6">
+                    <form class="reason" (submit)="$event.preventDefault(); confirmReverse(e)" novalidate>
+                      <div class="field grow">
+                        <label [for]="'why-' + e.id">Why is this being reversed?</label>
+                        <input [id]="'why-' + e.id" [formControl]="reason" maxlength="200" />
+                        @if (reason.touched && reason.invalid) { <span class="err">A reason is required.</span> }
+                      </div>
+                      <button type="submit" class="btn danger" [disabled]="working()">Reverse this entry</button>
+                      <button type="button" class="btn" (click)="reversing.set(null)">Cancel</button>
+                    </form>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (a.truncated) { <p class="muted">Showing the 200 most recent entries.</p> }
+    }
+  </section>
+} @else if (loading()) {
+  <p class="empty">Loading account…</p>
+}

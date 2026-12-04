@@ -16,6 +16,9 @@
     </div>
     <div class="head-actions">
       <a class="btn" routerLink="/patients">Back to list</a>
+      @if (auth.hasPermission('BILLING_READ')) {
+        <a class="btn" [routerLink]="['/billing/patients', p.id]">Billing</a>
+      }
       @if (active() && auth.hasPermission('PATIENT_WRITE')) {
         <a class="btn" [routerLink]="['/patients', p.id, 'edit']">Edit</a>
       }
