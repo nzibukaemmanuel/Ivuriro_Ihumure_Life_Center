@@ -10,7 +10,7 @@
 | 6 | Medical records timeline | Planned |
 | 7 | Laboratory | Planned |
 | 8 | Pharmacy and inventory | Planned |
-| 9 | Billing: charges, recorded payments, balance remaining (no payment gateway) | Planned |
+| 9 | Billing: charges, recorded payments, balance remaining (no payment gateway) | Partly built early: ledger, Accountant role, debtors and account screens (see ARCHITECTURE). Later: invoices tied to visits and printable receipts |
 | 10 | Reports and notifications | Planned |
 | 11 | Hardening, deployment, backup drill | Planned |
 

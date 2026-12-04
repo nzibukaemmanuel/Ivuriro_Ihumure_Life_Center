@@ -61,6 +61,11 @@ Angular standalone components, lazy-loaded features: `core/` (auth, interceptors
 - Buttons follow permissions (check-in/no-show: `APPOINTMENT_CHECKIN`; book/move/cancel: `APPOINTMENT_WRITE`; schedule editing: `SCHEDULE_WRITE`); the server remains the real gate.
 - Adding time off that overlaps booked visits does not touch them; the screen warns how many are affected so staff can contact patients.
 
+## Billing (implemented early, ahead of Phase 9)
+- Backend `billing` module: an append-only ledger (`billing_entries`) with the balance derived on read. It reaches patient names only through the patient module's `PatientLookup` and staff names through `StaffDirectory`; it never reads their tables. Changes to one patient's account take a per-patient advisory lock inside the transaction.
+- Frontend `features/billing/`: `/billing` (total owed, who owes, find any patient) and `/billing/patients/:id` (charged, paid, owed; add a charge; record a payment; history with reversal). Routes use `permissionGuard('BILLING_READ')`, the sidebar item and the "Billing" button on a patient's page show only to holders of `BILLING_READ`, and the forms and Reverse buttons appear only for `BILLING_WRITE`.
+- Not built yet: invoices tied to visits, printable receipts, aging buckets, exports.
+
 ## Frontend staff accounts (implemented)
 - `features/users/`: staff list (`/users`), add (`/users/new`) and edit (`/users/:id/edit`). Routes use `permissionGuard('USER_READ' | 'USER_WRITE')` and the sidebar shows "Staff" only to holders of `USER_READ`. Only the Administrator holds these permissions; the server enforces this regardless of what the screens show.
 - Creating an account suggests a random temporary password (shown once after creation, to hand over in person). The new person must change it at first sign-in.

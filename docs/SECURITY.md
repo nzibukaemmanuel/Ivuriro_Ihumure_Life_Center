@@ -82,6 +82,14 @@
 
 Enforced by the server (URL rule plus `@PreAuthorize`) and proved by the role-by-endpoint tests; the Angular screens only hide buttons.
 
+### Billing role matrix (the Accountant is in charge of patient accounts)
+| Capability | Administrator | Accountant | Receptionist | Nurse | Doctor |
+|---|---|---|---|---|---|
+| See who owes and any patient's account | yes | yes | no | no | no |
+| Add a charge, record a payment, reverse an entry | no | yes | no | no | no |
+
+Money records cannot be edited or deleted, only reversed with a reason, and the database enforces that. Every charge, payment, reversal and account look-up is audited. The administrator can oversee but cannot change money, so one person cannot both alter accounts and approve them. Enforced by URL rule plus `@PreAuthorize` and proved by the billing role-by-endpoint tests.
+
 ### Phase 4 decisions still open
 1. Should administrators see the visit reason in the queue? (Currently yes.)
 2. Should a check-in be undoable? (Currently no.)
