@@ -1,6 +1,7 @@
 package com.clinic.cms.common.security;
 
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpMethod;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -37,6 +38,18 @@ class SecurityConfig {
                                 "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/api/v1/auth/login", "/api/v1/auth/refresh",
                                 "/api/v1/auth/logout").permitAll()
+                        // Second layer for routes that take a body: @PreAuthorize runs after the body is
+                        // validated, so without this a forbidden caller would be told what is wrong with
+                        // the request (400) instead of being refused (403). The matrix test keeps both in step.
+                        .requestMatchers(HttpMethod.POST, "/api/v1/patients").hasAuthority("PATIENT_WRITE")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/patients/*").hasAuthority("PATIENT_WRITE")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/patients/*/archive",
+                                "/api/v1/patients/*/restore").hasAuthority("PATIENT_ARCHIVE")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/patients/*/allergies", "/api/v1/patients/*/alerts")
+                                .hasAuthority("ALLERGY_WRITE")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/patients/*/allergies/*", "/api/v1/patients/*/alerts/*")
+                                .hasAuthority("ALLERGY_WRITE")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/patients/*/consents").hasAuthority("CONSENT_WRITE")
                         .anyRequest().authenticated())
                 .addFilterBefore(new AuthRateLimitFilter(authProperties), BearerTokenAuthenticationFilter.class)
                 .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(jwtConverter)))
