@@ -16,3 +16,6 @@ Concurrent appointments, duplicate patients, concurrent stock deduction, unautho
 payment calculation errors.
 
 CI (`.github/workflows/ci.yml`) runs backend and frontend builds and tests on every push and PR.
+
+## Authorization safety net
+An architecture test fails the build if any REST endpoint (other than AuthController) lacks `@PreAuthorize`, so a new endpoint can never ship open to every signed-in user by accident. Per-role behaviour (administrator allowed; doctor, receptionist, nurse and a must-change-password administrator forbidden; anonymous 401) is covered for users, roles and audit endpoints.
