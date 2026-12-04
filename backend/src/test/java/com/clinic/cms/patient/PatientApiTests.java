@@ -64,7 +64,7 @@ class PatientApiTests {
         return "{" + (version == null ? "" : "\"version\":" + version + ",")
                 + "\"firstName\":\"" + first + "\",\"lastName\":\"Akello\",\"sex\":\"FEMALE\","
                 + "\"dateOfBirth\":\"1990-05-17\",\"phone\":" + (phone == null ? "null" : "\"" + phone + "\"")
-                + ",\"nationalId\":" + (nin == null ? "null" : "\"" + nin + "\"") + ",\"district\":\"Kampala\"}";
+                + ",\"nationalId\":" + (nin == null ? "null" : "\"" + nin + "\"") + ",\"district\":\"Kampala\",\"confirmNotDuplicate\":true}";
     }
 
     private ResultActions register(String auth, String json) throws Exception {
