@@ -3,7 +3,7 @@
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Setup, architecture, CI, baseline migration | In progress |
-| 2 | Authentication, RBAC, user management, audit | In progress (steps 1-3 of 9 done: schema, password hashing, user service, JWT filter) |
+| 2 | Authentication, RBAC, user management, audit | In progress (steps 1-4 of 9 done: schema, password hashing, user service, JWT filter, login/refresh/logout) |
 | 3 | Patients, duplicate detection, allergies/alerts | Planned |
 | 4 | Appointments, schedules, check-in | Planned |
 | 5 | Nursing assessment, consultations | Planned |
