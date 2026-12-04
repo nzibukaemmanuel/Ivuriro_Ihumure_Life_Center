@@ -67,6 +67,24 @@
 - Booking, moving and walk-ins cannot double-book even under concurrent requests: the database refuses overlaps and the API turns that into a specific message.
 - Decision to confirm: administrators can read appointments (patient name and the visit reason shown in the queue) for operational oversight. If administrators should not see visit reasons, hide that field for them.
 
+### Phase 4 role matrix (what each role can do with appointments)
+| Capability | Administrator | Receptionist | Nurse | Doctor |
+|---|---|---|---|---|
+| View day queue and appointments | yes | yes | yes | yes |
+| Book, reschedule, cancel | no | yes | no | yes |
+| Check in, mark no-show, add walk-in | no | yes | yes | no |
+| View doctors' schedules | yes | yes | yes | yes |
+| Edit working hours and time off | yes | no | no | no |
+
+Enforced by the server (URL rule plus `@PreAuthorize`) and proved by the role-by-endpoint tests; the Angular screens only hide buttons.
+
+### Phase 4 decisions still open
+1. Should administrators see the visit reason in the queue? (Currently yes.)
+2. Should a check-in be undoable? (Currently no.)
+3. Should doctors edit their own schedule? (Currently administrators only.)
+4. Role changes apply when the token expires (up to 15 minutes); add a role-version claim if that is too slow.
+5. The Angular screens have only been tested with simulated HTTP; a live browser run-through is still to do.
+
 ## Open items
 - Self-host fonts (currently loaded from Google Fonts) and add a Content-Security-Policy before production.
 - Replace the built-in common-password list with a breached-password check.
