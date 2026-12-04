@@ -36,6 +36,14 @@
 - Search treats `%` and `_` literally. Responses never contain password material.
 - A role change reaches a signed-in user within 15 minutes, at their next token refresh.
 
+## Implemented (Phase 2, step 6)
+- Append-only audit log: the database rejects UPDATE, DELETE and TRUNCATE on it (trigger), and the API
+  offers read access only. There are no foreign keys, so user records can change without touching history.
+- Audit rows are written in the same transaction as the action (fail closed: no audit row, no action).
+- Entries hold ids, codes and the caller IP only. Tests assert that emails, passwords and tokens never appear.
+- Reading the audit log is itself audited (filter names only, not values).
+- Audit SQL uses named parameters; filter values and the sort direction cannot alter the statement.
+
 ## Open items
 - Country and applicable health-data law (consent, retention, residency): **undecided**.
 - Disable Swagger UI and `/v3/api-docs` in production.
