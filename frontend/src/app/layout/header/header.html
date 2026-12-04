@@ -18,6 +18,10 @@
     <span class="material-symbols-outlined">mail</span>
   </button>
 
+  <button type="button" class="icon-btn" aria-label="Sign out" (click)="signOut.emit()">
+    <span class="material-symbols-outlined">logout</span>
+  </button>
+
   <button type="button" class="user" aria-label="Account menu">
     <span class="who">
       <strong>{{ user().name }}</strong>
