@@ -57,10 +57,9 @@
 - Duplicate warnings show a masked phone and no National ID.
 - Consent is an append-only history enforced by the database (no update, delete or truncate). A parent or guardian must consent for a patient under 18, and must be named. Withdrawal stays possible after archiving.
 - Optimistic versioning stops two staff silently overwriting each other.
-- Permissions on patient write routes are checked twice: by URL rule (so a forbidden caller gets 403 before any body validation) and by `@PreAuthorize`. The user-management write routes only have `@PreAuthorize`; see open items.
+- Permissions on patient and user write routes are checked twice: by URL rule (so a forbidden caller gets 403 before any body validation) and by `@PreAuthorize`.
 
 ## Open items
-- User-management write routes (`POST/PUT` under `/api/v1/users`) return 400 instead of 403 to a forbidden caller who sends an invalid body. Nothing leaks or changes, but add the same URL-level rules as for patients.
 - Self-host fonts (currently loaded from Google Fonts) and add a Content-Security-Policy before production.
 - Replace the built-in common-password list with a breached-password check.
 - Rate limiting is per instance and keyed on the connection address; behind a reverse proxy it must use the real client IP.
