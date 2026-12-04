@@ -44,3 +44,10 @@ Angular standalone components, lazy-loaded features: `core/` (auth, interceptors
 - `authInterceptor` adds the bearer token to `/api/` calls only. On a 401 it refreshes once and retries; simultaneous 401s share a single refresh, because the server rotates refresh tokens and a second parallel use would be treated as theft.
 - Guards: `authGuard` (shell), `guestGuard` (login), `sessionGuard` (forced password change).
 - `ng serve` proxies `/api` to `localhost:8080` (`frontend/proxy.conf.json`), so the browser sees one origin and no CORS is needed.
+
+## Frontend patients (implemented)
+- `features/patients/`: list, register/edit form, detail page with allergy, alert and consent panels. Routes are lazy and each is guarded by the permission it needs; buttons are hidden by permission too, but the server is the real gate.
+- Route parameters reach components as signal inputs (`withComponentInputBinding()`).
+- `describeError` turns any HTTP failure into a friendly sentence and never shows raw server text for 5xx errors.
+- Duplicate warning: a 409 `POSSIBLE_DUPLICATE` lists matches; "register anyway" resends with `confirmNotDuplicate`. Changing any field clears the warning because the matches are then stale.
+- Edits send the version they loaded; a stale save shows the server's "changed by someone else" message.
