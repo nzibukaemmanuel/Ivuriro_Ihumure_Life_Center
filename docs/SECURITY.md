@@ -59,6 +59,14 @@
 - Optimistic versioning stops two staff silently overwriting each other.
 - Permissions on patient and user write routes are checked twice: by URL rule (so a forbidden caller gets 403 before any body validation) and by `@PreAuthorize`.
 
+## Implemented (Phase 4, appointments)
+- A signed access token is honoured only while its account is active. Every request checks the account (one primary-key lookup), so deactivating a member of staff locks them out at once instead of up to 15 minutes later. A test signs in, deactivates the account and replays the same token (401).
+- Known limit: a change of someone's roles still takes effect when their current token expires (at most 15 minutes), because permissions travel inside the token. Deactivation is immediate; re-roling is not. If that is too slow, add a role-version claim.
+- Listing the day queue and opening an appointment are audited (filters and counts, never names or visit reasons).
+- Every appointment endpoint is covered by one role-by-endpoint test, including a new hire who has not yet changed their temporary password (refused everywhere) and anonymous callers (401).
+- Booking, moving and walk-ins cannot double-book even under concurrent requests: the database refuses overlaps and the API turns that into a specific message.
+- Decision to confirm: administrators can read appointments (patient name and the visit reason shown in the queue) for operational oversight. If administrators should not see visit reasons, hide that field for them.
+
 ## Open items
 - Self-host fonts (currently loaded from Google Fonts) and add a Content-Security-Policy before production.
 - Replace the built-in common-password list with a breached-password check.
