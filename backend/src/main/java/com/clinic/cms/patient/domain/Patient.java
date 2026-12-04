@@ -133,6 +133,13 @@ public class Patient extends AuditableEntity {
         this.updatedBy = actorId;
     }
 
+    /** The current editable details, used to work out which fields an update changed. */
+    public PatientDetails details() {
+        return new PatientDetails(firstName, lastName, otherNames, sex, dateOfBirth, dobEstimated, phone,
+                alternativePhone, email, nationalId, district, address, nextOfKinName, nextOfKinRelationship,
+                nextOfKinPhone, bloodGroup);
+    }
+
     public boolean isArchived() {
         return status == PatientStatus.ARCHIVED;
     }
