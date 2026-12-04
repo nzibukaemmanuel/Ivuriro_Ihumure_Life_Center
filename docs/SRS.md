@@ -1,0 +1,19 @@
+# Software Requirements Specification
+
+## Scope
+Web-based management of one general clinic: patients, appointments, consultations, medical
+records, laboratory, pharmacy, inventory, billing, notifications and reporting.
+
+## Roles
+Administrator, Doctor, Receptionist, Nurse. Future: Laboratory Technician, Pharmacist, Accountant.
+Permissions are granular and attached to roles, so new roles need no code change.
+
+## Modules
+Authentication and users, patients, appointments, consultations, medical records, laboratory,
+pharmacy, billing and payments, inventory, reports, notifications.
+
+## Non-functional requirements
+Security and privacy of health data, auditability of clinical and financial actions, data
+integrity (transactional stock and payments), testability, maintainability.
+
+Detailed acceptance criteria are written per feature before implementation.
