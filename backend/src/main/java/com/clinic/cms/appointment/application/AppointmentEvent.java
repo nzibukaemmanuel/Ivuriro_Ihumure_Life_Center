@@ -18,4 +18,11 @@ public sealed interface AppointmentEvent {
     record Cancelled(UUID actorId, UUID appointmentId) implements AppointmentEvent { }
 
     record NoShow(UUID actorId, UUID appointmentId) implements AppointmentEvent { }
+
+    record CheckedIn(UUID actorId, UUID appointmentId) implements AppointmentEvent { }
+
+    record WalkInAdded(UUID actorId, UUID appointmentId, UUID patientId, UUID providerId) implements AppointmentEvent { }
+
+    /** A staff member listed a day's appointments. Which filters were used and how many rows, never who was on the list. */
+    record Listed(UUID actorId, java.util.List<String> filters, int resultCount) implements AppointmentEvent { }
 }
