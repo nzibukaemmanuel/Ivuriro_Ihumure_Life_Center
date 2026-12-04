@@ -4,6 +4,7 @@ import com.clinic.cms.appointment.application.AppointmentEvent;
 import com.clinic.cms.appointment.application.ScheduleEvent;
 import com.clinic.cms.billing.application.BillingEvent;
 import com.clinic.cms.clinical.application.ClinicalEvent;
+import com.clinic.cms.laboratory.application.LabEvent;
 import com.clinic.cms.auth.application.AuthEvent;
 import com.clinic.cms.patient.application.PatientEvent;
 import com.clinic.cms.user.application.UserEvent;
@@ -28,6 +29,7 @@ class AuditEventListener {
     private static final String APPOINTMENT = "APPOINTMENT";
     private static final String BILLING_ENTRY = "BILLING_ENTRY";
     private static final String VISIT = "VISIT";
+    private static final String LAB_ORDER = "LAB_ORDER";
 
     private final AuditService audit;
 
@@ -200,6 +202,29 @@ class AuditEventListener {
             case ClinicalEvent.AssessmentRecorded e ->
                     audit.record("ASSESSMENT_RECORDED", e.actorId(), VISIT, e.visitId(), null,
                             Map.of("assessmentId", e.assessmentId().toString(), "priority", e.priority()));
+        }
+    }
+
+    @EventListener
+    void on(LabEvent event) {
+        switch (event) {
+            case LabEvent.Ordered e ->
+                    audit.record("LAB_ORDERED", e.actorId(), LAB_ORDER, e.orderId(), null,
+                            Map.of("visitId", e.visitId().toString(), "test", e.testCode(), "priority", e.priority()));
+            case LabEvent.Collected e ->
+                    audit.record("LAB_SPECIMEN_COLLECTED", e.actorId(), LAB_ORDER, e.orderId(), null, null);
+            case LabEvent.Resulted e ->
+                    audit.record("LAB_RESULT_ENTERED", e.actorId(), LAB_ORDER, e.orderId(), null, Map.of("flag", e.flag()));
+            case LabEvent.Verified e ->
+                    audit.record("LAB_RESULT_VERIFIED", e.actorId(), LAB_ORDER, e.orderId(), null, Map.of("flag", e.flag()));
+            case LabEvent.Cancelled e ->
+                    audit.record("LAB_ORDER_CANCELLED", e.actorId(), LAB_ORDER, e.orderId(), null, null);
+            case LabEvent.VisitOrdersViewed e ->
+                    audit.record("LAB_ORDERS_VIEWED", e.actorId(), VISIT, e.visitId(), null,
+                            Map.of("results", Integer.toString(e.resultCount())));
+            case LabEvent.WorklistViewed e ->
+                    audit.record("LAB_WORKLIST_VIEWED", e.actorId(), LAB_ORDER, null, null,
+                            Map.of("results", Integer.toString(e.resultCount())));
         }
     }
 

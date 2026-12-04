@@ -13,7 +13,7 @@ public final class ClinicalTestSupport {
      * long enough to clean up, and must call this before deleting appointments, patients or users, which these rows point at.
      */
     public static void clearVisits(JdbcClient jdbc) {
-        for (String table : new String[] {"consultation_addenda", "consultation_diagnoses", "consultations", "nursing_assessments"}) {
+        for (String table : new String[] {"lab_orders", "consultation_addenda", "consultation_diagnoses", "consultations", "nursing_assessments"}) {
             jdbc.sql("alter table " + table + " disable trigger user").update();
             jdbc.sql("delete from " + table).update();
             jdbc.sql("alter table " + table + " enable trigger user").update();
