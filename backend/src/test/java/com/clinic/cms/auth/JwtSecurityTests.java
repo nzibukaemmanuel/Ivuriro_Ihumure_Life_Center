@@ -10,12 +10,16 @@ import com.clinic.cms.auth.application.AccessToken;
 import com.clinic.cms.auth.application.JwtService;
 import com.clinic.cms.common.security.JwtConfig;
 import com.clinic.cms.common.security.JwtProperties;
+import com.clinic.cms.user.application.UserService;
+import com.clinic.cms.user.infrastructure.UserRepository;
+import com.clinic.cms.support.AuthTestSupport;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -34,6 +38,18 @@ class JwtSecurityTests {
     @Autowired MockMvc mvc;
     @Autowired JwtService jwtService;
     @Autowired JwtDecoder decoder;
+    @Autowired UserService userService;
+    @Autowired UserRepository users;
+
+    /** Tokens are only honoured for accounts that exist and are active, so these tests sign in a real one. */
+    private UUID activeAccount() {
+        return AuthTestSupport.activeUser(userService, "jwt-" + UUID.randomUUID() + "@clinic.test", "ADMINISTRATOR").getId();
+    }
+
+    @AfterEach
+    void cleanUp() {
+        users.deleteAll();
+    }
 
     private String bearer(AccessToken t) {
         return "Bearer " + t.value();
@@ -41,7 +57,7 @@ class JwtSecurityTests {
 
     @Test
     void issuedTokenCarriesSubjectAndPermissionsOnly() {
-        UUID id = UUID.randomUUID();
+        UUID id = activeAccount();
         Jwt jwt = decoder.decode(jwtService.issueAccessToken(id, List.of("USER_WRITE", "USER_READ"), false).value());
 
         assertThat(jwt.getSubject()).isEqualTo(id.toString());
@@ -67,8 +83,8 @@ class JwtSecurityTests {
 
     @Test
     void tokenWithPermissionIsAllowedAndWithoutIsForbidden() throws Exception {
-        AccessToken allowed = jwtService.issueAccessToken(UUID.randomUUID(), List.of("USER_WRITE"), false);
-        AccessToken denied = jwtService.issueAccessToken(UUID.randomUUID(), List.of("USER_READ"), false);
+        AccessToken allowed = jwtService.issueAccessToken(activeAccount(), List.of("USER_WRITE"), false);
+        AccessToken denied = jwtService.issueAccessToken(activeAccount(), List.of("USER_READ"), false);
 
         mvc.perform(get("/probe/user-write").header("Authorization", bearer(allowed))).andExpect(status().isOk());
         mvc.perform(get("/probe/user-write").header("Authorization", bearer(denied))).andExpect(status().isForbidden());
@@ -76,7 +92,7 @@ class JwtSecurityTests {
 
     @Test
     void userWhoMustChangePasswordHasNoPermissions() throws Exception {
-        AccessToken restricted = jwtService.issueAccessToken(UUID.randomUUID(), List.of("USER_WRITE"), true);
+        AccessToken restricted = jwtService.issueAccessToken(activeAccount(), List.of("USER_WRITE"), true);
 
         mvc.perform(get("/probe/authenticated").header("Authorization", bearer(restricted)))
                 .andExpect(status().isOk());
