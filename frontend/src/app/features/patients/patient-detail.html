@@ -1,0 +1,86 @@
+@if (error(); as message) {
+  <p class="banner error" role="alert">{{ message }}</p>
+}
+
+@if (patient(); as p) {
+  <div class="page-head">
+    <div class="ident">
+      <app-avatar [name]="p.firstName + ' ' + p.lastName" [size]="52" />
+      <div>
+        <h1>{{ name(p) }}</h1>
+        <p>
+          {{ p.patientNumber }} · {{ p.ageYears }} years · {{ p.sex.toLowerCase() }}
+          <app-status-pill [label]="p.status === 'ACTIVE' ? 'Active' : 'Archived'" [tone]="p.status === 'ACTIVE' ? 'green' : 'gray'" />
+        </p>
+      </div>
+    </div>
+    <div class="head-actions">
+      <a class="btn" routerLink="/patients">Back to list</a>
+      @if (active() && auth.hasPermission('PATIENT_WRITE')) {
+        <a class="btn" [routerLink]="['/patients', p.id, 'edit']">Edit</a>
+      }
+      @if (active() && auth.hasPermission('PATIENT_ARCHIVE')) {
+        <button type="button" class="btn danger" (click)="archiving.set(true)">Archive</button>
+      }
+      @if (!active() && auth.hasPermission('PATIENT_ARCHIVE')) {
+        <button type="button" class="btn" [disabled]="busy()" (click)="restore()">Restore</button>
+      }
+    </div>
+  </div>
+
+  @if (!active()) {
+    <p class="banner info">
+      This record is archived and read-only{{ p.archiveReason ? ': ' + p.archiveReason : '' }}.
+    </p>
+  }
+
+  @if (archiving()) {
+    <form class="banner warn archive" (submit)="$event.preventDefault(); archive()" novalidate>
+      <label for="reason">Why is this record being archived? (kept on the record)</label>
+      <input id="reason" [formControl]="reason" maxlength="300" placeholder="e.g. Duplicate of IIL-000012" />
+      @if (reason.touched && reason.invalid) { <span class="err">A reason is required.</span> }
+      <span class="row">
+        <button type="submit" class="btn danger small" [disabled]="busy()">Archive patient</button>
+        <button type="button" class="btn small" (click)="archiving.set(false)">Cancel</button>
+      </span>
+    </form>
+  }
+
+  @if (warnings().length > 0) {
+    <section class="banner warn warnings" role="alert" aria-label="Warnings">
+      <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+      <ul>
+        @for (w of warnings(); track w) { <li>{{ w }}</li> }
+      </ul>
+    </section>
+  }
+
+  <div class="layout">
+    <section class="card">
+      <h2>Details</h2>
+      <dl>
+        <div><dt>Date of birth</dt><dd>{{ p.dateOfBirth | date: 'd MMM y' }}{{ p.dobEstimated ? ' (estimated)' : '' }}</dd></div>
+        <div><dt>National ID</dt><dd>{{ p.nationalId ?? '—' }}</dd></div>
+        <div><dt>Blood group</dt><dd>{{ p.bloodGroup ?? '—' }}</dd></div>
+        <div><dt>Phone</dt><dd>{{ p.phone ?? '—' }}</dd></div>
+        <div><dt>Alternative phone</dt><dd>{{ p.alternativePhone ?? '—' }}</dd></div>
+        <div><dt>Email</dt><dd>{{ p.email ?? '—' }}</dd></div>
+        <div><dt>District</dt><dd>{{ p.district ?? '—' }}</dd></div>
+        <div><dt>Address</dt><dd>{{ p.address ?? '—' }}</dd></div>
+        <div><dt>Next of kin</dt>
+          <dd>
+            @if (p.nextOfKinName) {
+              {{ p.nextOfKinName }}{{ p.nextOfKinRelationship ? ' (' + p.nextOfKinRelationship + ')' : '' }}{{ p.nextOfKinPhone ? ', ' + p.nextOfKinPhone : '' }}
+            } @else { — }
+          </dd>
+        </div>
+        <div><dt>Registered</dt><dd>{{ p.createdAt | date: 'd MMM y' }}</dd></div>
+      </dl>
+    </section>
+
+    <div class="side">
+      <app-patient-safety [patientId]="p.id" [canWrite]="active() && auth.hasPermission('ALLERGY_WRITE')" (loaded)="setFlags($event)" />
+      <app-patient-consent [patientId]="p.id" [canWrite]="auth.hasPermission('CONSENT_WRITE')" [isMinor]="isMinor()" />
+    </div>
+  </div>
+}

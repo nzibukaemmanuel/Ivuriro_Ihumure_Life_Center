@@ -1,0 +1,26 @@
+.ident { display: flex; align-items: center; gap: 14px; p { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } }
+.head-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+.warnings {
+  display: flex; gap: 10px; align-items: flex-start;
+  .material-symbols-outlined { font-size: 22px; flex: none; }
+  ul { display: grid; gap: 2px; font-weight: 600; }
+}
+
+.archive {
+  display: grid; gap: 8px;
+  label { font-weight: 600; }
+  input { height: 38px; padding: 0 10px; border: 1px solid var(--c-border); border-radius: 8px; font-size: 13px; }
+  .err { color: #b91c1c; font-size: 12px; }
+  .row { display: flex; gap: 8px; }
+}
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 14px; align-items: start; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+.side { display: grid; gap: 14px; }
+
+dl { display: grid; gap: 0; }
+dl > div { display: grid; grid-template-columns: 140px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--c-border); font-size: 13px; }
+dl > div:last-child { border-bottom: 0; }
+dt { color: var(--c-text-2); }
+dd { overflow-wrap: anywhere; }
