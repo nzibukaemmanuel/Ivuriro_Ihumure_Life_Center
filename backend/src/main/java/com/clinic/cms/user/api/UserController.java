@@ -52,7 +52,7 @@ class UserController {
     @PreAuthorize("hasAuthority('USER_WRITE')")
     ResponseEntity<UserView> create(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody CreateUserRequest body) {
         UserView created = service.create(new CreateUserCommand(body.email(), body.fullName(),
-                body.temporaryPassword(), body.roleCodes(), null, actor(jwt)));
+                body.temporaryPassword(), body.roleCodes(), null, actor(jwt), body.details()));
         return ResponseEntity.created(URI.create("/api/v1/users/" + created.id())).body(created);
     }
 
@@ -60,7 +60,7 @@ class UserController {
     @PreAuthorize("hasAuthority('USER_WRITE')")
     UserView update(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
                     @Valid @RequestBody UpdateUserRequest body) {
-        return service.update(actor(jwt), id, body.fullName(), body.roleCodes());
+        return service.update(actor(jwt), id, body.fullName(), body.roleCodes(), body.details());
     }
 
     @PostMapping("/{id}/deactivate")
