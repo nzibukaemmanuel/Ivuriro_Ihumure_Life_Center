@@ -10,6 +10,21 @@
 - Rate limiting on login and sensitive endpoints (Phase 2).
 - Nightly encrypted backups with periodic restore drills (Phase 11).
 
+## Implemented (Phase 2, steps 1-4)
+- Argon2id hashing; length-based password policy; first-login forced password change.
+- Lockout: 5 consecutive failures lock the account for 15 minutes. Every login failure returns one
+  generic 401, and unknown emails cost the same hashing time as real ones (no user enumeration).
+- Access JWT (HS256, 15 min) carries only user id and permission codes. The signing secret must be
+  32+ characters or the application will not start.
+- Refresh tokens: 256-bit random, stored only as SHA-256 hash, rotated on each use. Presenting an
+  already-used token revokes the whole session family (theft response). Deactivated users cannot refresh.
+- Cookie hardening: HttpOnly, Secure, SameSite=Strict, path-scoped. Cookie endpoints also require the
+  custom header `X-CMS-Client`, which a cross-site page cannot send without a CORS preflight.
+- Rate limiting (Bucket4j, per client IP): login 10/min, refresh 30/min. In-memory per instance;
+  use a shared store if several backend instances run. Behind a proxy, make the container see the real
+  client address; never trust a raw X-Forwarded-For.
+- Permissions in a token can lag a role change by up to 15 minutes (refresh re-reads them).
+
 ## Open items
 - Country and applicable health-data law (consent, retention, residency): **undecided**.
 - Disable Swagger UI and `/v3/api-docs` in production.
