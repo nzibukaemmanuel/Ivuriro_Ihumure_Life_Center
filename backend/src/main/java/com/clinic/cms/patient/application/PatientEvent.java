@@ -26,6 +26,9 @@ public sealed interface PatientEvent {
 
     record AlertUpdated(UUID actorId, UUID patientId, UUID alertId, boolean active) implements PatientEvent { }
 
+    /** @param type the consent type; granted false means declined or withdrawn */
+    record ConsentRecorded(UUID actorId, UUID patientId, String type, boolean granted) implements PatientEvent { }
+
     /** @param changedFields names of the fields that changed, for example ["phone", "district"] */
     record Updated(UUID actorId, UUID patientId, List<String> changedFields) implements PatientEvent { }
 }
