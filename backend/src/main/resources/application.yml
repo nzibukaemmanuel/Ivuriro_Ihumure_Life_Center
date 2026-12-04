@@ -15,6 +15,13 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+cms:
+  # First-run administrator. Used only when the users table is empty; the password
+  # must satisfy the password policy and is forced to change at first login.
+  bootstrap-admin:
+    email: ${CMS_BOOTSTRAP_ADMIN_EMAIL:}
+    password: ${CMS_BOOTSTRAP_ADMIN_PASSWORD:}
+
 server:
   error:
     include-message: never
