@@ -35,10 +35,10 @@ export class UserForm {
   protected readonly form = new FormGroup({
     email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email, Validators.maxLength(254)] }),
     fullName: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(150)] }),
-    phone: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(30)] }),
-    nationalId: new FormControl('', { nonNullable: true, validators: [Validators.pattern(/^\s*$|^\s*[A-Za-z0-9]{14}\s*$/)] }),
-    jobTitle: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(100)] }),
-    department: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(100)] }),
+    phone: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(30)] }),
+    nationalId: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/^\s*[A-Za-z0-9]{14}\s*$/)] }),
+    jobTitle: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(100)] }),
+    department: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(100)] }),
     professionalLicenseNumber: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(50)] }),
     temporaryPassword: new FormControl(generatePassword(), { nonNullable: true, validators: [Validators.required, Validators.minLength(12)] }),
   });
@@ -96,7 +96,7 @@ export class UserForm {
     this.form.controls.temporaryPassword.setValue(generatePassword());
   }
 
-  protected problem(name: 'email' | 'fullName' | 'temporaryPassword' | 'nationalId', text: string): string | null {
+  protected problem(name: 'email' | 'fullName' | 'temporaryPassword' | 'nationalId' | 'phone' | 'jobTitle' | 'department', text: string): string | null {
     const c = this.form.controls[name];
     return c.invalid && (c.touched || c.dirty) ? text : null;
   }

@@ -40,28 +40,31 @@
     </div>
     <div class="two">
       <div class="field">
-        <label for="jobTitle">Job title</label>
+        <label for="jobTitle">Job title *</label>
         <select id="jobTitle" formControlName="jobTitle">
-          <option value="">Not set</option>
+          <option value="">Choose a job title…</option>
           @for (t of jobTitles(); track t) { <option [value]="t">{{ t }}</option> }
         </select>
+        @if (problem('jobTitle', 'Choose a job title'); as m) { <span class="err">{{ m }}</span> }
       </div>
       <div class="field">
-        <label for="department">Department</label>
+        <label for="department">Department *</label>
         <select id="department" formControlName="department">
-          <option value="">Not set</option>
+          <option value="">Choose a department…</option>
           @for (d of departments(); track d) { <option [value]="d">{{ d }}</option> }
         </select>
+        @if (problem('department', 'Choose a department'); as m) { <span class="err">{{ m }}</span> }
       </div>
       <div class="field">
-        <label for="phone">Phone</label>
+        <label for="phone">Phone *</label>
         <input id="phone" type="tel" formControlName="phone" autocomplete="off" placeholder="0700 123 456" />
+        @if (problem('phone', 'Phone is required'); as m) { <span class="err">{{ m }}</span> }
         @if (serverProblem('phone'); as m) { <span class="err">{{ m }}</span> }
       </div>
       <div class="field">
-        <label for="nationalId">National ID (NIN)</label>
+        <label for="nationalId">National ID (NIN) *</label>
         <input id="nationalId" formControlName="nationalId" autocomplete="off" />
-        @if (problem('nationalId', 'National ID must be 14 letters and digits'); as m) { <span class="err">{{ m }}</span> }
+        @if (problem('nationalId', 'National ID is required: 14 letters and digits'); as m) { <span class="err">{{ m }}</span> }
         @if (serverProblem('nationalId'); as m) { <span class="err">{{ m }}</span> }
       </div>
       <div class="field">

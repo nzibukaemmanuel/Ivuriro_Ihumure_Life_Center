@@ -151,7 +151,13 @@ describe('UserForm', () => {
       select.dispatchEvent(new Event('change'));
     };
     const submit = () => (el.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
-    return { fixture, http, el, type, choose, submit };
+    const fillRequired = () => {
+      choose('#jobTitle', 'Registered Nurse');
+      choose('#department', 'Nursing');
+      type('#phone', '0700 123 456');
+      type('#nationalId', 'CM12345678ABCD');
+    };
+    return { fixture, http, el, type, choose, fillRequired, submit };
   }
 
   it('will not create an account without a name, a valid email and a role', () => {
@@ -162,6 +168,10 @@ describe('UserForm', () => {
     http.expectNone('/api/v1/users');
     expect(el.textContent).toContain('Full name is required');
     expect(el.textContent).toContain('Choose at least one role.');
+    expect(el.textContent).toContain('Choose a job title');
+    expect(el.textContent).toContain('Choose a department');
+    expect(el.textContent).toContain('Phone is required');
+    expect(el.textContent).toContain('National ID is required');
 
     type('#fullName', 'Nora Nurse');
     type('#email', 'not-an-email');
@@ -172,17 +182,18 @@ describe('UserForm', () => {
   });
 
   it('creates the account and shows the temporary password once', () => {
-    const { fixture, http, el, type, submit } = setup();
+    const { fixture, http, el, type, fillRequired, submit } = setup();
     fixture.detectChanges();
     type('#fullName', ' Nora Nurse ');
     type('#email', 'nora@clinic.example');
+    fillRequired();
     (el.querySelectorAll('.role input')[1] as HTMLInputElement).click(); // Receptionist
     const password = (el.querySelector('#temporaryPassword') as HTMLInputElement).value;
     submit();
     const req = http.expectOne((r) => r.method === 'POST' && r.url === '/api/v1/users');
     expect(req.request.body).toEqual({
       email: 'nora@clinic.example', fullName: 'Nora Nurse', temporaryPassword: password, roleCodes: ['RECEPTIONIST'],
-      phone: null, nationalId: null, jobTitle: null, department: null, professionalLicenseNumber: null,
+      phone: '0700 123 456', nationalId: 'CM12345678ABCD', jobTitle: 'Registered Nurse', department: 'Nursing', professionalLicenseNumber: null,
     });
     req.flush({ ...RITA, id: 'u2', staffNumber: 'STF-000009' });
     fixture.detectChanges();
@@ -202,7 +213,7 @@ describe('UserForm', () => {
     type('#professionalLicenseNumber', 'UMDPC/1234');
     choose('#department', 'Outpatient (OPD)');
     expect([...el.querySelectorAll('#jobTitle option')].map((o) => o.textContent?.trim())).toContain('Registered Nurse');
-    expect(el.querySelector('#department option')?.textContent).toContain('Not set');
+    expect(el.querySelector('#department option')?.textContent).toContain('Choose a department');
     (el.querySelectorAll('.role input')[2] as HTMLInputElement).click(); // Doctor
     submit();
     const req = http.expectOne((r) => r.method === 'POST' && r.url === '/api/v1/users');
@@ -223,15 +234,15 @@ describe('UserForm', () => {
     submit();
     fixture.detectChanges();
     http.expectNone('/api/v1/users');
-    expect(el.textContent).toContain('National ID must be 14 letters and digits');
+    expect(el.textContent).toContain('14 letters and digits');
   });
 
   it('shows a taken National ID next to that field', () => {
-    const { fixture, http, el, type, submit } = setup();
+    const { fixture, http, el, type, fillRequired, submit } = setup();
     fixture.detectChanges();
     type('#fullName', 'Dr Daniel');
     type('#email', 'daniel@clinic.example');
-    type('#nationalId', 'CM12345678ABCD');
+    fillRequired();
     (el.querySelectorAll('.role input')[2] as HTMLInputElement).click();
     submit();
     http.expectOne((r) => r.method === 'POST').flush(
@@ -243,10 +254,11 @@ describe('UserForm', () => {
   });
 
   it('shows the server reason when the email is taken', () => {
-    const { fixture, http, el, type, submit } = setup();
+    const { fixture, http, el, type, fillRequired, submit } = setup();
     fixture.detectChanges();
     type('#fullName', 'Nora Nurse');
     type('#email', 'rita@clinic.example');
+    fillRequired();
     (el.querySelectorAll('.role input')[1] as HTMLInputElement).click();
     submit();
     http.expectOne((r) => r.method === 'POST').flush(
