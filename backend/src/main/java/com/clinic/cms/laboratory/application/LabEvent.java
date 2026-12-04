@@ -11,7 +11,8 @@ public sealed interface LabEvent {
 
     record Resulted(UUID actorId, UUID orderId, String flag) implements LabEvent { }
 
-    record Verified(UUID actorId, UUID orderId, String flag) implements LabEvent { }
+    /** {@code orderedBy} and {@code testCode} let the notification module tell the ordering doctor the result is ready. */
+    record Verified(UUID actorId, UUID orderId, String flag, UUID orderedBy, UUID visitId, String testCode) implements LabEvent { }
 
     record Cancelled(UUID actorId, UUID orderId) implements LabEvent { }
 

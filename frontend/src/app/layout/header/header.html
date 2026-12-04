@@ -8,12 +8,39 @@
 </form>
 
 <div class="actions">
-  <button type="button" class="icon-btn" [attr.aria-label]="'Notifications, ' + unreadNotifications() + ' unread'">
-    <span class="material-symbols-outlined">notifications</span>
-    @if (unreadNotifications() > 0) {
-      <span class="dot">{{ unreadNotifications() }}</span>
+  <div class="bell">
+    <button type="button" class="icon-btn" [attr.aria-label]="'Notifications, ' + unreadNotifications() + ' unread'"
+      [attr.aria-expanded]="panelOpen()" (click)="togglePanel()">
+      <span class="material-symbols-outlined">notifications</span>
+      @if (unreadNotifications() > 0) {
+        <span class="dot">{{ unreadNotifications() }}</span>
+      }
+    </button>
+    @if (panelOpen()) {
+      <section class="panel" aria-label="Notifications">
+        <header>
+          <strong>Notifications</strong>
+          @if (unreadNotifications() > 0) {
+            <button type="button" class="link" (click)="markAllRead.emit()">Mark all read</button>
+          }
+        </header>
+        @if (notifications().length === 0) {
+          <p class="none">You have no notifications.</p>
+        } @else {
+          <ul>
+            @for (n of notifications(); track n.id) {
+              <li>
+                <button type="button" [class.unread]="!n.read" (click)="choose(n)">
+                  <span>{{ n.title }}</span>
+                  <small>{{ n.createdAt | date: 'd MMM, HH:mm' }}</small>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </section>
     }
-  </button>
+  </div>
   <button type="button" class="icon-btn" aria-label="Messages">
     <span class="material-symbols-outlined">mail</span>
   </button>

@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { AppNotification } from '../../core/notifications/notification.service';
 import { Avatar } from '../../shared/ui/avatar';
 
 export interface HeaderUser {
@@ -8,7 +10,7 @@ export interface HeaderUser {
 
 @Component({
   selector: 'app-header',
-  imports: [Avatar],
+  imports: [Avatar, DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './header.html',
   styleUrl: './header.scss',
@@ -16,6 +18,19 @@ export interface HeaderUser {
 export class Header {
   readonly user = input.required<HeaderUser>();
   readonly unreadNotifications = input(0);
+  readonly notifications = input<readonly AppNotification[]>([]);
+  readonly openNotification = output<AppNotification>();
+  readonly markAllRead = output<void>();
+  protected readonly panelOpen = signal(false);
+
+  protected togglePanel(): void {
+    this.panelOpen.update((open) => !open);
+  }
+
+  protected choose(n: AppNotification): void {
+    this.panelOpen.set(false);
+    this.openNotification.emit(n);
+  }
   readonly menuToggle = output<void>();
   readonly signOut = output<void>();
 }

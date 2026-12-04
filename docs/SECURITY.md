@@ -90,6 +90,9 @@ Enforced by the server (URL rule plus `@PreAuthorize`) and proved by the role-by
 
 Money records cannot be edited or deleted, only reversed with a reason, and the database enforces that. Every charge, payment, reversal and account look-up is audited. The administrator can oversee but cannot change money, so one person cannot both alter accounts and approve them. Enforced by URL rule plus `@PreAuthorize` and proved by the billing role-by-endpoint tests.
 
+### Reports and notifications
+Reports need REPORT_READ (Administrator and Accountant only) and return counts and totals, never a row about a person. Reading one is audited with its dates. Notifications are private to their owner: marking another person's notification answers 404, so its existence is not revealed. Notification text carries no patient name or result, only a generic title and a link, because the bell is visible on a shared screen. Open: email or SMS delivery (would need the outbox and a provider decision), and retention of read notifications.
+
 ### Invoices and receipts
 Issuing an invoice needs BILLING_WRITE (Accountant only); viewing receipts and invoices needs BILLING_READ (Accountant and Administrator). The issue endpoint is guarded at URL level as well, so it answers 403 before anything else. Invoices are frozen by database trigger and numbers come from sequences, so a receipt or invoice number cannot be edited or reused. Audit rows hold ids, kind and totals only. Decision: a charge reversed after issue is shown crossed out on the invoice with the original total kept beside it, rather than blocking the reversal. Open: credit notes, and an invoice per patient rather than per visit.
 

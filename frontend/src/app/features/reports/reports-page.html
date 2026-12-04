@@ -1,0 +1,66 @@
+<div class="page-head">
+  <div>
+    <h1>Reports</h1>
+    <p>Counts and totals for a period. These figures contain no patient details.</p>
+  </div>
+  <button type="button" class="btn no-print" [disabled]="!report()" (click)="print()">Print</button>
+</div>
+
+<form class="range no-print" [formGroup]="range" (ngSubmit)="load()" novalidate>
+  <div class="field">
+    <label for="r-from">From</label>
+    <input id="r-from" type="date" formControlName="from" />
+  </div>
+  <div class="field">
+    <label for="r-to">To</label>
+    <input id="r-to" type="date" formControlName="to" />
+  </div>
+  <button type="submit" class="btn primary" [disabled]="loading()">Show report</button>
+</form>
+
+@if (error(); as message) { <p class="banner error" role="alert">{{ message }}</p> }
+
+@if (report(); as r) {
+  <p class="muted">{{ r.from }} to {{ r.to }}</p>
+
+  <h2>Money</h2>
+  <div class="totals">
+    <div class="total"><small>Charged</small><strong>{{ ugx(r.money.chargedUgx) }}</strong></div>
+    <div class="total"><small>Collected</small><strong>{{ ugx(r.money.paidUgx) }}</strong></div>
+    <div class="total owing"><small>Owed right now</small><strong>{{ ugx(r.money.outstandingUgx) }}</strong></div>
+  </div>
+  <div class="totals">
+    <div class="total"><small>Cash</small><strong>{{ ugx(r.money.cashUgx) }}</strong></div>
+    <div class="total"><small>Mobile money</small><strong>{{ ugx(r.money.mobileMoneyUgx) }}</strong></div>
+    <div class="total"><small>Bank</small><strong>{{ ugx(r.money.bankUgx) }}</strong></div>
+  </div>
+
+  <h2>Clinic activity</h2>
+  <div class="totals">
+    <div class="total"><small>New patients</small><strong>{{ r.activity.newPatients }}</strong></div>
+    <div class="total"><small>Visits</small><strong>{{ r.activity.visits }}</strong></div>
+    <div class="total"><small>Appointments</small><strong>{{ r.appointments.total }}</strong></div>
+  </div>
+  <div class="totals">
+    <div class="total"><small>Completed</small><strong>{{ r.appointments.completed }}</strong></div>
+    <div class="total"><small>Cancelled</small><strong>{{ r.appointments.cancelled }}</strong></div>
+    <div class="total"><small>No-shows</small><strong>{{ r.appointments.noShow }}</strong></div>
+  </div>
+
+  <h2>Laboratory and pharmacy</h2>
+  <div class="totals">
+    <div class="total"><small>Tests ordered</small><strong>{{ r.lab.ordered }}</strong></div>
+    <div class="total"><small>Results verified</small><strong>{{ r.lab.verified }}</strong></div>
+    <div class="total"><small>Prescriptions</small><strong>{{ r.pharmacy.prescriptions }}</strong></div>
+    <div class="total"><small>Medicines dispensed</small><strong>{{ r.pharmacy.itemsDispensed }}</strong></div>
+  </div>
+
+  <h2>Stock right now</h2>
+  <div class="totals">
+    <div class="total" [class.owing]="r.stock.lowStock > 0"><small>Medicines low</small><strong>{{ r.stock.lowStock }}</strong></div>
+    <div class="total" [class.owing]="r.stock.expiringWithin30Days > 0"><small>Batches expiring in 30 days</small><strong>{{ r.stock.expiringWithin30Days }}</strong></div>
+    <div class="total" [class.owing]="r.stock.expired > 0"><small>Expired batches with stock</small><strong>{{ r.stock.expired }}</strong></div>
+  </div>
+} @else if (loading()) {
+  <p class="empty">Loading report…</p>
+}

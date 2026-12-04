@@ -166,8 +166,10 @@ public class LabService {
         LabOrder o = load(orderId, expectedVersion);
         o.verify(actorId, clock.instant());
         LabOrder saved = orders.saveAndFlush(o);
-        events.publishEvent(new LabEvent.Verified(actorId, saved.getId(), saved.getResultFlag()));
-        return one(saved);
+        LabOrderView view = one(saved);
+        events.publishEvent(new LabEvent.Verified(actorId, saved.getId(), saved.getResultFlag(), saved.getOrderedBy(),
+                saved.getVisitId(), view.test().code()));
+        return view;
     }
 
     @Transactional

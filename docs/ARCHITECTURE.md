@@ -20,7 +20,7 @@ Each module has four layers:
 | Flyway owns the schema; Hibernate `ddl-auto=validate` | Reviewable, repeatable migrations |
 | `open-in-view=false` | No lazy loading from controllers |
 | Deny-by-default security | Every endpoint needs authentication unless allow-listed |
-| Notification outbox table (Phase 10) | Reliable retries without a message broker |
+| Notification outbox table (only if email or SMS is added) | Reliable retries without a message broker |
 | ArchUnit (only addition to the stack) | Stops module boundaries eroding silently |
 | Nullable `clinic_id` on core tables (from Phase 2) | Cheap future multi-clinic support |
 
@@ -65,6 +65,11 @@ Angular standalone components, lazy-loaded features: `core/` (auth, interceptors
 - Backend `clinical` module: `Visit`, `NursingAssessment`, `Consultation` (with diagnoses) and `ConsultationAddendum`. A visit opens inside the check-in transaction: the appointment module publishes `PatientArrived` (which carries the visit reason, kept out of the audited `AppointmentEvent`) and the clinical module listens, so appointments never depend on clinical. Completing a note asks the appointment module to mark the appointment completed through its application API.
 - Rules live in the database as well as the code: a completed note and its diagnoses are frozen by trigger, assessments and addenda are append-only, and an appointment can have only one visit.
 - Frontend `features/clinical/`: `/visits` (queue; nurse "Take vitals", doctor "See patient") and `/visits/:id` (the patient's allergies and alerts, vitals panel, consultation panel). The page needs `CLINICAL_READ`; the forms appear only for `TRIAGE_WRITE` (vitals) and for the visit's own doctor with `CONSULT_WRITE` (note). Completing asks for confirmation, saves what is on screen, then locks the note.
+
+## Reports and notifications (Phase 10)
+- `report` module: `ReportService` is the one place allowed to read across other modules' tables, and only to count and add up (a decision, to avoid a reporting API in every module). One endpoint, `/reports/summary`.
+- `notification` module: `NotificationListener` turns lab and pharmacy events into rows in `notifications`, in the publisher's transaction, so a notification exists exactly when the action did. The header bell polls once a minute and opens a panel; choosing one marks it read and goes to its link.
+- The earlier idea of an outbox table is not needed for in-app notifications. It stays as the plan if email or SMS is added.
 
 ## Invoices and receipts (Phase 9)
 - Billing stays an append-only ledger. A charge can point at a visit (checked through `VisitLookup`, never by reading clinical tables); a payment gets a receipt number from the database. `BillingService` builds `ReceiptView` and `InvoiceView` from the ledger on request, so nothing printed is stored twice; only the issued invoice record (number, visit, total) is kept, frozen.

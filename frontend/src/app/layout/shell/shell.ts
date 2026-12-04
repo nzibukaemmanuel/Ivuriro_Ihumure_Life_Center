@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { AppNotification, NotificationService } from '../../core/notifications/notification.service';
 import { Header, HeaderUser } from '../header/header';
 import { Sidebar } from '../sidebar/sidebar';
 
@@ -14,7 +15,7 @@ const DESKTOP_QUERY = '(min-width: 900px)';
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
 })
-export class Shell {
+export class Shell implements OnInit {
   /** Open by default on wide screens, closed (overlay) on narrow ones. */
   protected readonly sidebarOpen = signal(
     typeof matchMedia === 'function' ? matchMedia(DESKTOP_QUERY).matches : true,
@@ -27,8 +28,32 @@ export class Shell {
     const u = this.auth.user();
     return { name: u?.fullName ?? '', role: roleLabel(u?.roles[0]) };
   });
-  protected readonly unreadNotifications = 3;
+  protected readonly notifications = inject(NotificationService);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly year = new Date().getFullYear();
+
+  ngOnInit(): void {
+    this.notifications.refresh();
+    const timer = setInterval(() => this.notifications.refresh(), 60_000);
+    this.destroyRef.onDestroy(() => clearInterval(timer));
+  }
+
+  protected openNotification(n: AppNotification): void {
+    const go = () => {
+      if (n.link) {
+        void this.router.navigateByUrl(n.link);
+      }
+    };
+    if (n.read) {
+      go();
+    } else {
+      this.notifications.markRead(n.id).subscribe({ next: go, error: go });
+    }
+  }
+
+  protected markAllRead(): void {
+    this.notifications.markAllRead().subscribe();
+  }
 
   protected signOut(): void {
     this.auth.logout().subscribe(() => void this.router.navigate(['/login']));

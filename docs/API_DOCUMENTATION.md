@@ -199,6 +199,22 @@ Stock is held in batches with an expiry date. Dispensing takes from the batch th
 | POST /pharmacy/prescriptions/{id}/cancel | RX_WRITE | `{reason}`. Only the writing doctor, and only while nothing has been dispensed. |
 | POST /pharmacy/prescription-items/{id}/dispense | PHARMACY_DISPENSE | Takes the whole quantity or nothing (409 INSUFFICIENT_STOCK). The response shows which batches were used. |
 
+## Reports (`/api/v1/reports`)
+| Endpoint | Permission | Notes |
+|---|---|---|
+| GET /reports/summary?from=&to= | REPORT_READ | Dates as `YYYY-MM-DD` in clinic time, both ends included, at most 366 days (400 on `from` or `to` otherwise). Returns `{from, to, activity:{newPatients, visits}, appointments:{total, scheduled, checkedIn, completed, cancelled, noShow}, lab:{ordered, verified, cancelled}, pharmacy:{prescriptions, itemsDispensed}, money:{chargedUgx, paidUgx, cashUgx, mobileMoneyUgx, bankUgx, outstandingUgx}, stock:{lowStock, expiringWithin30Days, expired}}`. Counts and totals only, never a row about a person. `paidUgx` is net of reversals; the by-method figures leave out reversed payments. `outstandingUgx` and `stock` are the position right now, not for the range. Audited as REPORT_VIEWED (dates only). |
+
+## Notifications (`/api/v1/notifications`)
+Every signed-in staff member has their own; no extra permission is needed, and everything is scoped to the caller.
+
+| Endpoint | Notes |
+|---|---|
+| GET /notifications | `{items:[{id, kind, title, link, createdAt, read}], unread}`: the newest 50, newest first. |
+| POST /notifications/{id}/read | 204. 404 if it is not yours (the same answer as for one that does not exist). |
+| POST /notifications/read-all | 204. |
+
+Created automatically: a new lab order tells the active lab technicians; a verified result tells the doctor who ordered it ("abnormal" is added when the flag is not NORMAL); a new prescription tells the active pharmacists. The person who did the action is not told. Text is generic (test code, item count) and never names a patient; the link opens the visit, laboratory or pharmacy page.
+
 ## Audit log
 | Method and path | Permission | Purpose |
 |---|---|---|
