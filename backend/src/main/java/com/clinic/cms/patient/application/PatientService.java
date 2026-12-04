@@ -1,7 +1,9 @@
 package com.clinic.cms.patient.application;
 
 import com.clinic.cms.common.error.BusinessRuleException;
+import com.clinic.cms.common.api.ApiError.FieldViolation;
 import com.clinic.cms.common.error.ConflictWithDetailsException;
+import com.clinic.cms.common.error.FieldValidationException;
 import com.clinic.cms.common.error.NotFoundException;
 import com.clinic.cms.patient.domain.Patient;
 import com.clinic.cms.patient.domain.PatientDetails;
@@ -107,6 +109,34 @@ public class PatientService {
             return null;
         }
         return phone.substring(0, 5) + "*".repeat(phone.length() - 8) + phone.substring(phone.length() - 3);
+    }
+
+    /** Hides the record from everyday lists. The record, its allergies and consent history are kept. */
+    @Transactional
+    public PatientView archive(UUID actorId, UUID id, String reason) {
+        if (reason == null || reason.isBlank()) {
+            throw new FieldValidationException(List.of(new FieldViolation("reason", "Say why the record is archived")));
+        }
+        Patient patient = patients.findById(id).orElseThrow(() -> new NotFoundException("Patient not found"));
+        if (patient.isArchived()) {
+            throw new BusinessRuleException("PATIENT_ALREADY_ARCHIVED", "The patient is already archived");
+        }
+        patient.archive(actorId, reason);
+        Patient saved = patients.saveAndFlush(patient);
+        events.publishEvent(new PatientEvent.Archived(actorId, id));
+        return PatientView.from(saved, today());
+    }
+
+    @Transactional
+    public PatientView restore(UUID actorId, UUID id) {
+        Patient patient = patients.findById(id).orElseThrow(() -> new NotFoundException("Patient not found"));
+        if (!patient.isArchived()) {
+            throw new BusinessRuleException("PATIENT_NOT_ARCHIVED", "The patient is not archived");
+        }
+        patient.restore(actorId);
+        Patient saved = patients.saveAndFlush(patient);
+        events.publishEvent(new PatientEvent.Restored(actorId, id));
+        return PatientView.from(saved, today());
     }
 
     private LocalDate today() {
