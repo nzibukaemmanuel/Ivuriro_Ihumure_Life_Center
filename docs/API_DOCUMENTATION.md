@@ -40,4 +40,23 @@ disabled account), 401 `INVALID_REFRESH_TOKEN`, 403 missing `X-CMS-Client`, 409 
 A user flagged `mustChangePassword` receives a token with no permissions: only `/change-password`
 and `/me` work until the password is changed.
 
+## Users and roles
+Permissions: `USER_READ`, `USER_WRITE`, `ROLE_READ` (all held by Administrator only for now).
+
+| Method and path | Permission | Purpose |
+|---|---|---|
+| GET /users | USER_READ | Paged list. Query: `search` (email or name), `status` (ACTIVE or DISABLED), `role` (code), `page` (from 0), `size` (max 100), `sort` (email, fullName, createdAt, status, lastLoginAt). |
+| GET /users/{id} | USER_READ | One user. |
+| POST /users | USER_WRITE | Body `{email, fullName, temporaryPassword, roleCodes[]}`. 201 with `Location`. The user must change the password at first login. |
+| PUT /users/{id} | USER_WRITE | Body `{fullName, roleCodes[]}`. |
+| POST /users/{id}/deactivate | USER_WRITE | Disables the account and ends all its sessions. Idempotent. |
+| POST /users/{id}/activate | USER_WRITE | Re-enables the account and clears any lockout. |
+| POST /users/{id}/reset-password | USER_WRITE | Body `{temporaryPassword}`. Ends all sessions, forces a change at next login. 204. |
+| GET /roles | ROLE_READ | Roles with their permission codes. |
+
+Paged responses: `{content[], page, size, totalElements, totalPages}`.
+Rules (409): `SELF_DEACTIVATION`, `SELF_ROLE_CHANGE`, `SELF_PASSWORD_RESET`, `LAST_ADMINISTRATOR`,
+`USER_EMAIL_TAKEN`, `UNKNOWN_ROLE`, `ROLE_REQUIRED`, `WEAK_PASSWORD`, `DATA_CONFLICT`.
+400: `VALIDATION_FAILED`, `INVALID_SORT`, `INVALID_PARAMETER`, `MALFORMED_REQUEST`.
+
 Further endpoints are documented here as each phase ships.
