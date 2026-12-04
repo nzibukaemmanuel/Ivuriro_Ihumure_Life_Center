@@ -18,3 +18,9 @@
 No patient portal; cash/mobile-money billing (no insurance claims); English only; ICD-10 diagnoses;
 completed consultations are immutable (addenda only); FEFO stock deduction; no break-glass access yet.
 Country: **undecided**.
+
+## Phase 1 checklist
+- [x] Backend skeleton, Flyway baseline, error envelope, deny-by-default security
+- [x] Frontend skeleton with Angular Material
+- [x] Docker Compose, CI workflow
+- [ ] Confirm country, hosting and insurance decisions
