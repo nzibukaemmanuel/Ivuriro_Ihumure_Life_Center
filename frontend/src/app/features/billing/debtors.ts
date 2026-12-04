@@ -1,3 +1,4 @@
+import { PAGE_SIZE } from '../../core/paging';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -7,7 +8,6 @@ import { describeError } from '../patients/patient.service';
 import { Debtors, ugx } from './billing.models';
 import { BillingService } from './billing.service';
 
-const PAGE_SIZE = 20;
 
 /** Who owes the clinic money, largest debt first, plus a way to open any patient's account. */
 @Component({

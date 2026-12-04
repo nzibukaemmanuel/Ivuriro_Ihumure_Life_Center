@@ -1,3 +1,4 @@
+import { PAGE_SIZE } from '../../core/paging';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -11,7 +12,6 @@ import { describeError } from '../patients/patient.service';
 import { Role, UserAccount, UserStatus } from './user.models';
 import { UserService, generatePassword } from './user.service';
 
-const PAGE_SIZE = 20;
 
 /** Staff accounts: find, edit roles, deactivate or re-activate, and issue a new temporary password. */
 @Component({

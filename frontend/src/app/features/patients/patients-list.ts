@@ -1,3 +1,4 @@
+import { PAGE_SIZE } from '../../core/paging';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -9,7 +10,6 @@ import { StatusPill } from '../../shared/ui/status-pill';
 import { Page, PatientQuery, PatientStatus, PatientSummary } from './patient.models';
 import { PatientService, describeError } from './patient.service';
 
-const PAGE_SIZE = 20;
 
 @Component({
   selector: 'app-patients-list',

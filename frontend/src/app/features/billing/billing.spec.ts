@@ -57,7 +57,9 @@ describe('DebtorsPage', () => {
         balanceUgx: 30000, oldestChargeAt: '2026-12-01T08:00:00Z', lastPaymentAt: null }]),
       totalOwedUgx: 30000,
     };
-    http.expectOne((r) => r.url === '/api/v1/billing/debtors').flush(body);
+    const req = http.expectOne((r) => r.url === '/api/v1/billing/debtors');
+    expect(req.request.params.get('size')).toBe('10'); // every table shows 10 rows per page
+    req.flush(body);
     fixture.detectChanges();
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('UGX 30,000');
