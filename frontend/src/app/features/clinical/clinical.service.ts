@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { AssessmentInput, Consultation, ConsultationDraft, Diagnosis, Visit } from './clinical.models';
+import { AssessmentInput, Consultation, ConsultationDraft, Diagnosis, Timeline, Visit } from './clinical.models';
 
 const VISITS = '/api/v1/visits';
 
@@ -12,6 +12,10 @@ export class ClinicalService {
 
   day(date: string | null): Observable<Visit[]> {
     return this.http.get<Visit[]>(VISITS, { params: date ? new HttpParams().set('date', date) : undefined });
+  }
+
+  timeline(patientId: string): Observable<Timeline> {
+    return this.http.get<Timeline>(`/api/v1/patients/${patientId}/timeline`);
   }
 
   visit(id: string): Observable<Visit> {

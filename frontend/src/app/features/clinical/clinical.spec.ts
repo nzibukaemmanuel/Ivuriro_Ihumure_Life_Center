@@ -2,9 +2,10 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AuthService } from '../../core/auth/auth.service';
 import { configure, menuLabels } from '../patients/patients.testing';
-import { Assessment, Consultation, Visit } from './clinical.models';
+import { Assessment, Consultation, Timeline, TimelineEntry, Visit } from './clinical.models';
 import { ClinicalService } from './clinical.service';
 import { ConsultationPanel } from './consultation-panel';
+import { PatientTimeline } from './patient-timeline';
 import { VisitsQueue } from './visits-queue';
 import { VitalsPanel } from './vitals-panel';
 
@@ -244,5 +245,59 @@ describe('ConsultationPanel', () => {
     button('Add addendum')!.click();
     expect(http.expectOne('/api/v1/visits/v1/consultation/addenda').request.body).toEqual({ text: 'Follow-up in two weeks' });
     fixture.detectChanges();
+  });
+});
+
+describe('PatientTimeline', () => {
+  function setup(body: Timeline | { status: number }) {
+    configure(['CLINICAL_READ']);
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(PatientTimeline);
+    fixture.componentRef.setInput('patientId', 'p1');
+    fixture.detectChanges();
+    const req = http.expectOne('/api/v1/patients/p1/timeline');
+    if ('status' in body) req.flush({ message: 'x' }, { status: body.status, statusText: 'Error' });
+    else req.flush(body);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  const ENTRY: TimelineEntry = {
+    visitId: 'v1', arrivedAt: '2026-12-01T08:00:00Z', doctor: { id: 'd1', fullName: 'Dr Sarah Atim' }, status: 'COMPLETED',
+    priority: 'URGENT', chiefComplaint: 'Fever', vitals: { temperatureC: 38.9, pulseBpm: 104, systolicMmhg: 118, diastolicMmhg: 76,
+      oxygenPercent: 97, weightKg: 62.5 }, noteStatus: 'COMPLETED',
+    diagnoses: [{ icd10Code: 'B50.9', description: 'Malaria', primary: true }], addendaCount: 1,
+  };
+
+  it('shows each visit with its doctor, vitals and diagnoses, linking to the visit', () => {
+    const el = setup({ patient: { id: 'p1', patientNumber: 'IIL-000001', fullName: 'Grace Akello' }, visitCount: 1,
+      lastVisitAt: ENTRY.arrivedAt, visits: [ENTRY], truncated: false });
+    const text = el.textContent ?? '';
+    expect(text).toContain('Fever');
+    expect(text).toContain('Dr Sarah Atim');
+    expect(text).toContain('Note completed');
+    expect(text).toContain('1 addendum');
+    expect(text).toContain('BP 118/76');
+    expect(text).toContain('B50.9 · Malaria');
+    expect(text).toContain('Urgent');
+    expect(el.querySelector('a')?.getAttribute('href')).toBe('/visits/v1');
+  });
+
+  it('says so when the patient has had no visits', () => {
+    const el = setup({ patient: { id: 'p1', patientNumber: 'IIL-000001', fullName: 'Grace Akello' }, visitCount: 0,
+      lastVisitAt: null, visits: [], truncated: false });
+    expect(el.textContent).toContain('No visits yet');
+  });
+
+  it('shows a draft as in progress without any diagnosis', () => {
+    const el = setup({ patient: { id: 'p1', patientNumber: 'IIL-000001', fullName: 'Grace Akello' }, visitCount: 1,
+      lastVisitAt: ENTRY.arrivedAt, visits: [{ ...ENTRY, noteStatus: 'DRAFT', diagnoses: [], addendaCount: 0 }], truncated: false });
+    expect(el.textContent).toContain('Note in progress');
+    expect(el.textContent).not.toContain('Malaria');
+  });
+
+  it('shows the problem when the history cannot be loaded', () => {
+    const el = setup({ status: 500 });
+    expect(el.querySelector('[role="alert"]')).not.toBeNull();
   });
 });

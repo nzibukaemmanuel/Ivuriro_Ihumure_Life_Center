@@ -160,6 +160,7 @@ Only people who treat patients see clinical data: nurses and doctors read (`CLIN
 | POST /visits/{id}/consultation/complete | CONSULT_WRITE | `{version}`. Needs history, plan and at least one diagnosis (400 names what is missing). Freezes the note, finishes the visit and marks the appointment completed. |
 | POST /visits/{id}/consultation/addenda | CONSULT_WRITE | `{text}`. Only on a completed note (409 `CONSULTATION_NOT_COMPLETE` otherwise), only by the visit's doctor. Dated, signed, permanent. |
 | GET /diagnosis-codes?search= | CLINICAL_READ | Common outpatient ICD-10 diagnoses by code or name (at least 2 characters). Any other code or text can still be typed. |
+| GET /patients/{id}/timeline | CLINICAL_READ | The patient's visits, newest first (cap 200): doctor, status, priority, complaint, headline vitals, note status, and diagnoses and addendum count once the note is completed. Another doctor's draft is shown only as "in progress". Each look is audited (ids and counts). |
 
 Audit: VISIT_OPENED (patient and provider ids), VISITS_LISTED (count), VISIT_VIEWED, ASSESSMENT_RECORDED (priority), CONSULTATION_STARTED, CONSULTATION_SAVED, CONSULTATION_COMPLETED (number of diagnoses), CONSULTATION_VIEWED, ADDENDUM_ADDED. Complaints, readings, notes and diagnoses are never copied into the audit log.
 

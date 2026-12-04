@@ -7,5 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ConsultationAddendumRepository extends JpaRepository<ConsultationAddendum, UUID> {
 
+    List<ConsultationAddendum> findByConsultationIdIn(java.util.Collection<UUID> consultationIds);
+
     List<ConsultationAddendum> findByConsultationIdOrderByAddedAtAscIdAsc(UUID consultationId);
 }

@@ -1,0 +1,42 @@
+<section class="card timeline" aria-label="Visit history">
+  <h2>Visit history</h2>
+  @if (error(); as message) {
+    <p class="banner error" role="alert">{{ message }}</p>
+  } @else if (timeline(); as t) {
+    @if (t.visits.length === 0) {
+      <p class="muted">No visits yet.</p>
+    } @else {
+      <p class="muted">{{ t.visitCount }} {{ t.visitCount === 1 ? 'visit' : 'visits' }}{{ t.truncated ? ' (most recent shown)' : '' }}</p>
+      <ol class="visits">
+        @for (v of t.visits; track v.visitId) {
+          <li>
+            <div class="when">
+              <strong>{{ v.arrivedAt | date: 'd MMM y' }}</strong>
+              <small>{{ v.arrivedAt | date: 'HH:mm' }}</small>
+            </div>
+            <div class="what">
+              <p class="line">
+                <a [routerLink]="['/visits', v.visitId]">{{ v.chiefComplaint ?? 'Visit' }}</a>
+                <app-status-pill [label]="statusLabel(v)" [tone]="tone(v)" />
+                @if (v.priority !== 'ROUTINE') { <app-status-pill [label]="priorityLabel(v)" tone="orange" /> }
+              </p>
+              <small>{{ v.doctor.fullName }} · {{ noteLabel(v) }}{{ addenda(v) }}</small>
+              @if (vitals(v).length > 0) {
+                <p class="vitals-line">@for (part of vitals(v); track part) { <span>{{ part }}</span> }</p>
+              }
+              @if (v.diagnoses.length > 0) {
+                <ul class="dx">
+                  @for (d of v.diagnoses; track d.description) {
+                    <li [class.main]="d.primary">{{ d.icd10Code ? d.icd10Code + ' · ' : '' }}{{ d.description }}</li>
+                  }
+                </ul>
+              }
+            </div>
+          </li>
+        }
+      </ol>
+    }
+  } @else {
+    <p class="muted">Loading…</p>
+  }
+</section>

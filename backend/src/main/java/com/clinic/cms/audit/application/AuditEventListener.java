@@ -194,6 +194,9 @@ class AuditEventListener {
             case ClinicalEvent.AddendumAdded e ->
                     audit.record("ADDENDUM_ADDED", e.actorId(), "CONSULTATION", e.consultationId(), null,
                             Map.of("addendumId", e.addendumId().toString(), "visitId", e.visitId().toString()));
+            case ClinicalEvent.TimelineViewed e ->
+                    audit.record("PATIENT_TIMELINE_VIEWED", e.actorId(), PATIENT, e.patientId(), null,
+                            Map.of("visits", Integer.toString(e.visitCount())));
             case ClinicalEvent.AssessmentRecorded e ->
                     audit.record("ASSESSMENT_RECORDED", e.actorId(), VISIT, e.visitId(), null,
                             Map.of("assessmentId", e.assessmentId().toString(), "priority", e.priority()));

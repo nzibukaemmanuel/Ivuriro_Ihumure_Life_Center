@@ -1,0 +1,10 @@
+.timeline { margin-top: 16px; }
+.visits { list-style: none; margin: 8px 0 0; padding: 0; }
+.visits li { display: grid; grid-template-columns: 90px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--c-border); }
+.when small { display: block; color: var(--c-text-2); }
+.what small { color: var(--c-text-2); }
+.line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 2px; font-size: 14px; }
+.line a { font-weight: 600; }
+.dx { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
+.dx .main { font-weight: 600; }
+.muted { color: var(--c-text-2); font-size: 13px; margin: 4px 0; }

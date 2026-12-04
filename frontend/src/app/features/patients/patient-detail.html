@@ -86,4 +86,8 @@
       <app-patient-consent [patientId]="p.id" [canWrite]="auth.hasPermission('CONSENT_WRITE')" [isMinor]="isMinor()" />
     </div>
   </div>
+
+  @if (auth.hasPermission('CLINICAL_READ')) {
+    <app-patient-timeline [patientId]="p.id" />
+  }
 }

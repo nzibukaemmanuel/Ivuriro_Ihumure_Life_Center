@@ -98,3 +98,30 @@ export const PRIORITY_LABELS: Record<Priority, string> = {
   URGENT: 'Urgent',
   ROUTINE: 'Routine',
 };
+
+export type NoteStatus = 'NONE' | 'DRAFT' | 'COMPLETED';
+
+/** One past visit in a patient history. Diagnoses appear only once the doctor has finished the note. */
+export interface TimelineEntry {
+  visitId: string;
+  arrivedAt: string;
+  doctor: { id: string; fullName: string };
+  status: VisitStatus;
+  priority: Priority;
+  chiefComplaint: string | null;
+  vitals: {
+    temperatureC: number | null; pulseBpm: number | null; systolicMmhg: number | null;
+    diastolicMmhg: number | null; oxygenPercent: number | null; weightKg: number | null;
+  } | null;
+  noteStatus: NoteStatus;
+  diagnoses: Diagnosis[];
+  addendaCount: number;
+}
+
+export interface Timeline {
+  patient: { id: string; patientNumber: string; fullName: string };
+  visitCount: number;
+  lastVisitAt: string | null;
+  visits: TimelineEntry[];
+  truncated: boolean;
+}

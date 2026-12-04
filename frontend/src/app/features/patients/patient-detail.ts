@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { Avatar } from '../../shared/ui/avatar';
 import { StatusPill } from '../../shared/ui/status-pill';
+import { PatientTimeline } from '../clinical/patient-timeline';
 import { PatientConsent } from './patient-consent';
 import { PatientSafety } from './patient-safety';
 import { Alert, Allergy, Patient } from './patient.models';
@@ -15,7 +16,7 @@ const AGE_OF_MAJORITY = 18;
 /** One patient: warnings first, then details, allergies and alerts, and consent. */
 @Component({
   selector: 'app-patient-detail',
-  imports: [RouterLink, ReactiveFormsModule, DatePipe, Avatar, StatusPill, PatientSafety, PatientConsent],
+  imports: [RouterLink, ReactiveFormsModule, DatePipe, Avatar, StatusPill, PatientSafety, PatientConsent, PatientTimeline],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './patient-detail.html',
   styleUrls: ['./patients.scss', './patient-detail.scss'],

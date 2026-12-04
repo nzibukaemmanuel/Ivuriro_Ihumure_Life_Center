@@ -65,6 +65,7 @@ class ClinicalAuthorizationMatrixTests {
             new Endpoint(HttpMethod.GET, "/api/v1/visits/" + any, readers),
             new Endpoint(HttpMethod.POST, "/api/v1/visits/" + any + "/assessments", Set.of("NURSE")),
             new Endpoint(HttpMethod.GET, "/api/v1/visits/" + any + "/consultation", readers),
+            new Endpoint(HttpMethod.GET, "/api/v1/patients/" + any + "/timeline", readers),
             new Endpoint(HttpMethod.GET, "/api/v1/diagnosis-codes?search=mal", readers),
             new Endpoint(HttpMethod.POST, "/api/v1/visits/" + any + "/consultation/start", Set.of("DOCTOR")),
             new Endpoint(HttpMethod.PUT, "/api/v1/visits/" + any + "/consultation", Set.of("DOCTOR")),

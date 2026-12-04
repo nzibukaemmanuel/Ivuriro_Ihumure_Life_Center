@@ -8,4 +8,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface ConsultationRepository extends JpaRepository<Consultation, UUID> {
 
     Optional<Consultation> findByVisitId(UUID visitId);
+
+    java.util.List<Consultation> findByVisitIdIn(java.util.Collection<UUID> visitIds);
 }

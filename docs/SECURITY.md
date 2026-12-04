@@ -97,7 +97,7 @@ Money records cannot be edited or deleted, only reversed with a reason, and the 
 | Record vitals and triage | no | no | yes | no | no |
 | Write, complete and add addenda to a note | no | no | no | yes, only for their own patients | no |
 
-Clinical notes are the most sensitive data in the system, so access is limited to the treating team: administrators are deliberately excluded. A completed note cannot be changed by anyone, including the database owner's application account (triggers refuse it); corrections are signed, dated addenda. Vitals are append-only for the same reason. Every read and write is audited with ids only, never clinical text. Opening a visit's note is itself recorded. Open: break-glass access for emergencies, and who may read a note written by another doctor (currently any doctor or nurse).
+Clinical notes are the most sensitive data in the system, so access is limited to the treating team: administrators are deliberately excluded. A completed note cannot be changed by anyone, including the database owner's application account (triggers refuse it); corrections are signed, dated addenda. Vitals are append-only for the same reason. Every read and write is audited with ids only, never clinical text. Opening a visit's note is itself recorded. Open: break-glass access for emergencies, and who may read a note written by another doctor (decided for now: any doctor or nurse may read completed notes through the patient history, each read audited; drafts are never shown to others).
 
 ### Phase 4 decisions still open
 1. Should administrators see the visit reason in the queue? (Currently yes.)

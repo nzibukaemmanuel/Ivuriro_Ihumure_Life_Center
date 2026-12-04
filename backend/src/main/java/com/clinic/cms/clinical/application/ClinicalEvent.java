@@ -22,5 +22,7 @@ public sealed interface ClinicalEvent {
 
     record AddendumAdded(UUID actorId, UUID addendumId, UUID consultationId, UUID visitId) implements ClinicalEvent { }
 
+    record TimelineViewed(UUID actorId, UUID patientId, int visitCount) implements ClinicalEvent { }
+
     record AssessmentRecorded(UUID actorId, UUID assessmentId, UUID visitId, String priority) implements ClinicalEvent { }
 }
