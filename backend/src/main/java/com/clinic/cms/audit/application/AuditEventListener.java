@@ -1,0 +1,60 @@
+package com.clinic.cms.audit.application;
+
+import com.clinic.cms.auth.application.AuthEvent;
+import com.clinic.cms.user.application.UserEvent;
+import java.util.Map;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.event.EventListener;
+import org.springframework.stereotype.Component;
+
+/**
+ * Turns security and administration events into audit rows. Runs synchronously inside the
+ * publisher's transaction. Token refreshes are intentionally not recorded: they happen every few
+ * minutes per user and would bury the events that matter.
+ */
+@Component
+@RequiredArgsConstructor
+class AuditEventListener {
+
+    private static final String USER = "USER";
+
+    private final AuditService audit;
+
+    @EventListener
+    void on(AuthEvent event) {
+        switch (event) {
+            case AuthEvent.LoginSucceeded e ->
+                    audit.record("LOGIN_SUCCEEDED", e.userId(), USER, e.userId(), e.ip(), null);
+            case AuthEvent.LoginFailed e ->
+                    audit.record("LOGIN_FAILED", null, USER, e.userId(), e.ip(), Map.of("reason", e.reason()));
+            case AuthEvent.AccountLocked e ->
+                    audit.record("ACCOUNT_LOCKED", null, USER, e.userId(), e.ip(), null);
+            case AuthEvent.RefreshReuseDetected e ->
+                    audit.record("REFRESH_REUSE_DETECTED", null, USER, e.userId(), null,
+                            Map.of("familyId", e.familyId().toString()));
+            case AuthEvent.LoggedOut e ->
+                    audit.record("LOGOUT", e.userId(), USER, e.userId(), null, null);
+            case AuthEvent.PasswordChanged e ->
+                    audit.record("PASSWORD_CHANGED", e.userId(), USER, e.userId(), null, null);
+            case AuthEvent.SessionRefreshed ignored -> {
+                // not audited, see class comment
+            }
+        }
+    }
+
+    @EventListener
+    void on(UserEvent event) {
+        switch (event) {
+            case UserEvent.Created e -> user("USER_CREATED", e.actorId(), e.userId());
+            case UserEvent.Updated e -> user("USER_UPDATED", e.actorId(), e.userId());
+            case UserEvent.Deactivated e -> user("USER_DEACTIVATED", e.actorId(), e.userId());
+            case UserEvent.Activated e -> user("USER_ACTIVATED", e.actorId(), e.userId());
+            case UserEvent.PasswordReset e -> user("USER_PASSWORD_RESET", e.actorId(), e.userId());
+        }
+    }
+
+    private void user(String action, UUID actorId, UUID userId) {
+        audit.record(action, actorId, USER, userId, null, null);
+    }
+}
