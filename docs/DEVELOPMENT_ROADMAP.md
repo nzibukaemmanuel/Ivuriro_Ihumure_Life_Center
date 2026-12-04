@@ -1,0 +1,20 @@
+# Development Roadmap
+
+| Phase | Scope | Status |
+|---|---|---|
+| 1 | Setup, architecture, CI, baseline migration | In progress |
+| 2 | Authentication, RBAC, user management, audit | Planned |
+| 3 | Patients, duplicate detection, allergies/alerts | Planned |
+| 4 | Appointments, schedules, check-in | Planned |
+| 5 | Nursing assessment, consultations | Planned |
+| 6 | Medical records timeline | Planned |
+| 7 | Laboratory | Planned |
+| 8 | Pharmacy and inventory | Planned |
+| 9 | Billing and payments | Planned |
+| 10 | Reports and notifications | Planned |
+| 11 | Hardening, deployment, backup drill | Planned |
+
+## Assumptions in force
+No patient portal; cash/mobile-money billing (no insurance claims); English only; ICD-10 diagnoses;
+completed consultations are immutable (addenda only); FEFO stock deduction; no break-glass access yet.
+Country: **undecided**.
