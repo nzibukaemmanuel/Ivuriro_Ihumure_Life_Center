@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -26,6 +27,18 @@ class GlobalExceptionHandler {
         List<FieldViolation> v = ex.getBindingResult().getFieldErrors().stream()
                 .map(f -> new FieldViolation(f.getField(), f.getDefaultMessage())).toList();
         return build(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Request validation failed", req, v);
+    }
+
+    @ExceptionHandler(FieldValidationException.class)
+    ResponseEntity<ApiError> fieldValidation(FieldValidationException ex, HttpServletRequest req) {
+        return build(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Request validation failed", req, ex.getViolations());
+    }
+
+    /** Someone else saved the same record first: the caller must reload and re-apply their change. */
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    ResponseEntity<ApiError> staleUpdate(ObjectOptimisticLockingFailureException ex, HttpServletRequest req) {
+        return build(HttpStatus.CONFLICT, "CONCURRENT_UPDATE",
+                "The record was changed by someone else. Reload it and try again", req, List.of());
     }
 
     @ExceptionHandler(NotFoundException.class)
