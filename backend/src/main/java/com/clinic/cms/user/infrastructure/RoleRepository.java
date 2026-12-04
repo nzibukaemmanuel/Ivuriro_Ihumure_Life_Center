@@ -15,4 +15,7 @@ public interface RoleRepository extends JpaRepository<Role, UUID> {
 
     @EntityGraph(attributePaths = "permissions")
     List<Role> findByCodeIn(Collection<String> codes);
+
+    @EntityGraph(attributePaths = "permissions")
+    List<Role> findAllByOrderByNameAsc();
 }
