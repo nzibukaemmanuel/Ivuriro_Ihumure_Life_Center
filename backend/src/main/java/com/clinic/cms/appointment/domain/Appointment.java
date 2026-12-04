@@ -91,4 +91,18 @@ public class Appointment extends AuditableEntity {
         this.cancelledBy = actorId;
         this.updatedBy = actorId;
     }
+
+    /** Moves the appointment to another slot (possibly with another provider). The service has checked the slot is free. */
+    public void reschedule(UUID newProviderId, Instant newStart, Instant newEnd, UUID actorId) {
+        this.providerId = newProviderId;
+        this.startsAt = newStart;
+        this.endsAt = newEnd;
+        this.updatedBy = actorId;
+    }
+
+    /** The patient did not come. Frees the slot like a cancellation, but keeps the record that they did not attend. */
+    public void markNoShow(UUID actorId) {
+        this.status = AppointmentStatus.NO_SHOW;
+        this.updatedBy = actorId;
+    }
 }
