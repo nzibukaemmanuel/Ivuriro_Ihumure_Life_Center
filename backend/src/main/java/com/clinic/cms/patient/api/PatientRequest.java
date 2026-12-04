@@ -25,11 +25,17 @@ public record PatientRequest(
         @Size(max = 150) String nextOfKinName,
         @Size(max = 60) String nextOfKinRelationship,
         @Size(max = 30) String nextOfKinPhone,
-        @Size(max = 5) String bloodGroup) {
+        @Size(max = 5) String bloodGroup,
+        /** Set by the client after the user has reviewed possible duplicates and says this is a different person. */
+        Boolean confirmNotDuplicate) {
 
     PatientDetails toDetails() {
         return new PatientDetails(firstName, lastName, otherNames, sex, dateOfBirth, Boolean.TRUE.equals(dobEstimated), phone,
                 alternativePhone, email, nationalId, district, address, nextOfKinName, nextOfKinRelationship,
                 nextOfKinPhone, bloodGroup);
+    }
+
+    boolean confirmed() {
+        return Boolean.TRUE.equals(confirmNotDuplicate);
     }
 }
