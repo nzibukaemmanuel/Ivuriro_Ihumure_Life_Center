@@ -35,6 +35,8 @@ describe('Sidebar', () => {
   it('shows the support card', () => {
     const el = render();
     expect(el.querySelector('.support')?.textContent).toContain('24/7 Support');
-    expect(el.querySelector('.support button')?.textContent).toContain('Contact Support');
+    expect(el.querySelector('.support a.contact')?.textContent).toContain('Contact Support');
+    expect(el.querySelector('.support a.contact')?.getAttribute('href')).toBe('https://wa.me/250789813848');
+    expect(el.querySelector('.support')?.textContent).toContain('(+250) 789813848');
   });
 });
