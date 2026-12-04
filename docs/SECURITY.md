@@ -55,6 +55,11 @@
 - Self-host fonts (currently loaded from Google Fonts) and add a Content-Security-Policy before production.
 - Replace the built-in common-password list with a breached-password check.
 - Rate limiting is per instance and keyed on the connection address; behind a reverse proxy it must use the real client IP.
-- Country and applicable health-data law (consent, retention, residency): **undecided**.
+- Country: **Uganda**. The Data Protection and Privacy Act, 2019 applies. Points to confirm with a Ugandan lawyer before go-live (this is a working summary, not legal advice):
+  - Registration of the clinic as a data controller with the Personal Data Protection Office.
+  - Lawful basis and explicit consent for health data (special personal data), and patient rights to access and correct their data.
+  - **Cross-border transfer:** Railway hosts outside Uganda. The Act limits processing or storing personal data abroad unless the destination has adequate protection or the person consents. Options: record consent at registration, choose the closest suitable Railway region, or host in-country later.
+  - Retention periods for medical records, and breach notification duties.
+  - Ministry of Health record-keeping requirements.
 - Disable Swagger UI and `/v3/api-docs` in production.
 - Legal/compliance review required before go-live.
