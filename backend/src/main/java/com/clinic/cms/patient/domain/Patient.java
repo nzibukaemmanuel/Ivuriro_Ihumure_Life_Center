@@ -92,6 +92,9 @@ public class Patient extends AuditableEntity {
     @Column(name = "archived_by")
     private UUID archivedBy;
 
+    @Column(name = "archive_reason", length = 300)
+    private String archiveReason;
+
     @Column(name = "created_by")
     private UUID createdBy;
 
@@ -117,10 +120,15 @@ public class Patient extends AuditableEntity {
     }
 
     public void archive(UUID actorId) {
+        archive(actorId, null);
+    }
+
+    public void archive(UUID actorId, String reason) {
         if (status == PatientStatus.ARCHIVED) {
             return;
         }
         this.status = PatientStatus.ARCHIVED;
+        this.archiveReason = clean(reason);
         this.archivedAt = Instant.now();
         this.archivedBy = actorId;
         this.updatedBy = actorId;
@@ -130,6 +138,7 @@ public class Patient extends AuditableEntity {
         this.status = PatientStatus.ACTIVE;
         this.archivedAt = null;
         this.archivedBy = null;
+        this.archiveReason = null;
         this.updatedBy = actorId;
     }
 
