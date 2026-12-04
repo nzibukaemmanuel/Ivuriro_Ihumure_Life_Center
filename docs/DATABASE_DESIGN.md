@@ -9,7 +9,7 @@ Never edit an applied migration; add a new one.
 - Money is `NUMERIC(12,2)`. Balance remaining = invoice total minus recorded payments, computed, never stored. No payment gateway tables: payments are manual records.
 - Clinical and financial rows are never hard-deleted (`archived_at` soft delete). Payment
   mistakes are corrected by compensating entries.
-- Appointment double-booking is prevented by an exclusion constraint (`btree_gist`), Phase 4.
+- Appointment double-booking is prevented by exclusion constraints (`btree_gist`): one provider cannot hold two overlapping appointments, and one patient cannot be in two places at once. Cancelled and no-show appointments free the slot. Implemented in V006.
 
 ## Implemented
 - **V001**: extensions, `clinics`, `audit_log` (append-only, enforced by a trigger).
@@ -20,6 +20,7 @@ Never edit an applied migration; add a new one.
 - **V003**: blocks TRUNCATE on `audit_log`; indexes for time and action lookups.
 - **V004**: `patients` (database-assigned number IIL-000001; sex, date of birth with an estimated flag, +256 phones, optional unique National ID, district, next of kin, blood group, ACTIVE/ARCHIVED with a consistency check; trigram index for fuzzy name search), `patient_allergies` (ACTIVE/RESOLVED/ENTERED_IN_ERROR, never deleted), `patient_alerts`, `patient_consents` (append-only history, latest row per type is current). Adds PATIENT_READ, PATIENT_WRITE, PATIENT_ARCHIVE, ALLERGY_WRITE, CONSENT_WRITE: administrator reads and archives only; receptionist registers and records consent; nurse and doctor write allergies.
 - **V005**: `patients.archive_reason`, the administrator-visible reason a record was archived.
+- **V006**: `provider_working_hours` (weekly blocks in clinic-local minutes, whole slots only, no overlaps per provider and day), `provider_time_off`, `appointments` (status, BOOKED or WALK_IN source, cancel reason required when cancelled, no overlaps per provider or patient), and permissions SCHEDULE_READ, SCHEDULE_WRITE, APPOINTMENT_READ, APPOINTMENT_WRITE, APPOINTMENT_CHECKIN. Times of day are Africa/Kampala (UTC+3, no daylight saving); instants are stored as timestamptz.
 
 ## Planned
 Security, patient, appointment, clinical, laboratory, pharmacy/inventory, billing and
