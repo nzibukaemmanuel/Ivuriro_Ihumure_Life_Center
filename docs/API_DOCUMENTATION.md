@@ -119,6 +119,14 @@ A slot is free when it lies inside a working block, has not started yet, does no
 
 Permission failures answer 403 before the body is validated. Receptionists, nurses and doctors read schedules; only administrators change them. Audit: WORKING_HOURS_REPLACED (block count), TIME_OFF_ADDED (affected count), TIME_OFF_REMOVED. Reasons are never copied into the audit log.
 
+## Appointments
+| Method and path | Permission | Purpose |
+|---|---|---|
+| POST /appointments | APPOINTMENT_WRITE | Book a slot: `{patientId, providerId, startsAt, reason?}`. `startsAt` must be the start of a free slot from the availability endpoint. 201 with `Location`; returns `{id, patient {id, patientNumber, fullName}, provider, startsAt, endsAt, status, source, reason, version}`. |
+| GET /appointments/{id} | APPOINTMENT_READ | One appointment. Recorded in the audit log, because it shows who is visiting. |
+
+Booking errors (all 409 unless noted): `SLOT_NOT_AVAILABLE` (not a free slot: off the grid, outside hours, in the past, on time off or already taken), `SLOT_TAKEN` (someone else booked it a moment earlier), `PATIENT_ALREADY_BOOKED` (the patient has an appointment at that time with anyone), `PATIENT_ARCHIVED`, `PROVIDER_INACTIVE`. 404 for an unknown patient or provider; 400 names missing fields. Two people booking the same slot at the same moment get exactly one success; the database refuses the other. Receptionists and doctors book; nurses and administrators can only read. Audit: APPOINTMENT_BOOKED (patient, provider and start time ids, never the reason) and APPOINTMENT_VIEWED.
+
 ## Audit log
 | Method and path | Permission | Purpose |
 |---|---|---|
