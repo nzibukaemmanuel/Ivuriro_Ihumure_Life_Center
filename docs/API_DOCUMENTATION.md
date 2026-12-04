@@ -75,6 +75,18 @@ Duplicate check on registration: an existing patient with the same phone and a s
 
 Errors: 400 `VALIDATION_FAILED` (lists each bad field), 404, 409 `DUPLICATE_NATIONAL_ID`, `PATIENT_ARCHIVED`, `CONCURRENT_UPDATE` (someone saved first: reload and retry). Audit: PATIENT_REGISTERED, PATIENT_DUPLICATE_WARNING_OVERRIDDEN (number of matches only), PATIENT_UPDATED, PATIENT_VIEWED (every record opened: who, which patient, when), PATIENT_SEARCHED (filter names and result count, never the search words) (names of changed fields only, never values).
 
+### Allergies and alerts
+| Method and path | Permission | Purpose |
+|---|---|---|
+| GET /patients/{id}/allergies | PATIENT_READ | List: active first, then most severe. |
+| POST /patients/{id}/allergies | ALLERGY_WRITE | Add (`substance`, `severity`, optional `reaction`, `notedOn`). |
+| PUT /patients/{id}/allergies/{allergyId} | ALLERGY_WRITE | Change `reaction`, `severity`, `status` with the `version` last seen. |
+| GET /patients/{id}/alerts | PATIENT_READ | List: active first. |
+| POST /patients/{id}/alerts | ALLERGY_WRITE | Add (`category` CLINICAL, ADMINISTRATIVE or SAFETY; `message` up to 300). |
+| PUT /patients/{id}/alerts/{alertId} | ALLERGY_WRITE | Change `message` and `active` with the `version` last seen. |
+
+Severity: MILD, MODERATE, SEVERE, LIFE_THREATENING. Allergy status: ACTIVE, RESOLVED (can return to ACTIVE), ENTERED_IN_ERROR (final). Nothing is deleted and the substance cannot be edited: mark the wrong one entered in error and add the right one. Errors: 409 `DUPLICATE_ALLERGY` (same active substance, case-insensitive), `ALLERGY_ENTERED_IN_ERROR`, `PATIENT_ARCHIVED`, `CONCURRENT_UPDATE`. Receptionists and administrators can read but not write. Audit: ALLERGY_ADDED, ALLERGY_UPDATED (new status), ALERT_ADDED, ALERT_UPDATED (active flag): ids and enums only, never the substance or message text.
+
 ## Audit log
 | Method and path | Permission | Purpose |
 |---|---|---|
