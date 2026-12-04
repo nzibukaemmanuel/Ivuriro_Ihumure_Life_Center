@@ -25,6 +25,9 @@ services:
       DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-cms}
       DB_USER: ${DB_USER:-cms_app}
       DB_PASSWORD: ${DB_PASSWORD}
+      CMS_JWT_SECRET: ${CMS_JWT_SECRET:?Set CMS_JWT_SECRET in .env}
+      CMS_BOOTSTRAP_ADMIN_EMAIL: ${CMS_BOOTSTRAP_ADMIN_EMAIL:-}
+      CMS_BOOTSTRAP_ADMIN_PASSWORD: ${CMS_BOOTSTRAP_ADMIN_PASSWORD:-}
     ports:
       - "127.0.0.1:8080:8080"
 
