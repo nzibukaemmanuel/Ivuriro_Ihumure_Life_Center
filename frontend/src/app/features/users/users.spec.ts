@@ -145,8 +145,13 @@ describe('UserForm', () => {
       input.value = value;
       input.dispatchEvent(new Event('input'));
     };
+    const choose = (selector: string, value: string) => {
+      const select = el.querySelector(selector) as HTMLSelectElement;
+      select.value = value;
+      select.dispatchEvent(new Event('change'));
+    };
     const submit = () => (el.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
-    return { fixture, http, el, type, submit };
+    return { fixture, http, el, type, choose, submit };
   }
 
   it('will not create an account without a name, a valid email and a role', () => {
@@ -186,21 +191,24 @@ describe('UserForm', () => {
     expect(el.textContent).toContain(password);
   });
 
-  it('sends the identification details, trimmed, with empty ones as nothing', () => {
-    const { fixture, http, el, type, submit } = setup();
+  it('offers proposed departments and job titles, and sends the chosen ones', () => {
+    const { fixture, http, el, type, choose, submit } = setup();
     fixture.detectChanges();
     type('#fullName', 'Dr Daniel');
     type('#email', 'daniel@clinic.example');
-    type('#jobTitle', ' Medical Officer ');
+    choose('#jobTitle', 'Medical Officer');
     type('#phone', '0700 123 456');
     type('#nationalId', 'cm12345678abcd');
     type('#professionalLicenseNumber', 'UMDPC/1234');
+    choose('#department', 'Outpatient (OPD)');
+    expect([...el.querySelectorAll('#jobTitle option')].map((o) => o.textContent?.trim())).toContain('Registered Nurse');
+    expect(el.querySelector('#department option')?.textContent).toContain('Not set');
     (el.querySelectorAll('.role input')[2] as HTMLInputElement).click(); // Doctor
     submit();
     const req = http.expectOne((r) => r.method === 'POST' && r.url === '/api/v1/users');
     expect(req.request.body).toMatchObject({
-      jobTitle: 'Medical Officer', phone: '0700 123 456', nationalId: 'cm12345678abcd',
-      professionalLicenseNumber: 'UMDPC/1234', department: null,
+      jobTitle: 'Medical Officer', department: 'Outpatient (OPD)', phone: '0700 123 456', nationalId: 'cm12345678abcd',
+      professionalLicenseNumber: 'UMDPC/1234',
     });
     req.flush({ ...RITA, id: 'u3' });
   });

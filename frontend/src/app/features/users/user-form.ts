@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, effect, inject, input, signal, untr
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { describeError } from '../patients/patient.service';
+import { DEPARTMENTS, JOB_TITLES, withCurrent } from './staff-options';
 import { Role, StaffDetails } from './user.models';
 import { UserService, generatePassword } from './user.service';
 
@@ -26,6 +27,8 @@ export class UserForm {
   protected readonly rolesTouched = signal(false);
   protected readonly created = signal<{ email: string; password: string; staffNumber: string } | null>(null);
   protected readonly staffNumber = signal<string | null>(null);
+  protected readonly departments = signal<readonly string[]>(DEPARTMENTS);
+  protected readonly jobTitles = signal<readonly string[]>(JOB_TITLES);
   /** Server messages keyed by form field, such as a National ID already used by another account. */
   protected readonly fieldErrors = signal<Record<string, string>>({});
 
@@ -72,6 +75,8 @@ export class UserForm {
           professionalLicenseNumber: u.professionalLicenseNumber ?? '',
         });
         this.staffNumber.set(u.staffNumber);
+        this.departments.set(withCurrent(DEPARTMENTS, u.department ?? ''));
+        this.jobTitles.set(withCurrent(JOB_TITLES, u.jobTitle ?? ''));
         this.selected.set(u.roles);
       },
       error: (e: unknown) => this.error.set(describeError(e, 'Could not load this account.')),
