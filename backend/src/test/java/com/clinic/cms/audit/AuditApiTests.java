@@ -67,11 +67,15 @@ class AuditApiTests {
         return mvc.perform(req);
     }
 
+    private static final java.util.concurrent.atomic.AtomicInteger NIN = new java.util.concurrent.atomic.AtomicInteger(5000);
+
     private String createUserViaApi(String email) throws Exception {
         String body = mvc.perform(post("/api/v1/users").header(HttpHeaders.AUTHORIZATION, adminAuth)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"" + email + "\",\"fullName\":\"Audited Person\","
-                                + "\"temporaryPassword\":\"temporary passphrase two\",\"roleCodes\":[\"NURSE\"]}"))
+                                + "\"temporaryPassword\":\"temporary passphrase two\",\"roleCodes\":[\"NURSE\"],\"phone\":\"0700123456\","
+                                + "\"nationalId\":\"CM%012d\",\"jobTitle\":\"Registered Nurse\",\"department\":\"Nursing\"}"
+                                        .formatted(NIN.incrementAndGet())))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         return JsonPath.read(body, "$.id");
     }

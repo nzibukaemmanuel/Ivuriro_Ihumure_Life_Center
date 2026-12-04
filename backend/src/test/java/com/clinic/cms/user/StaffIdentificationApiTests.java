@@ -54,9 +54,20 @@ class StaffIdentificationApiTests {
         users.deleteAll();
     }
 
+    private static final java.util.concurrent.atomic.AtomicInteger NIN = new java.util.concurrent.atomic.AtomicInteger(9000);
+
+    /** A valid request; any required detail not mentioned in {@code extra} gets a sensible default. */
     private static String body(String email, String extra) {
+        StringBuilder details = new StringBuilder(extra);
+        String[][] defaults = {{"phone", "0700123456"}, {"nationalId", "ZZ%012d".formatted(NIN.incrementAndGet())},
+                {"jobTitle", "Medical Officer"}, {"department", "Outpatient (OPD)"}};
+        for (String[] d : defaults) {
+            if (!extra.contains("\"" + d[0] + "\"")) {
+                details.append(details.isEmpty() ? "" : ",").append("\"").append(d[0]).append("\":\"").append(d[1]).append("\"");
+            }
+        }
         return "{\"email\":\"" + email + "\",\"fullName\":\"Dr Test\",\"temporaryPassword\":\"temporary passphrase two\","
-                + "\"roleCodes\":[\"DOCTOR\"]" + (extra.isEmpty() ? "" : "," + extra) + "}";
+                + "\"roleCodes\":[\"DOCTOR\"]," + details + "}";
     }
 
     private MvcResult create(String email, String extra) throws Exception {
@@ -93,12 +104,22 @@ class StaffIdentificationApiTests {
     }
 
     @Test
-    void theDetailsAreOptional() throws Exception {
-        MvcResult created = create("plain@clinic.test", "");
-        assertThat(created.getResponse().getStatus()).isEqualTo(201);
-        mvc.perform(get("/api/v1/users/" + idOf(created)).header(HttpHeaders.AUTHORIZATION, auth))
-                .andExpect(jsonPath("$.phone").doesNotExist())
-                .andExpect(jsonPath("$.nationalId").doesNotExist());
+    void phoneNationalIdJobTitleAndDepartmentAreRequiredButTheLicenceIsNot() throws Exception {
+        mvc.perform(post("/api/v1/users").header(HttpHeaders.AUTHORIZATION, auth).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"bare@clinic.test\",\"fullName\":\"Bare\","
+                                + "\"temporaryPassword\":\"temporary passphrase two\",\"roleCodes\":[\"NURSE\"]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.violations[?(@.field=='phone')]").exists())
+                .andExpect(jsonPath("$.violations[?(@.field=='nationalId')]").exists())
+                .andExpect(jsonPath("$.violations[?(@.field=='jobTitle')]").exists())
+                .andExpect(jsonPath("$.violations[?(@.field=='department')]").exists())
+                .andExpect(jsonPath("$.violations[?(@.field=='professionalLicenseNumber')]").doesNotExist());
+        assertThat(users.existsByEmail("bare@clinic.test")).isFalse();
+
+        MvcResult noLicence = create("nolicence@clinic.test", "");
+        assertThat(noLicence.getResponse().getStatus()).isEqualTo(201);
+        mvc.perform(get("/api/v1/users/" + idOf(noLicence)).header(HttpHeaders.AUTHORIZATION, auth))
+                .andExpect(jsonPath("$.professionalLicenseNumber").doesNotExist());
     }
 
     @Test
@@ -130,15 +151,15 @@ class StaffIdentificationApiTests {
         String id = idOf(create("edit@clinic.test", "\"nationalId\":\"CM12345678ABCD\",\"jobTitle\":\"Intern\""));
         mvc.perform(put("/api/v1/users/" + id).header(HttpHeaders.AUTHORIZATION, auth).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"fullName\":\"Dr Test\",\"roleCodes\":[\"DOCTOR\"],\"nationalId\":\"CM12345678ABCD\","
-                                + "\"jobTitle\":\"Senior Doctor\",\"phone\":\"+256711000111\"}"))
+                                + "\"jobTitle\":\"Senior Doctor\",\"department\":\"Outpatient (OPD)\",\"phone\":\"+256711000111\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.jobTitle").value("Senior Doctor"))
                 .andExpect(jsonPath("$.phone").value("+256711000111"))
                 .andExpect(jsonPath("$.nationalId").value("CM12345678ABCD"));
-        // A field left out is cleared.
+        // Leaving a required detail out is refused.
         mvc.perform(put("/api/v1/users/" + id).header(HttpHeaders.AUTHORIZATION, auth).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"fullName\":\"Dr Test\",\"roleCodes\":[\"DOCTOR\"]}"))
-                .andExpect(jsonPath("$.jobTitle").doesNotExist());
+                .andExpect(status().isBadRequest());
     }
 
     @Test

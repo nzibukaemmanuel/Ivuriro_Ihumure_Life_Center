@@ -43,7 +43,9 @@ class UserApiTests {
 
     private static final String ADMIN = "admin@clinic.test";
     private static final String CREATE_BODY =
-            "{\"email\":\"%s\",\"fullName\":\"%s\",\"temporaryPassword\":\"%s\",\"roleCodes\":[%s]}";
+            "{\"email\":\"%s\",\"fullName\":\"%s\",\"temporaryPassword\":\"%s\",\"roleCodes\":[%s],"
+                    + "\"phone\":\"0700123456\",\"nationalId\":\"%s\",\"jobTitle\":\"Registered Nurse\",\"department\":\"Nursing\"}";
+    private static final java.util.concurrent.atomic.AtomicInteger NIN = new java.util.concurrent.atomic.AtomicInteger(1000);
 
     @Autowired MockMvc mvc;
     @Autowired UserService userService;
@@ -66,7 +68,7 @@ class UserApiTests {
 
     private String createBody(String email, String name, String password, String... roles) {
         String json = String.join(",", java.util.Arrays.stream(roles).map(r -> "\"" + r + "\"").toList());
-        return CREATE_BODY.formatted(email, name, password, json);
+        return CREATE_BODY.formatted(email, name, password, json, "CM%012d".formatted(NIN.incrementAndGet()));
     }
 
     private MvcResult createUser(String email, String role) throws Exception {
@@ -152,7 +154,8 @@ class UserApiTests {
 
         mvc.perform(put("/api/v1/users/" + id).header(HttpHeaders.AUTHORIZATION, adminAuth)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"fullName\":\"Renamed Doctor\",\"roleCodes\":[\"DOCTOR\",\"NURSE\"]}"))
+                        .content("{\"fullName\":\"Renamed Doctor\",\"roleCodes\":[\"DOCTOR\",\"NURSE\"],\"phone\":\"0700123456\","
+                                + "\"nationalId\":\"CM000000009999\",\"jobTitle\":\"Medical Officer\",\"department\":\"Outpatient (OPD)\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fullName").value("Renamed Doctor"))
                 .andExpect(jsonPath("$.roles.length()").value(2));
@@ -219,7 +222,7 @@ class UserApiTests {
                         .content("{\"email\":\"not-an-email\",\"fullName\":\"\",\"temporaryPassword\":\"x\",\"roleCodes\":[]}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
-                .andExpect(jsonPath("$.violations.length()").value(3));
+                .andExpect(jsonPath("$.violations.length()").value(7)); // 3 bad fields plus 4 required details left out
     }
 
     @Test
