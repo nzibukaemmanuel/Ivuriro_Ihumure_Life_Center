@@ -11,4 +11,11 @@ public sealed interface AppointmentEvent {
 
     /** Someone opened one appointment (it shows a patient name, so the read is recorded). */
     record Viewed(UUID actorId, UUID appointmentId) implements AppointmentEvent { }
+
+    record Rescheduled(UUID actorId, UUID appointmentId, UUID providerId, Instant from, Instant to)
+            implements AppointmentEvent { }
+
+    record Cancelled(UUID actorId, UUID appointmentId) implements AppointmentEvent { }
+
+    record NoShow(UUID actorId, UUID appointmentId) implements AppointmentEvent { }
 }
