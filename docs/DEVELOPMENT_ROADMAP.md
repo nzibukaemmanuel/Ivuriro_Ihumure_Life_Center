@@ -2,8 +2,8 @@
 
 | Phase | Scope | Status |
 |---|---|---|
-| 1 | Setup, architecture, CI, baseline migration | In progress |
-| 2 | Authentication, RBAC, user management, audit | In progress (steps 1-8 of 9 done: schema, password hashing, user service, JWT filter, login/refresh/logout, user and role management, audit log) |
+| 1 | Setup, architecture, CI, baseline migration | Done |
+| 2 | Authentication, RBAC, user management, audit | Done (schema, Argon2id passwords, JWT + refresh cookie, user and role management, audit log, Angular sign-in; 9 of 9 steps) |
 | 3 | Patients, duplicate detection, allergies/alerts | Planned |
 | 4 | Appointments, schedules, check-in | Planned |
 | 5 | Nursing assessment, consultations | Planned |
