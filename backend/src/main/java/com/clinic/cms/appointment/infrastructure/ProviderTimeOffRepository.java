@@ -13,4 +13,7 @@ public interface ProviderTimeOffRepository extends JpaRepository<ProviderTimeOff
     List<ProviderTimeOff> findByProviderIdAndEndsAtAfterOrderByStartsAt(UUID providerId, Instant after);
 
     Optional<ProviderTimeOff> findByIdAndProviderId(UUID id, UUID providerId);
+
+    /** Time off that overlaps [from, to). */
+    List<ProviderTimeOff> findByProviderIdAndStartsAtLessThanAndEndsAtGreaterThan(UUID providerId, Instant to, Instant from);
 }
