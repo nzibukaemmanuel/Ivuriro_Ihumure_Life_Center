@@ -1,0 +1,16 @@
+form { display: grid; gap: 14px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.wide { grid-column: 1 / -1; }
+
+.check { display: flex; align-items: center; gap: 6px; font-weight: 400 !important; margin-top: 4px; input { height: auto; } }
+
+.dupes {
+  margin-bottom: 0;
+  h2 { font-size: 14px; margin-bottom: 8px; }
+  ul { display: grid; gap: 4px; margin-bottom: 8px; }
+  a { color: inherit; font-weight: 600; }
+  p { margin-bottom: 10px; }
+}
+
+.actions { display: flex; justify-content: flex-end; }

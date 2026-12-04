@@ -1,0 +1,139 @@
+<div class="page-head">
+  <div>
+    <h1>{{ editing ? 'Edit patient' : 'Register patient' }}</h1>
+    <p>Fields marked * are required.</p>
+  </div>
+  <a class="btn" [routerLink]="editing ? ['/patients', id()] : ['/patients']">Cancel</a>
+</div>
+
+@if (loading()) {
+  <p class="empty">Loading…</p>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (error(); as message) {
+      <p class="banner error" role="alert">{{ message }}</p>
+    }
+
+    @if (duplicates().length > 0) {
+      <section class="banner warn dupes" role="alert" aria-labelledby="dupes-title">
+        <h2 id="dupes-title">This patient may already be registered</h2>
+        <ul>
+          @for (d of duplicates(); track d.id) {
+            <li>
+              <a [routerLink]="['/patients', d.id]" target="_blank" rel="noopener">{{ d.firstName }} {{ d.lastName }}</a>
+              · {{ d.patientNumber }} · born {{ d.dateOfBirth }}
+              @if (d.district) { · {{ d.district }} }
+              @if (d.maskedPhone) { · {{ d.maskedPhone }} }
+              @if (d.status === 'ARCHIVED') { · <em>archived</em> }
+            </li>
+          }
+        </ul>
+        <p>Open the match to check. If this is a different person, confirm below.</p>
+        <button type="button" class="btn" [disabled]="busy()" (click)="confirmDifferentPerson()">
+          This is a different person, register anyway
+        </button>
+      </section>
+    }
+
+    <section class="card">
+      <h2>Personal details</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="firstName">First name *</label>
+          <input id="firstName" formControlName="firstName" autocomplete="off" />
+          @if (problem('firstName', 'First name is required'); as m) { <span class="err">{{ m }}</span> }
+        </div>
+        <div class="field">
+          <label for="lastName">Last name *</label>
+          <input id="lastName" formControlName="lastName" autocomplete="off" />
+          @if (problem('lastName', 'Last name is required'); as m) { <span class="err">{{ m }}</span> }
+        </div>
+        <div class="field">
+          <label for="otherNames">Other names</label>
+          <input id="otherNames" formControlName="otherNames" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="sex">Sex *</label>
+          <select id="sex" formControlName="sex">
+            <option value="FEMALE">Female</option>
+            <option value="MALE">Male</option>
+            <option value="OTHER">Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="dateOfBirth">Date of birth *</label>
+          <input id="dateOfBirth" type="date" formControlName="dateOfBirth" [max]="today" />
+          @if (problem('dateOfBirth', 'Enter the date of birth'); as m) { <span class="err">{{ m }}</span> }
+          <label class="check"><input type="checkbox" formControlName="dobEstimated" /> Estimated (exact date unknown)</label>
+        </div>
+        <div class="field">
+          <label for="nationalId">National ID (NIN)</label>
+          <input id="nationalId" formControlName="nationalId" autocomplete="off" />
+          @if (problem('nationalId', ''); as m) { <span class="err">{{ m }}</span> }
+          <span class="hint">14 letters and digits. Leave empty if the patient has none.</span>
+        </div>
+        <div class="field">
+          <label for="bloodGroup">Blood group</label>
+          <select id="bloodGroup" formControlName="bloodGroup">
+            <option value="">Unknown</option>
+            @for (g of ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']; track g) { <option [value]="g">{{ g }}</option> }
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Contact</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="phone">Phone</label>
+          <input id="phone" type="tel" formControlName="phone" placeholder="0700 123 456" />
+          @if (problem('phone', ''); as m) { <span class="err">{{ m }}</span> }
+        </div>
+        <div class="field">
+          <label for="alternativePhone">Alternative phone</label>
+          <input id="alternativePhone" type="tel" formControlName="alternativePhone" />
+          @if (problem('alternativePhone', ''); as m) { <span class="err">{{ m }}</span> }
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" formControlName="email" />
+          @if (problem('email', 'Enter a valid email address'); as m) { <span class="err">{{ m }}</span> }
+        </div>
+        <div class="field">
+          <label for="district">District</label>
+          <input id="district" formControlName="district" />
+        </div>
+        <div class="field wide">
+          <label for="address">Address</label>
+          <input id="address" formControlName="address" />
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Next of kin</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="nextOfKinName">Name</label>
+          <input id="nextOfKinName" formControlName="nextOfKinName" />
+        </div>
+        <div class="field">
+          <label for="nextOfKinRelationship">Relationship</label>
+          <input id="nextOfKinRelationship" formControlName="nextOfKinRelationship" />
+        </div>
+        <div class="field">
+          <label for="nextOfKinPhone">Phone</label>
+          <input id="nextOfKinPhone" type="tel" formControlName="nextOfKinPhone" />
+          @if (problem('nextOfKinPhone', ''); as m) { <span class="err">{{ m }}</span> }
+        </div>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button type="submit" class="btn primary" [disabled]="busy()">
+        {{ busy() ? 'Saving…' : editing ? 'Save changes' : 'Register patient' }}
+      </button>
+    </div>
+  </form>
+}
