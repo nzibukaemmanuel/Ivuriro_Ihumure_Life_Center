@@ -1,0 +1,29 @@
+.vitals-line { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--c-text-2); }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.stack { display: grid; gap: 16px; }
+.vitals-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 12px;
+  div { padding: 8px 10px; border: 1px solid var(--c-border); border-radius: 8px; }
+  small { display: block; font-size: 11px; color: var(--c-text-2); font-weight: 600; }
+  strong { font-size: 15px; }
+}
+.dx-row { display: grid; grid-template-columns: 110px 1fr auto auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+.dx-row label.radio { display: flex; gap: 6px; align-items: center; font-size: 12px; white-space: nowrap; }
+.dx-hits { list-style: none; margin: 6px 0 0; padding: 0; border: 1px solid var(--c-border); border-radius: 8px; overflow: hidden;
+  li + li { border-top: 1px solid var(--c-border); }
+  button { display: flex; gap: 10px; width: 100%; text-align: left; padding: 8px 12px; border: 0; background: #fff; font: inherit; font-size: 13px; cursor: pointer; }
+  button:hover { background: #f8fafd; }
+}
+.readonly { white-space: pre-wrap; margin: 0 0 12px; font-size: 13px; }
+.sec { font-size: 12px; font-weight: 600; color: var(--c-text-2); margin-bottom: 2px; }
+.confirm { padding: 10px 14px; border-radius: 8px; background: #fff3e0; color: #92400e; font-size: 13px; margin-bottom: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.addendum { padding: 10px 0; border-top: 1px solid var(--c-border); font-size: 13px; small { display: block; color: var(--c-text-2); } }
+@media (max-width: 640px) { .dx-row { grid-template-columns: 1fr 1fr; } }
+.totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.total { padding: 14px 16px; border: 1px solid var(--c-border); border-radius: 10px; background: var(--c-surface);
+  small { display: block; font-size: 12px; font-weight: 600; color: var(--c-text-2); }
+  strong { font-size: 20px; letter-spacing: -0.01em; }
+  &.owing strong { color: #b45309; }
+  &.clear strong { color: #15803d; }
+}
+.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 16px; }
