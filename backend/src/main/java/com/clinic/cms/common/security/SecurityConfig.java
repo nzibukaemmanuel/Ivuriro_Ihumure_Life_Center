@@ -50,7 +50,9 @@ class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/v1/patients/*/allergies/*", "/api/v1/patients/*/alerts/*")
                                 .hasAuthority("ALLERGY_WRITE")
                         .requestMatchers(HttpMethod.POST, "/api/v1/patients/*/consents").hasAuthority("CONSENT_WRITE")
-                        .requestMatchers(HttpMethod.POST, "/api/v1/appointments").hasAuthority("APPOINTMENT_WRITE")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/appointments", "/api/v1/appointments/*/reschedule",
+                                "/api/v1/appointments/*/cancel").hasAuthority("APPOINTMENT_WRITE")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/appointments/*/no-show").hasAuthority("APPOINTMENT_CHECKIN")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/providers/*/working-hours")
                                 .hasAuthority("SCHEDULE_WRITE")
                         .requestMatchers(HttpMethod.POST, "/api/v1/providers/*/time-off").hasAuthority("SCHEDULE_WRITE")
