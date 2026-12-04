@@ -19,3 +19,5 @@ CI (`.github/workflows/ci.yml`) runs backend and frontend builds and tests on ev
 
 ## Authorization safety net
 An architecture test fails the build if any REST endpoint (other than AuthController) lacks `@PreAuthorize`, so a new endpoint can never ship open to every signed-in user by accident. Per-role behaviour (administrator allowed; doctor, receptionist, nurse and a must-change-password administrator forbidden; anonymous 401) is covered for users, roles and audit endpoints.
+
+A matrix test (`PatientAuthorizationMatrixTests`) lists every patient endpoint with the roles allowed to call it, and checks all four roles against all of them plus anonymous (401). Routes that take a body also have a URL-level permission rule in `SecurityConfig`, because `@PreAuthorize` runs after the body is validated; without it a forbidden caller would get a 400 listing what is wrong with the request instead of a 403. If you add a patient endpoint, add it to the matrix.
