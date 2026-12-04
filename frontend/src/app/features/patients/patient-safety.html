@@ -1,0 +1,84 @@
+<section class="card">
+  <h2>Allergies</h2>
+  @if (error(); as message) {
+    <p class="banner error" role="alert">{{ message }}</p>
+  }
+
+  @if (allergies().length === 0) {
+    <p class="muted">No allergies recorded.</p>
+  } @else {
+    <ul class="rows">
+      @for (a of allergies(); track a.id) {
+        <li [class.inactive]="a.status !== 'ACTIVE'">
+          <div>
+            <strong>{{ a.substance }}</strong>
+            <app-status-pill [label]="label(a.severity)" [tone]="tone(a.severity)" />
+            @if (a.status !== 'ACTIVE') { <app-status-pill [label]="label(a.status)" tone="gray" /> }
+            @if (a.reaction) { <small>{{ a.reaction }}</small> }
+          </div>
+          @if (canWrite() && a.status !== 'ENTERED_IN_ERROR') {
+            <span class="acts">
+              @if (a.status === 'ACTIVE') {
+                <button type="button" class="btn small" [disabled]="busy()" (click)="setAllergyStatus(a, 'RESOLVED')">Resolve</button>
+              } @else {
+                <button type="button" class="btn small" [disabled]="busy()" (click)="setAllergyStatus(a, 'ACTIVE')">Reactivate</button>
+              }
+              <button type="button" class="btn small danger" [disabled]="busy()" (click)="setAllergyStatus(a, 'ENTERED_IN_ERROR')">Entered in error</button>
+            </span>
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  @if (canWrite()) {
+    <form class="inline" [formGroup]="allergyForm" (ngSubmit)="addAllergy()" novalidate aria-label="Add allergy">
+      <div class="field"><label for="substance">Substance</label><input id="substance" formControlName="substance" /></div>
+      <div class="field"><label for="reaction">Reaction</label><input id="reaction" formControlName="reaction" /></div>
+      <div class="field">
+        <label for="severity">Severity</label>
+        <select id="severity" formControlName="severity">
+          @for (s of severities; track s) { <option [value]="s">{{ label(s) }}</option> }
+        </select>
+      </div>
+      <button type="submit" class="btn small primary" [disabled]="busy()">Add allergy</button>
+    </form>
+  }
+</section>
+
+<section class="card">
+  <h2>Alerts</h2>
+  @if (alerts().length === 0) {
+    <p class="muted">No alerts.</p>
+  } @else {
+    <ul class="rows">
+      @for (a of alerts(); track a.id) {
+        <li [class.inactive]="!a.active">
+          <div>
+            <app-status-pill [label]="label(a.category)" [tone]="a.category === 'SAFETY' ? 'orange' : 'blue'" />
+            <strong>{{ a.message }}</strong>
+            @if (!a.active) { <small>switched off</small> }
+          </div>
+          @if (canWrite()) {
+            <button type="button" class="btn small" [disabled]="busy()" (click)="setAlertActive(a, !a.active)">
+              {{ a.active ? 'Switch off' : 'Switch on' }}
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  @if (canWrite()) {
+    <form class="inline" [formGroup]="alertForm" (ngSubmit)="addAlert()" novalidate aria-label="Add alert">
+      <div class="field">
+        <label for="category">Type</label>
+        <select id="category" formControlName="category">
+          @for (c of categories; track c) { <option [value]="c">{{ label(c) }}</option> }
+        </select>
+      </div>
+      <div class="field grow"><label for="message">Message</label><input id="message" formControlName="message" /></div>
+      <button type="submit" class="btn small primary" [disabled]="busy()">Add alert</button>
+    </form>
+  }
+</section>
