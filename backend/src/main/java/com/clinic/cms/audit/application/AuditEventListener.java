@@ -1,5 +1,6 @@
 package com.clinic.cms.audit.application;
 
+import com.clinic.cms.appointment.application.ScheduleEvent;
 import com.clinic.cms.auth.application.AuthEvent;
 import com.clinic.cms.patient.application.PatientEvent;
 import com.clinic.cms.user.application.UserEvent;
@@ -20,6 +21,7 @@ class AuditEventListener {
 
     private static final String USER = "USER";
     private static final String PATIENT = "PATIENT";
+    private static final String PROVIDER = "PROVIDER";
 
     private final AuditService audit;
 
@@ -92,6 +94,22 @@ class AuditEventListener {
             case PatientEvent.Updated e ->
                     audit.record("PATIENT_UPDATED", e.actorId(), PATIENT, e.patientId(), null,
                             Map.of("fields", String.join(",", e.changedFields())));
+        }
+    }
+
+    @EventListener
+    void on(ScheduleEvent event) {
+        switch (event) {
+            case ScheduleEvent.WorkingHoursReplaced e ->
+                    audit.record("WORKING_HOURS_REPLACED", e.actorId(), PROVIDER, e.providerId(), null,
+                            Map.of("blocks", Integer.toString(e.blockCount())));
+            case ScheduleEvent.TimeOffAdded e ->
+                    audit.record("TIME_OFF_ADDED", e.actorId(), PROVIDER, e.providerId(), null,
+                            Map.of("timeOffId", e.timeOffId().toString(),
+                                    "affectedAppointments", Integer.toString(e.affectedAppointments())));
+            case ScheduleEvent.TimeOffRemoved e ->
+                    audit.record("TIME_OFF_REMOVED", e.actorId(), PROVIDER, e.providerId(), null,
+                            Map.of("timeOffId", e.timeOffId().toString()));
         }
     }
 
