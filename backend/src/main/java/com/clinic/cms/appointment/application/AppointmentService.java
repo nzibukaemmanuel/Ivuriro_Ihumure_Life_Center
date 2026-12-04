@@ -159,6 +159,15 @@ public class AppointmentService {
         return viewOf(a);
     }
 
+    /** The doctor finished the consultation. Used by the clinical module; an appointment not checked in is left alone. */
+    @Transactional
+    public void markCompleted(UUID actorId, UUID appointmentId) {
+        appointments.findById(appointmentId).filter(a -> a.getStatus() == AppointmentStatus.CHECKED_IN).ifPresent(a -> {
+            a.complete(actorId);
+            appointments.saveAndFlush(a);
+        });
+    }
+
     /** The patient has arrived for today's appointment. Early or late arrivals on the same day are fine. */
     @Transactional
     public AppointmentView checkIn(UUID actorId, UUID id, long expectedVersion) {

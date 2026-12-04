@@ -11,5 +11,16 @@ public sealed interface ClinicalEvent {
 
     record VisitsListed(UUID actorId, int resultCount) implements ClinicalEvent { }
 
+    record ConsultationStarted(UUID actorId, UUID consultationId, UUID visitId) implements ClinicalEvent { }
+
+    record ConsultationSaved(UUID actorId, UUID consultationId, UUID visitId) implements ClinicalEvent { }
+
+    record ConsultationCompleted(UUID actorId, UUID consultationId, UUID visitId, int diagnosisCount)
+            implements ClinicalEvent { }
+
+    record ConsultationViewed(UUID actorId, UUID visitId) implements ClinicalEvent { }
+
+    record AddendumAdded(UUID actorId, UUID addendumId, UUID consultationId, UUID visitId) implements ClinicalEvent { }
+
     record AssessmentRecorded(UUID actorId, UUID assessmentId, UUID visitId, String priority) implements ClinicalEvent { }
 }

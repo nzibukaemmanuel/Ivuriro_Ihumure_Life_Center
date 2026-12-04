@@ -180,6 +180,20 @@ class AuditEventListener {
             case ClinicalEvent.VisitsListed e ->
                     audit.record("VISITS_LISTED", e.actorId(), VISIT, null, null,
                             Map.of("results", Integer.toString(e.resultCount())));
+            case ClinicalEvent.ConsultationStarted e ->
+                    audit.record("CONSULTATION_STARTED", e.actorId(), "CONSULTATION", e.consultationId(), null,
+                            Map.of("visitId", e.visitId().toString()));
+            case ClinicalEvent.ConsultationSaved e ->
+                    audit.record("CONSULTATION_SAVED", e.actorId(), "CONSULTATION", e.consultationId(), null,
+                            Map.of("visitId", e.visitId().toString()));
+            case ClinicalEvent.ConsultationCompleted e ->
+                    audit.record("CONSULTATION_COMPLETED", e.actorId(), "CONSULTATION", e.consultationId(), null,
+                            Map.of("visitId", e.visitId().toString(), "diagnoses", Integer.toString(e.diagnosisCount())));
+            case ClinicalEvent.ConsultationViewed e ->
+                    audit.record("CONSULTATION_VIEWED", e.actorId(), VISIT, e.visitId(), null, null);
+            case ClinicalEvent.AddendumAdded e ->
+                    audit.record("ADDENDUM_ADDED", e.actorId(), "CONSULTATION", e.consultationId(), null,
+                            Map.of("addendumId", e.addendumId().toString(), "visitId", e.visitId().toString()));
             case ClinicalEvent.AssessmentRecorded e ->
                     audit.record("ASSESSMENT_RECORDED", e.actorId(), VISIT, e.visitId(), null,
                             Map.of("assessmentId", e.assessmentId().toString(), "priority", e.priority()));

@@ -106,6 +106,12 @@ public class Appointment extends AuditableEntity {
         this.updatedBy = actorId;
     }
 
+    /** The consultation is finished. */
+    public void complete(UUID actorId) {
+        this.status = AppointmentStatus.COMPLETED;
+        this.updatedBy = actorId;
+    }
+
     /** The patient has arrived. The service has checked the appointment is for today. */
     public void checkIn(UUID actorId, Instant now) {
         this.status = AppointmentStatus.CHECKED_IN;

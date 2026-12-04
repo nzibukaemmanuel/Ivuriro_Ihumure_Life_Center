@@ -64,6 +64,10 @@ class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/billing/patients/*/charges", "/api/v1/billing/patients/*/payments",
                                 "/api/v1/billing/entries/*/reverse").hasAuthority("BILLING_WRITE")
                         .requestMatchers(HttpMethod.POST, "/api/v1/visits/*/assessments").hasAuthority("TRIAGE_WRITE")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/visits/*/consultation/start",
+                                "/api/v1/visits/*/consultation/complete", "/api/v1/visits/*/consultation/addenda")
+                                .hasAuthority("CONSULT_WRITE")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/visits/*/consultation").hasAuthority("CONSULT_WRITE")
                         .anyRequest().authenticated())
                 .addFilterBefore(new AuthRateLimitFilter(authProperties), BearerTokenAuthenticationFilter.class)
                 .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(jwtConverter)))
