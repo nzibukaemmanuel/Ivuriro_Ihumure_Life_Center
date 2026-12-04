@@ -19,7 +19,11 @@
   font-weight: 700;
   letter-spacing: -0.01em;
 
-  .logo { width: 28px; height: 28px; flex: none; }
+  .logo { width: 32px; height: 32px; flex: none; }
+  .wordmark { width: 124px; height: 36px; flex: none; overflow: visible; }
+  .wordmark text { fill: var(--c-text); font-family: inherit; }
+  .wordmark .top { font-size: 19px; font-weight: 800; }
+  .wordmark .bottom { font-size: 12px; font-weight: 600; fill: var(--c-text-2); }
 }
 
 nav {

@@ -17,7 +17,7 @@ describe('Shell', () => {
     expect(el.querySelector('app-sidebar')).toBeTruthy();
     expect(el.querySelector('app-header')).toBeTruthy();
     expect(el.querySelector('main#main')).toBeTruthy();
-    expect(el.querySelector('footer')?.textContent).toContain('Health Platform');
+    expect(el.querySelector('footer')?.textContent).toContain('IHUMURE LIFE CENTER');
   });
 
   it('toggles the sidebar from the header menu button', () => {
