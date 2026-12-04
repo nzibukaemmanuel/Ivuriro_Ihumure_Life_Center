@@ -43,7 +43,21 @@ public class UserService {
         User user = new User(email, cmd.fullName().trim(), passwordEncoder.encode(cmd.temporaryPassword()));
         user.replaceRoles(new HashSet<>(found));
         user.assignClinic(cmd.clinicId());
-        return users.save(user);
+        if (cmd.actorId() != null) {
+            user.stampCreatedBy(cmd.actorId());
+        }
+        // Flush now: assigns generated timestamps for the response and surfaces a concurrent
+        // duplicate-email insert here, where it is translated to a 409.
+        return users.saveAndFlush(user);
+    }
+
+    /** Administrator sets a new temporary password: user must change it, and any lockout is cleared. */
+    @Transactional
+    public void resetPassword(UUID userId, String temporaryPassword) {
+        User user = users.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
+        requireStrongPassword(temporaryPassword, user.getEmail());
+        user.changePassword(passwordEncoder.encode(temporaryPassword), true);
+        user.unlock();
     }
 
     /** Self-service change: requires the current password, clears the must-change flag. */
