@@ -61,6 +61,11 @@ Angular standalone components, lazy-loaded features: `core/` (auth, interceptors
 - Buttons follow permissions (check-in/no-show: `APPOINTMENT_CHECKIN`; book/move/cancel: `APPOINTMENT_WRITE`; schedule editing: `SCHEDULE_WRITE`); the server remains the real gate.
 - Adding time off that overlaps booked visits does not touch them; the screen warns how many are affected so staff can contact patients.
 
+## Clinical (Phase 5)
+- Backend `clinical` module: `Visit`, `NursingAssessment`, `Consultation` (with diagnoses) and `ConsultationAddendum`. A visit opens inside the check-in transaction: the appointment module publishes `PatientArrived` (which carries the visit reason, kept out of the audited `AppointmentEvent`) and the clinical module listens, so appointments never depend on clinical. Completing a note asks the appointment module to mark the appointment completed through its application API.
+- Rules live in the database as well as the code: a completed note and its diagnoses are frozen by trigger, assessments and addenda are append-only, and an appointment can have only one visit.
+- Frontend `features/clinical/`: `/visits` (queue; nurse "Take vitals", doctor "See patient") and `/visits/:id` (the patient's allergies and alerts, vitals panel, consultation panel). The page needs `CLINICAL_READ`; the forms appear only for `TRIAGE_WRITE` (vitals) and for the visit's own doctor with `CONSULT_WRITE` (note). Completing asks for confirmation, saves what is on screen, then locks the note.
+
 ## Billing (implemented early, ahead of Phase 9)
 - Backend `billing` module: an append-only ledger (`billing_entries`) with the balance derived on read. It reaches patient names only through the patient module's `PatientLookup` and staff names through `StaffDirectory`; it never reads their tables. Changes to one patient's account take a per-patient advisory lock inside the transaction.
 - Frontend `features/billing/`: `/billing` (total owed, who owes, find any patient) and `/billing/patients/:id` (charged, paid, owed; add a charge; record a payment; history with reversal). Routes use `permissionGuard('BILLING_READ')`, the sidebar item and the "Billing" button on a patient's page show only to holders of `BILLING_READ`, and the forms and Reverse buttons appear only for `BILLING_WRITE`.

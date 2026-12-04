@@ -6,7 +6,7 @@
 | 2 | Authentication, RBAC, user management, audit | Done (schema, Argon2id passwords, JWT + refresh cookie, user and role management, audit log, Angular sign-in; 9 of 9 steps) |
 | 3 | Patients, duplicate detection, allergies/alerts, consent | Done (schema, register and update, duplicate detection, search and view, allergies and alerts, consent, archive and restore, Angular patient pages, role matrix test; 9 of 9 steps) |
 | 4 | Appointments, schedules, check-in | Done (9 of 9 steps: schema and constraints, provider schedule API, free-slot availability, booking, reschedule/cancel/no-show, check-in, walk-ins, day queue, authorization matrix, immediate lock-out of deactivated accounts, and the Angular screens: day queue, booking/reschedule, walk-in, doctor schedules, role matrix and docs review). Assumption: each provider (a user with the Doctor role) has their own weekly hours, slot length and time off |
-| 5 | Nursing assessment, consultations | Planned |
+| 5 | Nursing assessment, consultations | Done (9 of 9: visits opened at check-in, nurse vitals and triage, doctor consultation with draft, completion lock and addenda, ICD-10 search, role matrix, Angular queue, vitals and consultation screens). Decisions: no separate in-triage state; the administrator has no access to clinical notes; completing a consultation does not add a charge (the accountant does that by hand until Phase 9 invoices) |
 | 6 | Medical records timeline | Planned |
 | 7 | Laboratory | Planned |
 | 8 | Pharmacy and inventory | Planned |

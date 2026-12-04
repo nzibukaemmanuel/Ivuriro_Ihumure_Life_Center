@@ -147,6 +147,22 @@ Manual record-keeping in whole Uganda shillings (UGX). No payment gateway and no
 
 Rules. The balance is never stored: it is charged minus paid, worked out from the ledger, with reversals taken off. An amount is a whole number from 1 to 100,000,000 (400, field `amountUgx`). Mobile money and bank payments need a `reference` (400, field `reference`). Conflicts (409): `PAYMENT_EXCEEDS_BALANCE` (a payment may not be more than is owed, so a patient never ends up in credit), `ALREADY_REVERSED`, `CANNOT_REVERSE_A_REVERSAL` (record a new charge or payment instead), `REVERSAL_WOULD_CREDIT` (reversing a charge would leave payments covering more than remains; reverse the payment first). 404 for an unknown patient or entry. Everything that changes one patient's account is serialised, so two payments at the same moment cannot both pass the balance check. Roles: the Accountant reads and writes; the Administrator can read but not change; receptionists, nurses and doctors have no access. Audit: CHARGE_ADDED, PAYMENT_RECORDED (method and amount), BILLING_ENTRY_REVERSED, BILLING_ACCOUNT_VIEWED and DEBTORS_LISTED record ids, amounts and methods only, never descriptions, reasons or names.
 
+## Clinical: visits, vitals and consultations
+Only people who treat patients see clinical data: nurses and doctors read (`CLINICAL_READ`); nurses record vitals (`TRIAGE_WRITE`); doctors write notes (`CONSULT_WRITE`). Administrators, receptionists and accountants get 403 on every endpoint below.
+| Method and path | Permission | Purpose |
+|---|---|---|
+| GET /visits?date= | CLINICAL_READ | One clinic day (default today, Kampala time): `[{id, patient, provider, appointmentId, status, priority, chiefComplaint, arrivedAt, latest, version}]`. Patients still to be seen come first, most urgent first (EMERGENCY, URGENT, ROUTINE), then by arrival; finished visits last. At most 500. Audited (count only). |
+| GET /visits/{id} | CLINICAL_READ | One visit with `history`, every nursing assessment newest first (`latest` is the current one). Audited. |
+| POST /visits/{id}/assessments | TRIAGE_WRITE | Vitals and triage: `{temperatureC?, pulseBpm?, systolicMmhg?, diastolicMmhg?, respiratoryRate?, oxygenPercent?, weightKg?, heightCm?, painScore?, chiefComplaint, priority, note?}`. 201 with the visit. At least one measurement; blood pressure needs both numbers with top above bottom; ranges (temperature 30 to 45, pulse 20 to 250, and so on) only catch impossible values. BMI is worked out. The first assessment moves the visit to READY_FOR_DOCTOR. A correction is a new assessment; none is ever edited. |
+| GET /visits/{id}/consultation | CLINICAL_READ | The doctor's note: `{status DRAFT or COMPLETED, history, examination, plan, diagnoses [{icd10Code, description, primary}], addenda [{body, addedAt, addedBy}], version, ...}`. 404 until started. Audited. |
+| POST /visits/{id}/consultation/start | CONSULT_WRITE | Opens the draft and puts the visit IN_CONSULTATION. Only the doctor the visit belongs to (403 otherwise). 409 `NOT_TRIAGED` if the nurse has not recorded vitals, `VISIT_COMPLETED`. Starting twice returns the same note. |
+| PUT /visits/{id}/consultation | CONSULT_WRITE | Save the draft: `{version, history?, examination?, plan?, diagnoses?}`; at most 10 diagnoses; a code, when given, looks like B50.9; one may be main (the first is main when none is marked). 409 `CONCURRENT_UPDATE` if `version` is stale, `CONSULTATION_COMPLETED` once completed. |
+| POST /visits/{id}/consultation/complete | CONSULT_WRITE | `{version}`. Needs history, plan and at least one diagnosis (400 names what is missing). Freezes the note, finishes the visit and marks the appointment completed. |
+| POST /visits/{id}/consultation/addenda | CONSULT_WRITE | `{text}`. Only on a completed note (409 `CONSULTATION_NOT_COMPLETE` otherwise), only by the visit's doctor. Dated, signed, permanent. |
+| GET /diagnosis-codes?search= | CLINICAL_READ | Common outpatient ICD-10 diagnoses by code or name (at least 2 characters). Any other code or text can still be typed. |
+
+Audit: VISIT_OPENED (patient and provider ids), VISITS_LISTED (count), VISIT_VIEWED, ASSESSMENT_RECORDED (priority), CONSULTATION_STARTED, CONSULTATION_SAVED, CONSULTATION_COMPLETED (number of diagnoses), CONSULTATION_VIEWED, ADDENDUM_ADDED. Complaints, readings, notes and diagnoses are never copied into the audit log.
+
 ## Audit log
 | Method and path | Permission | Purpose |
 |---|---|---|

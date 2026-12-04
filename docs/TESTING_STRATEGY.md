@@ -5,9 +5,11 @@ JUnit 5 with Testcontainers (real PostgreSQL 17). Unit, service, repository, con
 authorization tests; ArchUnit for module boundaries. Run: `cd backend && ./mvnw verify`.
 
 ## Frontend
-Component, service, form-validation and route-guard tests. Run: `cd frontend && npm test` (133 tests). Time-dependent screens (queue, booking) fix the clock with `vi.useFakeTimers({ toFake: ["Date"] })` so results do not depend on the day the tests run.
+Component, service, form-validation and route-guard tests. Run: `cd frontend && npm test` (150 tests). Time-dependent screens (queue, booking) fix the clock with `vi.useFakeTimers({ toFake: ["Date"] })` so results do not depend on the day the tests run.
 
 Billing tests (`billing/`): ledger rules (balance, overpayment, reference required, amount limits, single reversal, reversal of a reversal, reversal that would leave a credit), the debtors list and totals, the database refusing edits and deletes, six simultaneous payments against one debt (exactly one succeeds), audit rows without free text, and a role-by-endpoint matrix. Ledger cleanup in tests switches the append-only trigger off just long enough to delete.
+
+Clinical tests (`clinical/`): a check-in (booked or walk-in) opens a visit; vitals validation with the field named; corrections keep the old reading; queue ordering by urgency; the database refusing edits to readings, completed notes, their diagnoses and addenda; only the visit's own doctor writing the note; stale versions refused; completion needs history, plan and a diagnosis and also completes the appointment; diagnosis search; audit rows without clinical text; and a role-by-endpoint matrix for all nine endpoints. Tests that check patients in must call `ClinicalTestSupport.clearVisits` before deleting appointments, patients or users.
 
 ## End to end
 Registration, booking, check-in, assessment, consultation, lab request and verification,
