@@ -3,6 +3,7 @@ package com.clinic.cms.audit.application;
 import com.clinic.cms.appointment.application.AppointmentEvent;
 import com.clinic.cms.appointment.application.ScheduleEvent;
 import com.clinic.cms.billing.application.BillingEvent;
+import com.clinic.cms.clinical.application.ClinicalEvent;
 import com.clinic.cms.auth.application.AuthEvent;
 import com.clinic.cms.patient.application.PatientEvent;
 import com.clinic.cms.user.application.UserEvent;
@@ -26,6 +27,7 @@ class AuditEventListener {
     private static final String PROVIDER = "PROVIDER";
     private static final String APPOINTMENT = "APPOINTMENT";
     private static final String BILLING_ENTRY = "BILLING_ENTRY";
+    private static final String VISIT = "VISIT";
 
     private final AuditService audit;
 
@@ -164,6 +166,23 @@ class AuditEventListener {
             case BillingEvent.DebtorsListed e ->
                     audit.record("DEBTORS_LISTED", e.actorId(), BILLING_ENTRY, null, null,
                             Map.of("results", Integer.toString(e.resultCount())));
+        }
+    }
+
+    @EventListener
+    void on(ClinicalEvent event) {
+        switch (event) {
+            case ClinicalEvent.VisitOpened e ->
+                    audit.record("VISIT_OPENED", e.actorId(), VISIT, e.visitId(), null,
+                            Map.of("patientId", e.patientId().toString(), "providerId", e.providerId().toString()));
+            case ClinicalEvent.VisitViewed e ->
+                    audit.record("VISIT_VIEWED", e.actorId(), VISIT, e.visitId(), null, null);
+            case ClinicalEvent.VisitsListed e ->
+                    audit.record("VISITS_LISTED", e.actorId(), VISIT, null, null,
+                            Map.of("results", Integer.toString(e.resultCount())));
+            case ClinicalEvent.AssessmentRecorded e ->
+                    audit.record("ASSESSMENT_RECORDED", e.actorId(), VISIT, e.visitId(), null,
+                            Map.of("assessmentId", e.assessmentId().toString(), "priority", e.priority()));
         }
     }
 

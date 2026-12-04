@@ -167,9 +167,11 @@ public class AppointmentService {
         if (!a.getStartsAt().atZone(ClinicTime.ZONE).toLocalDate().equals(today)) {
             throw new BusinessRuleException("APPOINTMENT_NOT_TODAY", "Only today's appointments can be checked in");
         }
-        a.checkIn(actorId, clock.instant());
+        Instant arrivedAt = clock.instant();
+        a.checkIn(actorId, arrivedAt);
         appointments.saveAndFlush(a);
         events.publishEvent(new AppointmentEvent.CheckedIn(actorId, id));
+        events.publishEvent(new PatientArrived(actorId, id, a.getPatientId(), a.getProviderId(), a.getReason(), arrivedAt));
         return viewOf(a);
     }
 
@@ -207,6 +209,7 @@ public class AppointmentService {
             throw raced(e);
         }
         events.publishEvent(new AppointmentEvent.WalkInAdded(actorId, saved.getId(), patientId, providerId));
+        events.publishEvent(new PatientArrived(actorId, saved.getId(), patientId, providerId, reason, now));
         return view(saved, patient, provider);
     }
 

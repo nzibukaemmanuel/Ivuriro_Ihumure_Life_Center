@@ -1,0 +1,15 @@
+package com.clinic.cms.clinical.application;
+
+import java.util.UUID;
+
+/** Clinical activity, published for the audit module. Ids and counts only: never complaints, readings or notes. */
+public sealed interface ClinicalEvent {
+
+    record VisitOpened(UUID actorId, UUID visitId, UUID patientId, UUID providerId) implements ClinicalEvent { }
+
+    record VisitViewed(UUID actorId, UUID visitId) implements ClinicalEvent { }
+
+    record VisitsListed(UUID actorId, int resultCount) implements ClinicalEvent { }
+
+    record AssessmentRecorded(UUID actorId, UUID assessmentId, UUID visitId, String priority) implements ClinicalEvent { }
+}
