@@ -46,7 +46,7 @@ export const routes: Routes = [
       { path: 'billing', title: 'Billing', canActivate: [permissionGuard('BILLING_READ')], loadComponent: () => import('./features/billing/debtors').then((m) => m.DebtorsPage) },
       { path: 'billing/patients/:id', title: 'Patient account', canActivate: [permissionGuard('BILLING_READ')], loadComponent: () => import('./features/billing/account').then((m) => m.AccountPage) },
       { path: 'pharmacy', title: 'Pharmacy', loadComponent: placeholder, data: { title: 'Pharmacy', phase: 'Phase 8' } },
-      { path: 'laboratory', title: 'Laboratory', loadComponent: placeholder, data: { title: 'Laboratory', phase: 'Phase 7' } },
+      { path: 'laboratory', title: 'Laboratory', canActivate: [permissionGuard('LAB_READ')], loadComponent: () => import('./features/laboratory/lab-worklist').then((m) => m.LabWorklist) },
       { path: 'messages', title: 'Messages', loadComponent: placeholder, data: { title: 'Messages', phase: 'Phase 10' } },
       { path: 'settings', title: 'Settings', loadComponent: placeholder, data: { title: 'Settings', phase: 'Phase 2' } },
       { path: 'privacy', title: 'Privacy Policy', loadComponent: placeholder, data: { title: 'Privacy Policy', phase: 'Phase 11' } },

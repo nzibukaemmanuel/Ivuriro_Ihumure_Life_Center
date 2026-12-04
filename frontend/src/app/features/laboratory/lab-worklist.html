@@ -1,0 +1,84 @@
+<div class="page-head">
+  <div>
+    <h1>Laboratory</h1>
+    <p>Tests ordered by doctors, urgent first. Record the specimen, enter the result, then verify it.</p>
+  </div>
+  <button type="button" class="btn" (click)="load()" [disabled]="loading()">Refresh</button>
+</div>
+
+@if (error(); as message) { <p class="banner error" role="alert">{{ message }}</p> }
+@if (notice(); as message) { <p class="banner info" role="status">{{ message }}</p> }
+
+<div class="chips" role="group" aria-label="Show">
+  <button type="button" class="chip" [class.on]="view() === 'open'" [attr.aria-pressed]="view() === 'open'" (click)="show('open')">Open work</button>
+  <button type="button" class="chip" [class.on]="view() === 'verified'" [attr.aria-pressed]="view() === 'verified'" (click)="show('verified')">Recently verified</button>
+</div>
+
+@if (orders(); as list) {
+  <section class="card">
+    @if (list.length === 0) {
+      <p class="empty">{{ view() === 'open' ? 'Nothing is waiting in the lab.' : 'No verified results yet.' }}</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Ordered</th><th>Patient</th><th>Test</th><th>Status</th><th>Result</th><th class="action-col">Action</th></tr>
+          </thead>
+          <tbody>
+            @for (o of list; track o.id) {
+              <tr>
+                <td class="nowrap">{{ o.orderedAt | date: 'd MMM, HH:mm' }}@if (o.priority === 'URGENT') { <app-status-pill label="Urgent" tone="orange" /> }</td>
+                <td>
+                  <span class="who">
+                    <strong>{{ o.patient.fullName }}</strong>
+                    <small>{{ o.patient.patientNumber }}</small>
+                  </span>
+                </td>
+                <td>
+                  <strong>{{ o.test.name }}</strong>
+                  <small class="block">{{ o.test.specimen }}{{ o.clinicalNote ? ' · ' + o.clinicalNote : '' }}</small>
+                </td>
+                <td><app-status-pill [label]="statusLabels[o.status]" [tone]="statusTones[o.status]" /></td>
+                <td class="result-cell">
+                  @if (o.result; as r) {
+                    <span class="flags"><strong>{{ resultText(o) }}</strong> <app-status-pill [label]="flagLabel(r.flag)" [tone]="flagTone(r.flag)" /></span>
+                    <small>Normal: {{ o.test.referenceRange ?? '—' }}</small>
+                  } @else {
+                    <small>Normal: {{ o.test.referenceRange ?? '—' }}</small>
+                  }
+                </td>
+                <td class="actions"><app-row-menu [items]="menu(o)" [label]="'Actions for ' + o.test.name + ', ' + o.patient.fullName" /></td>
+              </tr>
+              @if (entering() === o.id) {
+                <tr class="reason-row">
+                  <td colspan="6">
+                    <form class="result-form" (submit)="$event.preventDefault(); saveResult(o)" novalidate>
+                      <div class="field">
+                        <label [for]="'val-' + o.id">Result{{ o.test.numeric && o.test.unit ? ' (' + o.test.unit + ')' : '' }}</label>
+                        <input [id]="'val-' + o.id" [formControl]="value" maxlength="200" [attr.inputmode]="o.test.numeric ? 'decimal' : 'text'" />
+                        @if (value.touched && value.invalid) { <span class="err">Enter the result.</span> }
+                      </div>
+                      @if (!o.test.numeric) {
+                        <label class="check"><input type="checkbox" [formControl]="abnormal" /> Abnormal</label>
+                      } @else {
+                        <span></span>
+                      }
+                      <div class="field grow">
+                        <label [for]="'cmt-' + o.id">Comment (optional)</label>
+                        <input [id]="'cmt-' + o.id" [formControl]="comment" maxlength="500" />
+                      </div>
+                      <button type="submit" class="btn primary" [disabled]="working()">Save result</button>
+                      <button type="button" class="btn" (click)="entering.set(null)">Cancel</button>
+                    </form>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+} @else if (loading()) {
+  <p class="empty">Loading…</p>
+}

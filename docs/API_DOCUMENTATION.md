@@ -164,6 +164,20 @@ Only people who treat patients see clinical data: nurses and doctors read (`CLIN
 
 Audit: VISIT_OPENED (patient and provider ids), VISITS_LISTED (count), VISIT_VIEWED, ASSESSMENT_RECORDED (priority), CONSULTATION_STARTED, CONSULTATION_SAVED, CONSULTATION_COMPLETED (number of diagnoses), CONSULTATION_VIEWED, ADDENDUM_ADDED. Complaints, readings, notes and diagnoses are never copied into the audit log.
 
+## Laboratory
+A test goes ORDERED, COLLECTED, RESULTED, VERIFIED (or ends CANCELLED). Every change sends the order's `version`; a stale one gets 409 CONCURRENT_UPDATE.
+
+| Endpoint | Permission | Notes |
+|---|---|---|
+| GET /lab/tests | LAB_READ | The test catalogue: name, specimen, unit and normal range. |
+| GET /lab/orders?status= | LAB_READ | The lab's work: open orders (default), urgent first then oldest first, or `status=VERIFIED` for the last 100 verified. |
+| GET /visits/{id}/lab-orders | LAB_READ | Orders and results for one visit. |
+| POST /visits/{id}/lab-orders | LAB_ORDER | `{testId, priority?, note?}`. Only the visit's own doctor, and only while the visit is open. |
+| POST /lab/orders/{id}/collect | LAB_COLLECT | `{version}`. Nurse or technician records that the specimen was taken. |
+| POST /lab/orders/{id}/result | LAB_RESULT | `{version, value, abnormal?, comment?}`. Needs the specimen collected first. A number is checked and flagged LOW, HIGH or NORMAL against the test's range; a written result is flagged ABNORMAL or NORMAL by the technician. Can be corrected until verified. |
+| POST /lab/orders/{id}/verify | LAB_VERIFY | `{version}`. Makes the result final. |
+| POST /lab/orders/{id}/cancel | LAB_ORDER | `{version, reason}`. Only the ordering doctor, and only before a result exists. |
+
 ## Audit log
 | Method and path | Permission | Purpose |
 |---|---|---|

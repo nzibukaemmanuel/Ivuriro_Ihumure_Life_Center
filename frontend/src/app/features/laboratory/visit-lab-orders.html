@@ -1,0 +1,84 @@
+<section class="card" aria-label="Lab tests">
+  <h2>Lab tests</h2>
+  @if (error(); as message) { <p class="banner error" role="alert">{{ message }}</p> }
+  @if (notice(); as message) { <p class="banner info" role="status">{{ message }}</p> }
+
+  @if (showForm()) {
+    <form class="order-form" (submit)="$event.preventDefault(); submit()" novalidate>
+      <div class="field">
+        <label for="lab-test">Test</label>
+        <select id="lab-test" [formControl]="test">
+          <option value="">Choose a test…</option>
+          @for (t of tests(); track t.id) { <option [value]="t.id">{{ t.name }} ({{ t.specimen.toLowerCase() }})</option> }
+        </select>
+        @if (test.touched && test.invalid) { <span class="err">Choose a test.</span> }
+      </div>
+      <div class="field">
+        <label for="lab-priority">Priority</label>
+        <select id="lab-priority" [formControl]="priority">
+          <option value="ROUTINE">Routine</option>
+          <option value="URGENT">Urgent</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="lab-note">Why (optional)</label>
+        <input id="lab-note" [formControl]="note" maxlength="300" />
+      </div>
+      <button type="submit" class="btn primary" [disabled]="working()">Order test</button>
+    </form>
+  }
+
+  @if (orders(); as list) {
+    @if (list.length === 0) {
+      <p class="empty">No tests have been ordered for this visit.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Test</th><th>Status</th><th>Result</th><th>Ordered</th><th class="action-col">Action</th></tr>
+          </thead>
+          <tbody>
+            @for (o of list; track o.id) {
+              <tr>
+                <td>
+                  <strong>{{ o.test.name }}</strong>@if (o.priority === 'URGENT') { <app-status-pill label="Urgent" tone="orange" /> }
+                  @if (o.clinicalNote) { <small class="block">{{ o.clinicalNote }}</small> }
+                </td>
+                <td>
+                  <app-status-pill [label]="statusLabels[o.status]" [tone]="statusTones[o.status]" />
+                  @if (o.status === 'CANCELLED' && o.cancelReason) { <small class="block">{{ o.cancelReason }}</small> }
+                </td>
+                <td class="result-cell">
+                  @if (o.result; as r) {
+                    <span class="flags"><strong>{{ resultText(o) }}</strong> <app-status-pill [label]="flagLabel(r.flag)" [tone]="flagTone(r.flag)" /></span>
+                    <small>Normal: {{ o.test.referenceRange ?? '—' }}{{ o.status === 'VERIFIED' ? '' : ' · not yet verified' }}</small>
+                    @if (r.comment) { <small>{{ r.comment }}</small> }
+                  } @else {
+                    —
+                  }
+                </td>
+                <td class="nowrap">{{ o.orderedAt | date: 'd MMM, HH:mm' }}<small class="block">{{ o.orderedBy }}</small></td>
+                <td class="actions"><app-row-menu [items]="menu(o)" [label]="'Actions for ' + o.test.name" /></td>
+              </tr>
+              @if (cancelling() === o.id) {
+                <tr class="reason-row">
+                  <td colspan="5">
+                    <form class="reason" (submit)="$event.preventDefault(); confirmCancel(o)" novalidate>
+                      <div class="field grow">
+                        <label [for]="'why-' + o.id">Why is this test being cancelled?</label>
+                        <input [id]="'why-' + o.id" [formControl]="reason" maxlength="300" />
+                        @if (reason.touched && reason.invalid) { <span class="err">A reason is required.</span> }
+                      </div>
+                      <button type="submit" class="btn danger" [disabled]="working()">Cancel test</button>
+                      <button type="button" class="btn" (click)="cancelling.set(null)">Keep it</button>
+                    </form>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</section>

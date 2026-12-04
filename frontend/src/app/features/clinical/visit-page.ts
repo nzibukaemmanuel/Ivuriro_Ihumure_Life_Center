@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, effect, inject, input, signal } fro
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { StatusPill, PillTone } from '../../shared/ui/status-pill';
+import { VisitLabOrders } from '../laboratory/visit-lab-orders';
 import { PatientSafety } from '../patients/patient-safety';
 import { describeError } from '../patients/patient.service';
 import { PRIORITY_LABELS, STATUS_LABELS, Visit } from './clinical.models';
@@ -13,7 +14,7 @@ import { VitalsPanel } from './vitals-panel';
 /** One visit: who is here and why, the nurse's vitals, the patient's allergies and alerts, and the doctor's note. */
 @Component({
   selector: 'app-visit-page',
-  imports: [RouterLink, DatePipe, StatusPill, PatientSafety, VitalsPanel, ConsultationPanel],
+  imports: [RouterLink, DatePipe, StatusPill, PatientSafety, VitalsPanel, ConsultationPanel, VisitLabOrders],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './visit-page.html',
   styleUrls: ['../patients/patients.scss', '../users/users.scss', './clinical.scss'],
@@ -46,6 +47,11 @@ export class VisitPage {
 
   protected tone(v: Visit): PillTone {
     return v.status === 'WAITING' ? 'orange' : v.status === 'READY_FOR_DOCTOR' ? 'blue' : v.status === 'IN_CONSULTATION' ? 'green' : 'gray';
+  }
+
+  /** Only the visit's own doctor orders tests, and only until the visit is finished. */
+  protected canOrder(v: Visit): boolean {
+    return v.status !== 'COMPLETED' && this.auth.user()?.id === v.provider.id;
   }
 
   protected updated(v: Visit): void {

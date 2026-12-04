@@ -1,0 +1,15 @@
+.result-form { display: grid; grid-template-columns: minmax(140px, 220px) auto 1fr auto auto; gap: 10px; align-items: end; }
+.result-form .check { display: flex; gap: 6px; align-items: center; font-size: 13px; padding-bottom: 8px; }
+.order-form { display: grid; grid-template-columns: minmax(180px, 1.2fr) 140px 1.5fr auto; gap: 10px; align-items: end; margin-bottom: 16px; }
+.result-cell strong { font-variant-numeric: tabular-nums; }
+.result-cell small { display: block; color: var(--c-text-2); }
+.flags { display: inline-flex; gap: 6px; align-items: center; }
+@media (max-width: 760px) { .result-form, .order-form { grid-template-columns: 1fr; } }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.chip {
+  display: inline-flex; gap: 6px; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--c-border); background: #fff; font-size: 12px; cursor: pointer; color: var(--c-text);
+  &.on { background: var(--c-primary-soft); border-color: var(--c-primary); color: #1d4ed8; }
+  &:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+}
+.block { display: block; color: var(--c-text-2); }

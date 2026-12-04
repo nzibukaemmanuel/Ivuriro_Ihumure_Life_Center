@@ -21,5 +21,8 @@
     <app-patient-safety [patientId]="v.patient.id" [canWrite]="false" />
     <app-vitals-panel [visit]="v" [canWrite]="auth.hasPermission('TRIAGE_WRITE')" (saved)="updated($event)" />
     <app-consultation-panel [visit]="v" (changed)="load()" />
+    @if (auth.hasPermission('LAB_READ')) {
+      <app-visit-lab-orders [visitId]="v.id" [canOrder]="canOrder(v)" />
+    }
   </div>
 }

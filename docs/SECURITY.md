@@ -90,6 +90,17 @@ Enforced by the server (URL rule plus `@PreAuthorize`) and proved by the role-by
 
 Money records cannot be edited or deleted, only reversed with a reason, and the database enforces that. Every charge, payment, reversal and account look-up is audited. The administrator can oversee but cannot change money, so one person cannot both alter accounts and approve them. Enforced by URL rule plus `@PreAuthorize` and proved by the billing role-by-endpoint tests.
 
+### Laboratory role matrix
+| Capability | Administrator | Receptionist | Nurse | Doctor | Accountant | Lab technician |
+|---|---|---|---|---|---|---|
+| See orders and results | no | no | yes | yes | no | yes |
+| Order a test, cancel own order | no | no | no | yes, own patients only | no | no |
+| Record specimen collected | no | no | yes | no | no | yes |
+| Enter a result | no | no | no | no | no | yes |
+| Verify a result | no | no | no | no | no | yes |
+
+Verified results and cancelled orders are frozen by the database, and orders are never deleted. Decision: the person who entered a result may also verify it, because a small clinic may have one technician; both people are recorded on the order. Results and notes never appear in the audit log, only ids, the test code and the flag. Open: a formal amendment trail for correcting a verified result, and two-person verification for larger clinics.
+
 ### Clinical role matrix (visits, vitals, consultations)
 | Capability | Administrator | Receptionist | Nurse | Doctor | Accountant |
 |---|---|---|---|---|---|
