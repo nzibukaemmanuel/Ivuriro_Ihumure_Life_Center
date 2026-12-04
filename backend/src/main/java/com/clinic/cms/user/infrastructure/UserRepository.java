@@ -28,6 +28,8 @@ public interface UserRepository extends JpaRepository<User, UUID>, JpaSpecificat
 
     boolean existsByEmail(String email);
 
+    boolean existsByIdAndStatus(UUID id, UserStatus status);
+
     /**
      * Locks the rows of every user holding a role in the given status, so concurrent
      * "remove an administrator" operations are serialised and the last-admin rule cannot be raced.
