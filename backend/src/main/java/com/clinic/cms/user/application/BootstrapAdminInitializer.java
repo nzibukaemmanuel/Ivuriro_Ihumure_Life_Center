@@ -20,14 +20,17 @@ class BootstrapAdminInitializer implements ApplicationRunner {
     private final UserRepository users;
     private final String email;
     private final String password;
+    private final String fullName;
 
     BootstrapAdminInitializer(UserService userService, UserRepository users,
                               @Value("${cms.bootstrap-admin.email:}") String email,
-                              @Value("${cms.bootstrap-admin.password:}") String password) {
+                              @Value("${cms.bootstrap-admin.password:}") String password,
+                              @Value("${cms.bootstrap-admin.full-name:System Administrator}") String fullName) {
         this.userService = userService;
         this.users = users;
         this.email = email;
         this.password = password;
+        this.fullName = fullName.isBlank() ? "System Administrator" : fullName.trim();
     }
 
     @Override
@@ -45,7 +48,7 @@ class BootstrapAdminInitializer implements ApplicationRunner {
                     + "(set CMS_BOOTSTRAP_ADMIN_EMAIL and CMS_BOOTSTRAP_ADMIN_PASSWORD)");
             return false;
         }
-        userService.createUser(new CreateUserCommand(email, "System Administrator", password,
+        userService.createUser(new CreateUserCommand(email, fullName, password,
                 Set.of("ADMINISTRATOR"), null));
         log.info("Bootstrap administrator created; password change is required at first login");
         return true;
