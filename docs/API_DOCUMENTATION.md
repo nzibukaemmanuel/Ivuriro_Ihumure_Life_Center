@@ -22,4 +22,22 @@ Both are disabled in production.
 | 404 | Resource not found |
 | 409 | Business rule violated (e.g. double booking) |
 
-Endpoints are documented here as each phase ships.
+## Authentication (`/api/v1/auth`)
+Access token: JWT, 15 minutes, sent as `Authorization: Bearer <token>`. Refresh token: HttpOnly,
+Secure, SameSite=Strict cookie `cms_refresh`, path `/api/v1/auth`, 7 days, rotated on every use.
+
+| Method and path | Auth | Purpose |
+|---|---|---|
+| POST /login | none | Body `{email, password}`. Returns `{accessToken, tokenType, expiresAt, mustChangePassword}` and sets the refresh cookie. |
+| POST /refresh | cookie + header `X-CMS-Client` | Rotates the cookie, returns a new access token with current permissions. |
+| POST /logout | cookie + header `X-CMS-Client` | Revokes the session, clears the cookie. Always 204. |
+| POST /change-password | bearer | Body `{currentPassword, newPassword}`. Ends all sessions, returns a fresh session. |
+| GET /me | bearer | Current user: id, email, fullName, roles, permissions. |
+
+Status codes: 401 `INVALID_CREDENTIALS` (same message for wrong password, unknown email, locked or
+disabled account), 401 `INVALID_REFRESH_TOKEN`, 403 missing `X-CMS-Client`, 409 `WEAK_PASSWORD` /
+`INVALID_CURRENT_PASSWORD` / `PASSWORD_REUSED`, 429 `RATE_LIMITED` (with `Retry-After`).
+A user flagged `mustChangePassword` receives a token with no permissions: only `/change-password`
+and `/me` work until the password is changed.
+
+Further endpoints are documented here as each phase ships.
