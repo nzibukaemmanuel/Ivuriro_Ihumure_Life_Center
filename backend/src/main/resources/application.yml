@@ -26,6 +26,7 @@ cms:
   bootstrap-admin:
     email: ${CMS_BOOTSTRAP_ADMIN_EMAIL:}
     password: ${CMS_BOOTSTRAP_ADMIN_PASSWORD:}
+    full-name: ${CMS_BOOTSTRAP_ADMIN_NAME:System Administrator}
 
 server:
   error:
