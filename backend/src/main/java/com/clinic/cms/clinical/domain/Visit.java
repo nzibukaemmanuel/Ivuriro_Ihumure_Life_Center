@@ -75,6 +75,21 @@ public class Visit {
         this.priority = TriagePriority.ROUTINE;
     }
 
+    /** The doctor opens the consultation. Only a patient the nurse has assessed can be seen. */
+    public void startConsultation() {
+        if (status == VisitStatus.COMPLETED) {
+            throw new BusinessRuleException("VISIT_COMPLETED", "This visit is finished");
+        }
+        if (status == VisitStatus.WAITING) {
+            throw new BusinessRuleException("NOT_TRIAGED", "The nurse has not recorded this patient's vitals yet");
+        }
+        this.status = VisitStatus.IN_CONSULTATION;
+    }
+
+    public void finish() {
+        this.status = VisitStatus.COMPLETED;
+    }
+
     /** A nursing assessment was recorded: take its complaint and priority, and let the doctor see the patient. */
     public void assessed(TriagePriority newPriority, String complaint) {
         if (status == VisitStatus.COMPLETED) {
