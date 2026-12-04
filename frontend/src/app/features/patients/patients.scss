@@ -1,0 +1,51 @@
+:host { display: block; }
+
+h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+ul { list-style: none; }
+
+.page-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px;
+  h1 { font-size: 21px; font-weight: 700; letter-spacing: -0.01em; }
+  p { margin-top: 4px; font-size: 13px; color: var(--c-text-2); }
+}
+
+.card {
+  padding: 18px 20px; border: 1px solid var(--c-border); border-radius: 10px; background: var(--c-surface);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04); min-width: 0;
+  h2 { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+}
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 8px;
+  border: 1px solid var(--c-border); background: var(--c-surface); color: var(--c-text); font-size: 13px;
+  font-weight: 500; cursor: pointer; text-decoration: none; white-space: nowrap;
+  &:hover { background: #f8fafd; }
+  &:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+  &:disabled { opacity: 0.55; cursor: progress; }
+  &.primary { background: var(--c-primary); border-color: var(--c-primary); color: #fff; &:hover { background: #2559c4; } }
+  &.danger { color: #b91c1c; border-color: #f3c6c6; }
+  &.small { height: 30px; padding: 0 10px; font-size: 12px; }
+  .material-symbols-outlined { font-size: 18px; }
+}
+
+.field { display: grid; gap: 4px; min-width: 0;
+  label { font-size: 12px; font-weight: 600; color: var(--c-text-2); }
+  input, select, textarea {
+    height: 38px; padding: 0 10px; border: 1px solid var(--c-border); border-radius: 8px; font-size: 13px;
+    background: #fff; color: var(--c-text); min-width: 0;
+    &:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 1px; }
+  }
+  textarea { height: 64px; padding: 8px 10px; font-family: inherit; resize: vertical; }
+  .err { color: #b91c1c; font-size: 12px; }
+  .hint { color: var(--c-text-3); font-size: 12px; }
+}
+
+.banner {
+  padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px;
+  &.error { background: #fdecec; color: #991b1b; }
+  &.warn { background: #fff3e0; color: #92400e; }
+  &.info { background: var(--c-primary-soft); color: #1d4ed8; }
+}
+
+.muted { color: var(--c-text-2); }
+.empty { padding: 28px 12px; text-align: center; color: var(--c-text-2); font-size: 13px; }
