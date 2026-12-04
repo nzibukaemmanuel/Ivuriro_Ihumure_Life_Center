@@ -1,12 +1,26 @@
 import { Routes } from '@angular/router';
+import { authGuard, guestGuard, sessionGuard } from './core/auth/auth.guards';
 import { Shell } from './layout/shell/shell';
 
 const placeholder = () => import('./features/placeholder/placeholder').then((m) => m.Placeholder);
 
 export const routes: Routes = [
   {
+    path: 'login',
+    title: 'Sign in',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/auth/login').then((m) => m.Login),
+  },
+  {
+    path: 'change-password',
+    title: 'Change password',
+    canActivate: [sessionGuard],
+    loadComponent: () => import('./features/auth/change-password').then((m) => m.ChangePassword),
+  },
+  {
     path: '',
     component: Shell,
+    canActivate: [authGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
