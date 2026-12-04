@@ -6,7 +6,7 @@ Never edit an applied migration; add a new one.
 ## Conventions
 - UUID primary keys (`gen_random_uuid()`); `TIMESTAMPTZ` stored in UTC.
 - `created_at`, `updated_at` (plus `created_by`, `updated_by`, `version` on mutable tables).
-- Money is `NUMERIC(12,2)`. Balances are computed from payments, never stored.
+- Money is `NUMERIC(12,2)`. Balance remaining = invoice total minus recorded payments, computed, never stored. No payment gateway tables: payments are manual records.
 - Clinical and financial rows are never hard-deleted (`archived_at` soft delete). Payment
   mistakes are corrected by compensating entries.
 - Appointment double-booking is prevented by an exclusion constraint (`btree_gist`), Phase 4.
