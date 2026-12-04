@@ -14,6 +14,11 @@ Never edit an applied migration; add a new one.
 ## Implemented
 - **V001**: extensions, `clinics`, `audit_log` (append-only, enforced by a trigger).
 
+- **V002**: `permissions`, `roles`, `role_permissions`, `users` (lower-case unique email, status,
+  lockout counters, optimistic-lock `version`), `user_roles`, `refresh_tokens` (hash only, family id). Seeds the
+  4 roles and the Phase 2 permissions; Administrator holds all of them.
+- **V003**: blocks TRUNCATE on `audit_log`; indexes for time and action lookups.
+
 ## Planned
 Security, patient, appointment, clinical, laboratory, pharmacy/inventory, billing and
 notification tables are designed phase by phase (see DEVELOPMENT_ROADMAP.md).
