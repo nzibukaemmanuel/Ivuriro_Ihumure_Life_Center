@@ -55,6 +55,7 @@
 - Opening a patient record and searching the list are audited (who, which patient, when). The audit row is written in the same transaction, so a read that cannot be recorded does not happen. Search words are never stored.
 - List rows hide the National ID and email; only opening one record shows everything.
 - Duplicate warnings show a masked phone and no National ID.
+- Consent is an append-only history enforced by the database (no update, delete or truncate). A parent or guardian must consent for a patient under 18, and must be named. Withdrawal stays possible after archiving.
 - Optimistic versioning stops two staff silently overwriting each other.
 
 ## Open items
