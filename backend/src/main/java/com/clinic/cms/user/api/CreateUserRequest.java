@@ -12,10 +12,10 @@ public record CreateUserRequest(
         @NotBlank @Size(max = 150) String fullName,
         @NotBlank @Size(max = 256) String temporaryPassword,
         @NotEmpty @Size(max = 10) Set<@NotBlank @Size(max = 40) String> roleCodes,
-        @Size(max = 30) String phone,
-        @Size(max = 30) String nationalId,
-        @Size(max = 100) String jobTitle,
-        @Size(max = 100) String department,
+        @NotBlank @Size(max = 30) String phone,
+        @NotBlank @Size(max = 30) String nationalId,
+        @NotBlank @Size(max = 100) String jobTitle,
+        @NotBlank @Size(max = 100) String department,
         @Size(max = 50) String professionalLicenseNumber) {
 
     StaffDetails details() {
