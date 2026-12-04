@@ -67,6 +67,10 @@
 - Booking, moving and walk-ins cannot double-book even under concurrent requests: the database refuses overlaps and the API turns that into a specific message.
 - Decision to confirm: administrators can read appointments (patient name and the visit reason shown in the queue) for operational oversight. If administrators should not see visit reasons, hide that field for them.
 
+### Staff identification
+- A staff member's National ID is personal data. Only administrators (USER_READ) can see it; it is not shown in the staff list or searchable, and audit records hold ids only, never the number.
+- National ID and licence number are unique across accounts, so one person cannot hold two accounts under the same identity.
+
 ### Phase 4 role matrix (what each role can do with appointments)
 | Capability | Administrator | Receptionist | Nurse | Doctor |
 |---|---|---|---|---|
