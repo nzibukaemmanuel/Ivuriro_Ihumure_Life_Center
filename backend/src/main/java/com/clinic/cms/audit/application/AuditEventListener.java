@@ -61,6 +61,9 @@ class AuditEventListener {
         switch (event) {
             case PatientEvent.Registered e ->
                     audit.record("PATIENT_REGISTERED", e.actorId(), PATIENT, e.patientId(), null, null);
+            case PatientEvent.DuplicateWarningOverridden e ->
+                    audit.record("PATIENT_DUPLICATE_WARNING_OVERRIDDEN", e.actorId(), PATIENT, e.patientId(), null,
+                            Map.of("matches", Integer.toString(e.matchCount())));
             case PatientEvent.Updated e ->
                     audit.record("PATIENT_UPDATED", e.actorId(), PATIENT, e.patientId(), null,
                             Map.of("fields", String.join(",", e.changedFields())));
