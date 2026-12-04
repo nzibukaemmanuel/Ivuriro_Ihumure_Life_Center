@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.clinic.cms.common.api.ApiError.FieldViolation;
 import com.clinic.cms.common.error.FieldValidationException;
+import com.clinic.cms.common.util.PhoneNumbers;
 import com.clinic.cms.patient.domain.PatientDetails;
 import com.clinic.cms.patient.domain.Sex;
 import java.time.LocalDate;

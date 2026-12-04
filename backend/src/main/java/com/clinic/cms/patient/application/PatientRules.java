@@ -2,6 +2,7 @@ package com.clinic.cms.patient.application;
 
 import com.clinic.cms.common.api.ApiError.FieldViolation;
 import com.clinic.cms.common.error.FieldValidationException;
+import com.clinic.cms.common.util.PhoneNumbers;
 import com.clinic.cms.patient.domain.PatientDetails;
 import java.time.LocalDate;
 import java.util.ArrayList;
