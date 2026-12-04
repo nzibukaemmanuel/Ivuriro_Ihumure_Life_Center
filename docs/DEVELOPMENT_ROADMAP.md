@@ -5,7 +5,7 @@
 | 1 | Setup, architecture, CI, baseline migration | Done |
 | 2 | Authentication, RBAC, user management, audit | Done (schema, Argon2id passwords, JWT + refresh cookie, user and role management, audit log, Angular sign-in; 9 of 9 steps) |
 | 3 | Patients, duplicate detection, allergies/alerts, consent | Done (schema, register and update, duplicate detection, search and view, allergies and alerts, consent, archive and restore, Angular patient pages, role matrix test; 9 of 9 steps) |
-| 4 | Appointments, schedules, check-in | In progress (steps 1-3 of 9 done: schema and constraints, provider schedule API, free-slot availability). Assumption: each provider (a user with the Doctor role) has their own weekly hours, slot length and time off |
+| 4 | Appointments, schedules, check-in | In progress (steps 1-4 of 9 done: schema and constraints, provider schedule API, free-slot availability, booking). Assumption: each provider (a user with the Doctor role) has their own weekly hours, slot length and time off |
 | 5 | Nursing assessment, consultations | Planned |
 | 6 | Medical records timeline | Planned |
 | 7 | Laboratory | Planned |
