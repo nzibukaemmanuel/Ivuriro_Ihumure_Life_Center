@@ -90,6 +90,16 @@ Enforced by the server (URL rule plus `@PreAuthorize`) and proved by the role-by
 
 Money records cannot be edited or deleted, only reversed with a reason, and the database enforces that. Every charge, payment, reversal and account look-up is audited. The administrator can oversee but cannot change money, so one person cannot both alter accounts and approve them. Enforced by URL rule plus `@PreAuthorize` and proved by the billing role-by-endpoint tests.
 
+### Pharmacy role matrix
+| Capability | Administrator | Receptionist | Nurse | Doctor | Accountant | Lab technician | Pharmacist |
+|---|---|---|---|---|---|---|---|
+| See medicines, stock and prescriptions | no | no | yes | yes | no | no | yes |
+| Write or cancel a prescription | no | no | no | yes, own patients only | no | no | no |
+| Dispense | no | no | no | no | no | no | yes |
+| Receive stock, adjust a batch | no | no | no | no | no | no | yes |
+
+Stock can only change through single atomic statements that cannot take a batch below zero, serialised per medicine, so two pharmacists dispensing the last stock at the same moment cannot both succeed (tested). The movement log is append-only and every adjustment needs a reason. Audit rows hold ids, drug codes and quantities, never dosing or notes. Decision: a possible allergy is a warning to the doctor, not a block. Open: controlled-drug registers, returns to stock, and partial quantity dispensing.
+
 ### Laboratory role matrix
 | Capability | Administrator | Receptionist | Nurse | Doctor | Accountant | Lab technician |
 |---|---|---|---|---|---|---|

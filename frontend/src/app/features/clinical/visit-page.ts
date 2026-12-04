@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, effect, inject, input, signal } fro
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { StatusPill, PillTone } from '../../shared/ui/status-pill';
+import { VisitPrescriptions } from '../pharmacy/visit-prescriptions';
 import { VisitLabOrders } from '../laboratory/visit-lab-orders';
 import { PatientSafety } from '../patients/patient-safety';
 import { describeError } from '../patients/patient.service';
@@ -14,7 +15,7 @@ import { VitalsPanel } from './vitals-panel';
 /** One visit: who is here and why, the nurse's vitals, the patient's allergies and alerts, and the doctor's note. */
 @Component({
   selector: 'app-visit-page',
-  imports: [RouterLink, DatePipe, StatusPill, PatientSafety, VitalsPanel, ConsultationPanel, VisitLabOrders],
+  imports: [RouterLink, DatePipe, StatusPill, PatientSafety, VitalsPanel, ConsultationPanel, VisitLabOrders, VisitPrescriptions],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './visit-page.html',
   styleUrls: ['../patients/patients.scss', '../users/users.scss', './clinical.scss'],

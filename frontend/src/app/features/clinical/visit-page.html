@@ -24,5 +24,8 @@
     @if (auth.hasPermission('LAB_READ')) {
       <app-visit-lab-orders [visitId]="v.id" [canOrder]="canOrder(v)" />
     }
+    @if (auth.hasPermission('PHARMACY_READ')) {
+      <app-visit-prescriptions [visitId]="v.id" [canPrescribe]="canOrder(v)" />
+    }
   </div>
 }

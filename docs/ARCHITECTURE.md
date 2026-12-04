@@ -66,6 +66,10 @@ Angular standalone components, lazy-loaded features: `core/` (auth, interceptors
 - Rules live in the database as well as the code: a completed note and its diagnoses are frozen by trigger, assessments and addenda are append-only, and an appointment can have only one visit.
 - Frontend `features/clinical/`: `/visits` (queue; nurse "Take vitals", doctor "See patient") and `/visits/:id` (the patient's allergies and alerts, vitals panel, consultation panel). The page needs `CLINICAL_READ`; the forms appear only for `TRIAGE_WRITE` (vitals) and for the visit's own doctor with `CONSULT_WRITE` (note). Completing asks for confirmation, saves what is on screen, then locks the note.
 
+## Pharmacy (Phase 8)
+- Backend `pharmacy` module: prescriptions, batch stock and dispensing. All SQL lives in `PharmacyStore` (JdbcClient) so stock changes are single atomic statements; `PharmacyService` holds the rules (own-visit doctor, FEFO allocation, expiry, allergy warnings). It reaches visits through `VisitLookup`, patients, allergies and staff through their application APIs. Billing is not automatic.
+- Frontend `features/pharmacy/`: `/pharmacy` (medicines waiting to be dispensed, kebab menu with Dispense), `/pharmacy/stock` (levels, batches with expiry, receive and adjust) and a "Prescriptions" card on the visit page where the visit's doctor builds and sends a prescription. Not built yet: printed labels, returns, controlled-drug register, reorder reports.
+
 ## Laboratory (Phase 7)
 - Backend `laboratory` module: `LabTest` (catalogue), `LabOrder` (one per test per visit, carrying collection, result and verification). It reaches visits only through `clinical.application.VisitLookup` and patients and staff through their application APIs. Billing is not automatic: the accountant adds a charge by hand.
 - Frontend `features/laboratory/`: `/laboratory` (the lab's worklist with a kebab menu per order: specimen collected, enter or correct result, verify) and a "Lab tests" card on the visit page where the visit's doctor orders and cancels tests. Not built yet: printed result sheets, a result feed in the patient history, amendments after verification.

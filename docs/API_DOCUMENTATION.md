@@ -178,6 +178,21 @@ A test goes ORDERED, COLLECTED, RESULTED, VERIFIED (or ends CANCELLED). Every ch
 | POST /lab/orders/{id}/verify | LAB_VERIFY | `{version}`. Makes the result final. |
 | POST /lab/orders/{id}/cancel | LAB_ORDER | `{version, reason}`. Only the ordering doctor, and only before a result exists. |
 
+## Pharmacy and stock
+Stock is held in batches with an expiry date. Dispensing takes from the batch that expires first (FEFO) and never from expired stock. A prescription is PENDING, PARTIAL, DISPENSED or CANCELLED, and each medicine on it is dispensed on its own.
+
+| Endpoint | Permission | Notes |
+|---|---|---|
+| GET /pharmacy/drugs | PHARMACY_READ | Every medicine with `onHand` (not expired), `expired`, `nextExpiry` and a `low` flag (on hand at or below the reorder level). |
+| GET /pharmacy/drugs/{id}/batches | PHARMACY_READ | Batches with expiry, quantity received and on hand. |
+| POST /pharmacy/stock/receive | PHARMACY_STOCK | `{drugId, batchNumber, expiryDate, quantity, supplier?}`. Expiry must be in the future; the same batch number cannot be received twice (409 BATCH_EXISTS). |
+| POST /pharmacy/stock/batches/{id}/adjust | PHARMACY_STOCK | `{delta, reason}`. Reason required; cannot go below zero (409 STOCK_BELOW_ZERO). |
+| GET /pharmacy/prescriptions?finished= | PHARMACY_READ | Prescriptions still to dispense (default, oldest first) or recently finished. |
+| GET /visits/{id}/prescriptions | PHARMACY_READ | Prescriptions for one visit. |
+| POST /visits/{id}/prescriptions | RX_WRITE | `{notes?, items:[{drugId, dose, frequency, durationDays, quantity, instructions?}]}`, 1 to 10 medicines. Only the visit's own doctor, while the visit is open. The response lists `allergyWarnings` when a medicine matches an active allergy; it warns but does not block. |
+| POST /pharmacy/prescriptions/{id}/cancel | RX_WRITE | `{reason}`. Only the writing doctor, and only while nothing has been dispensed. |
+| POST /pharmacy/prescription-items/{id}/dispense | PHARMACY_DISPENSE | Takes the whole quantity or nothing (409 INSUFFICIENT_STOCK). The response shows which batches were used. |
+
 ## Audit log
 | Method and path | Permission | Purpose |
 |---|---|---|

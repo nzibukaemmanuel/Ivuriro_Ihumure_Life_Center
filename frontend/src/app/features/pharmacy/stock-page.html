@@ -1,0 +1,127 @@
+<div class="page-head">
+  <div>
+    <h1>Medicine stock</h1>
+    <p>What is on hand now. Expired stock is not counted and is never dispensed.</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn" routerLink="/pharmacy">Prescriptions</a>
+    @if (canStock()) { <button type="button" class="btn primary" (click)="startReceive(null)">Receive stock</button> }
+  </div>
+</div>
+
+@if (error(); as message) { <p class="banner error" role="alert">{{ message }}</p> }
+@if (notice(); as message) { <p class="banner info" role="status">{{ message }}</p> }
+
+@if (receiving()) {
+  <section class="card">
+    <h2>Receive stock</h2>
+    <form class="inline-form" (submit)="$event.preventDefault(); submitReceive()" novalidate>
+      <div class="field">
+        <label for="rc-drug">Medicine</label>
+        <select id="rc-drug" [formControl]="drug">
+          <option value="">Choose…</option>
+          @for (d of drugs(); track d.id) { <option [value]="d.id">{{ label(d) }} ({{ d.form.toLowerCase() }})</option> }
+        </select>
+        @if (drug.touched && drug.invalid) { <span class="err">Choose a medicine.</span> }
+      </div>
+      <div class="field">
+        <label for="rc-batch">Batch number</label>
+        <input id="rc-batch" [formControl]="batchNumber" maxlength="40" />
+        @if (batchNumber.touched && batchNumber.invalid) { <span class="err">Enter the batch number.</span> }
+      </div>
+      <div class="field">
+        <label for="rc-expiry">Expiry date</label>
+        <input id="rc-expiry" type="date" [formControl]="expiry" />
+        @if (expiry.touched && expiry.invalid) { <span class="err">Enter the expiry date.</span> }
+      </div>
+      <div class="field">
+        <label for="rc-qty">Quantity</label>
+        <input id="rc-qty" type="number" min="1" [formControl]="quantity" />
+        @if (quantity.touched && quantity.invalid) { <span class="err">Enter a quantity from 1 to 100000.</span> }
+      </div>
+      <div class="field">
+        <label for="rc-supplier">Supplier (optional)</label>
+        <input id="rc-supplier" [formControl]="supplier" maxlength="100" />
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn primary" [disabled]="working()">Receive</button>
+        <button type="button" class="btn" (click)="receiving.set(false)">Cancel</button>
+      </div>
+    </form>
+  </section>
+}
+
+@if (drugs(); as list) {
+  <section class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Medicine</th><th class="num">On hand</th><th class="num">Expired</th><th>Next expiry</th><th>Status</th><th class="action-col">Action</th></tr>
+        </thead>
+        <tbody>
+          @for (d of list; track d.id) {
+            <tr>
+              <td><strong>{{ label(d) }}</strong> <small class="block">{{ d.form }} · reorder at {{ d.reorderLevel }}</small></td>
+              <td class="num"><strong>{{ d.onHand }}</strong> <small>{{ d.unit }}s</small></td>
+              <td class="num" [class.bad-text]="d.expired > 0">{{ d.expired }}</td>
+              <td>{{ d.nextExpiry ? (d.nextExpiry | date: 'd MMM y') : '—' }}</td>
+              <td>
+                @if (d.onHand === 0) { <app-status-pill label="Out of stock" tone="orange" /> }
+                @else if (d.low) { <app-status-pill label="Low" tone="orange" /> }
+                @else { <app-status-pill label="OK" tone="green" /> }
+              </td>
+              <td class="actions"><app-row-menu [items]="drugMenu(d)" [label]="'Actions for ' + label(d)" /></td>
+            </tr>
+            @if (open() === d.id) {
+              <tr class="reason-row">
+                <td colspan="6">
+                  @if (batches().length === 0) {
+                    <p class="empty">No stock has been received for this medicine.</p>
+                  } @else {
+                    <table class="batch-table">
+                      <thead><tr><th>Batch</th><th>Expiry</th><th class="num">Received</th><th class="num">On hand</th><th>Supplier</th><th class="action-col">Action</th></tr></thead>
+                      <tbody>
+                        @for (b of batches(); track b.id) {
+                          <tr>
+                            <td>{{ b.batchNumber }}</td>
+                            <td [class.bad-text]="b.expired">{{ b.expiryDate | date: 'd MMM y' }}{{ b.expired ? ' (expired)' : '' }}</td>
+                            <td class="num">{{ b.quantityReceived }}</td>
+                            <td class="num">{{ b.quantityOnHand }}</td>
+                            <td>{{ b.supplier ?? '—' }}</td>
+                            <td class="actions"><app-row-menu [items]="batchMenu(b)" [label]="'Actions for batch ' + b.batchNumber" /></td>
+                          </tr>
+                          @if (adjusting() === b.id) {
+                            <tr>
+                              <td colspan="6">
+                                <form class="inline-form" (submit)="$event.preventDefault(); submitAdjust(b)" novalidate>
+                                  <div class="field">
+                                    <label [for]="'dl-' + b.id">Add (+) or remove (−)</label>
+                                    <input [id]="'dl-' + b.id" type="number" [formControl]="delta" />
+                                    @if (delta.touched && (delta.invalid || delta.value === 0)) { <span class="err">Enter a number other than zero.</span> }
+                                  </div>
+                                  <div class="field">
+                                    <label [for]="'rs-' + b.id">Reason</label>
+                                    <input [id]="'rs-' + b.id" [formControl]="reason" maxlength="200" />
+                                    @if (reason.touched && reason.invalid) { <span class="err">A reason is required.</span> }
+                                  </div>
+                                  <div class="form-actions">
+                                    <button type="submit" class="btn primary" [disabled]="working()">Save</button>
+                                    <button type="button" class="btn" (click)="adjusting.set(null)">Cancel</button>
+                                  </div>
+                                </form>
+                              </td>
+                            </tr>
+                          }
+                        }
+                      </tbody>
+                    </table>
+                  }
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}

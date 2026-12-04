@@ -1,0 +1,110 @@
+<section class="card" aria-label="Prescriptions">
+  <h2>Prescriptions</h2>
+  @if (error(); as message) { <p class="banner error" role="alert">{{ message }}</p> }
+  @if (notice(); as message) { <p class="banner info" role="status">{{ message }}</p> }
+  @if (warnings().length > 0) {
+    <section class="banner warn" role="alert" aria-label="Allergy warnings">
+      <ul>@for (w of warnings(); track w) { <li>{{ w }}</li> }</ul>
+    </section>
+  }
+
+  @if (showForm()) {
+    <div class="rx-form">
+      <div class="field">
+        <label for="rx-drug">Medicine</label>
+        <select id="rx-drug" [formControl]="drug">
+          <option value="">Choose…</option>
+          @for (d of drugs(); track d.id) { <option [value]="d.id">{{ label(d) }} ({{ d.form.toLowerCase() }})</option> }
+        </select>
+        @if (drug.touched && drug.invalid) { <span class="err">Choose a medicine.</span> }
+      </div>
+      <div class="field">
+        <label for="rx-dose">Dose</label>
+        <input id="rx-dose" [formControl]="dose" maxlength="60" placeholder="1 tablet" />
+        @if (dose.touched && dose.invalid) { <span class="err">Enter the dose.</span> }
+      </div>
+      <div class="field">
+        <label for="rx-freq">How often</label>
+        <input id="rx-freq" [formControl]="frequency" maxlength="60" placeholder="Three times a day" />
+        @if (frequency.touched && frequency.invalid) { <span class="err">Enter how often.</span> }
+      </div>
+      <div class="field">
+        <label for="rx-days">Days</label>
+        <input id="rx-days" type="number" min="1" max="365" [formControl]="days" />
+        @if (days.touched && days.invalid) { <span class="err">1 to 365.</span> }
+      </div>
+      <div class="field">
+        <label for="rx-qty">Quantity</label>
+        <input id="rx-qty" type="number" min="1" [formControl]="quantity" />
+        @if (quantity.touched && quantity.invalid) { <span class="err">Enter a quantity.</span> }
+      </div>
+      <div class="field">
+        <label for="rx-instr">Instructions (optional)</label>
+        <input id="rx-instr" [formControl]="instructions" maxlength="200" placeholder="After food" />
+      </div>
+      <button type="button" class="btn" (click)="addItem()">Add medicine</button>
+    </div>
+
+    @if (draft().length > 0) {
+      <ul class="drafts" aria-label="Medicines on this prescription">
+        @for (i of draft(); track i.drugId; let n = $index) {
+          <li>
+            <span><strong>{{ i.label }}</strong> · {{ i.dose }}, {{ i.frequency.toLowerCase() }} for {{ i.durationDays }} days · quantity {{ i.quantity }}</span>
+            <button type="button" class="btn small" (click)="removeItem(n)">Remove</button>
+          </li>
+        }
+      </ul>
+      <div class="inline-form">
+        <div class="field">
+          <label for="rx-notes">Note to the pharmacist (optional)</label>
+          <input id="rx-notes" [formControl]="notes" maxlength="300" />
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn primary" [disabled]="working()" (click)="submit()">Send prescription</button>
+        </div>
+      </div>
+    }
+  }
+
+  @if (prescriptions(); as list) {
+    @if (list.length === 0) {
+      <p class="empty">No medicines have been prescribed for this visit.</p>
+    } @else {
+      @for (rx of list; track rx.id) {
+        <div class="table-wrap">
+          <table>
+            <caption class="block">
+              {{ rx.createdAt | date: 'd MMM, HH:mm' }} · {{ rx.prescribedBy }}
+              <app-status-pill [label]="rxLabels[rx.status]" [tone]="rxTones[rx.status]" />
+              @if (rx.notes) { · {{ rx.notes }} }
+              @if (rx.status === 'CANCELLED' && rx.cancelReason) { · {{ rx.cancelReason }} }
+              <app-row-menu [items]="menu(rx)" [label]="'Actions for this prescription'" />
+            </caption>
+            <thead><tr><th>Medicine</th><th>Directions</th><th class="num">Quantity</th><th>Status</th></tr></thead>
+            <tbody>
+              @for (i of rx.items; track i.id) {
+                <tr>
+                  <td><strong>{{ label(i.drug) }}</strong></td>
+                  <td>{{ directions(i) }}{{ i.instructions ? ' · ' + i.instructions : '' }}</td>
+                  <td class="num">{{ i.quantity }}</td>
+                  <td><app-status-pill [label]="itemLabels[i.status]" [tone]="itemTones[i.status]" /></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (cancelling() === rx.id) {
+          <form class="reason" (submit)="$event.preventDefault(); confirmCancel(rx)" novalidate>
+            <div class="field grow">
+              <label [for]="'why-' + rx.id">Why is this prescription being cancelled?</label>
+              <input [id]="'why-' + rx.id" [formControl]="reason" maxlength="300" />
+              @if (reason.touched && reason.invalid) { <span class="err">A reason is required.</span> }
+            </div>
+            <button type="submit" class="btn danger" [disabled]="working()">Cancel prescription</button>
+            <button type="button" class="btn" (click)="cancelling.set(null)">Keep it</button>
+          </form>
+        }
+      }
+    }
+  }
+</section>

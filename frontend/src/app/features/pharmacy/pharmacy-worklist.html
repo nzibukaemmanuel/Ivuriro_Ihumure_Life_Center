@@ -1,0 +1,59 @@
+<div class="page-head">
+  <div>
+    <h1>Pharmacy</h1>
+    <p>Prescribed medicines waiting to be dispensed, oldest first. Stock is taken from the batch that expires first.</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn" routerLink="/pharmacy/stock">Stock</a>
+    <button type="button" class="btn" (click)="load()" [disabled]="loading()">Refresh</button>
+  </div>
+</div>
+
+@if (error(); as message) { <p class="banner error" role="alert">{{ message }}</p> }
+@if (notice(); as message) { <p class="banner info" role="status">{{ message }}</p> }
+
+<div class="chips" role="group" aria-label="Show">
+  <button type="button" class="chip" [class.on]="!finished()" [attr.aria-pressed]="!finished()" (click)="show(false)">To dispense</button>
+  <button type="button" class="chip" [class.on]="finished()" [attr.aria-pressed]="finished()" (click)="show(true)">Recently finished</button>
+</div>
+
+@if (lines(); as list) {
+  <section class="card">
+    @if (list.length === 0) {
+      <p class="empty">{{ finished() ? 'Nothing has been dispensed yet.' : 'Nothing is waiting to be dispensed.' }}</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Prescribed</th><th>Patient</th><th>Medicine</th><th class="num">Quantity</th><th>Status</th><th class="action-col">Action</th></tr>
+          </thead>
+          <tbody>
+            @for (l of list; track l.item.id) {
+              <tr>
+                <td class="nowrap">{{ l.rx.createdAt | date: 'd MMM, HH:mm' }}<small class="block">{{ l.rx.prescribedBy }}</small></td>
+                <td>
+                  <span class="who">
+                    <strong>{{ l.rx.patient.fullName }}</strong>
+                    <small>{{ l.rx.patient.patientNumber }}</small>
+                  </span>
+                </td>
+                <td>
+                  <strong>{{ label(l.item.drug) }}</strong> <small>({{ l.item.drug.form.toLowerCase() }})</small>
+                  <small class="block">{{ directions(l.item) }}{{ l.item.instructions ? ' · ' + l.item.instructions : '' }}</small>
+                  @if (l.item.status === 'DISPENSED') {
+                    <small class="block">Dispensed {{ l.item.dispensedAt | date: 'd MMM, HH:mm' }} by {{ l.item.dispensedBy }}</small>
+                  }
+                </td>
+                <td class="num">{{ l.item.quantity }} {{ l.item.drug.unit }}{{ l.item.quantity === 1 ? '' : 's' }}</td>
+                <td><app-status-pill [label]="statusLabels[l.item.status]" [tone]="statusTones[l.item.status]" /></td>
+                <td class="actions"><app-row-menu [items]="menu(l)" [label]="'Actions for ' + label(l.item.drug) + ', ' + l.rx.patient.fullName" /></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+} @else if (loading()) {
+  <p class="empty">Loading…</p>
+}
