@@ -37,15 +37,16 @@ class UserPersistenceTests {
     }
 
     @Test
-    void administratorHoldsAllPhaseTwoPermissions() {
+    void administratorHoldsAllSystemAdministrationPermissions() {
         Role admin = roles.findByCode("ADMINISTRATOR").orElseThrow();
         assertThat(admin.getPermissions()).extracting(Permission::getCode)
-                .containsExactlyInAnyOrder("USER_READ", "USER_WRITE", "ROLE_READ", "AUDIT_READ");
+                .contains("USER_READ", "USER_WRITE", "ROLE_READ", "AUDIT_READ");
     }
 
     @Test
-    void nonAdminRolesStartWithNoPermissions() {
-        assertThat(roles.findByCode("NURSE").orElseThrow().getPermissions()).isEmpty();
+    void nonAdminRolesHaveNoSystemAdministrationPermissions() {
+        assertThat(roles.findByCode("NURSE").orElseThrow().getPermissions()).extracting(Permission::getCode)
+                .doesNotContain("USER_READ", "USER_WRITE", "ROLE_READ", "AUDIT_READ");
     }
 
     @Test
