@@ -5,6 +5,7 @@ import com.clinic.cms.appointment.application.ScheduleEvent;
 import com.clinic.cms.billing.application.BillingEvent;
 import com.clinic.cms.clinical.application.ClinicalEvent;
 import com.clinic.cms.laboratory.application.LabEvent;
+import com.clinic.cms.pharmacy.application.PharmacyEvent;
 import com.clinic.cms.auth.application.AuthEvent;
 import com.clinic.cms.patient.application.PatientEvent;
 import com.clinic.cms.user.application.UserEvent;
@@ -30,6 +31,8 @@ class AuditEventListener {
     private static final String BILLING_ENTRY = "BILLING_ENTRY";
     private static final String VISIT = "VISIT";
     private static final String LAB_ORDER = "LAB_ORDER";
+    private static final String PRESCRIPTION = "PRESCRIPTION";
+    private static final String STOCK_BATCH = "STOCK_BATCH";
 
     private final AuditService audit;
 
@@ -224,6 +227,32 @@ class AuditEventListener {
                             Map.of("results", Integer.toString(e.resultCount())));
             case LabEvent.WorklistViewed e ->
                     audit.record("LAB_WORKLIST_VIEWED", e.actorId(), LAB_ORDER, null, null,
+                            Map.of("results", Integer.toString(e.resultCount())));
+        }
+    }
+
+    @EventListener
+    void on(PharmacyEvent event) {
+        switch (event) {
+            case PharmacyEvent.Prescribed e ->
+                    audit.record("PRESCRIPTION_WRITTEN", e.actorId(), PRESCRIPTION, e.prescriptionId(), null,
+                            Map.of("visitId", e.visitId().toString(), "items", Integer.toString(e.itemCount())));
+            case PharmacyEvent.PrescriptionCancelled e ->
+                    audit.record("PRESCRIPTION_CANCELLED", e.actorId(), PRESCRIPTION, e.prescriptionId(), null, null);
+            case PharmacyEvent.Dispensed e ->
+                    audit.record("MEDICINE_DISPENSED", e.actorId(), PRESCRIPTION, e.prescriptionId(), null,
+                            Map.of("itemId", e.itemId().toString(), "drug", e.drugCode(), "quantity", Integer.toString(e.quantity())));
+            case PharmacyEvent.StockReceived e ->
+                    audit.record("STOCK_RECEIVED", e.actorId(), STOCK_BATCH, e.batchId(), null,
+                            Map.of("drug", e.drugCode(), "quantity", Integer.toString(e.quantity())));
+            case PharmacyEvent.StockAdjusted e ->
+                    audit.record("STOCK_ADJUSTED", e.actorId(), STOCK_BATCH, e.batchId(), null,
+                            Map.of("drug", e.drugCode(), "delta", Integer.toString(e.delta())));
+            case PharmacyEvent.VisitPrescriptionsViewed e ->
+                    audit.record("PRESCRIPTIONS_VIEWED", e.actorId(), VISIT, e.visitId(), null,
+                            Map.of("results", Integer.toString(e.resultCount())));
+            case PharmacyEvent.WorklistViewed e ->
+                    audit.record("PHARMACY_WORKLIST_VIEWED", e.actorId(), PRESCRIPTION, null, null,
                             Map.of("results", Integer.toString(e.resultCount())));
         }
     }

@@ -31,7 +31,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @AutoConfigureMockMvc
 class ClinicalAuthorizationMatrixTests {
 
-    private static final String[] ROLES = {"ADMINISTRATOR", "RECEPTIONIST", "NURSE", "DOCTOR", "ACCOUNTANT", "LAB_TECHNICIAN"};
+    private static final String[] ROLES = {"ADMINISTRATOR", "RECEPTIONIST", "NURSE", "DOCTOR", "ACCOUNTANT", "LAB_TECHNICIAN", "PHARMACIST"};
 
     private record Endpoint(HttpMethod method, String path, Set<String> allowed) { }
 
