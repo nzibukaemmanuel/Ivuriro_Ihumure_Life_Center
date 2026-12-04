@@ -1,0 +1,51 @@
+<div class="page-head">
+  <div>
+    <h1>Clinic queue</h1>
+    <p>Today's patients, most urgent first. Patients are added here when they are checked in at the desk.</p>
+  </div>
+  <button type="button" class="btn" (click)="load()" [disabled]="loading()">Refresh</button>
+</div>
+
+@if (error(); as message) { <p class="banner error" role="alert">{{ message }}</p> }
+
+@if (visits(); as list) {
+  <div class="totals">
+    <div class="total"><small>Waiting for vitals</small><strong>{{ waiting() }}</strong></div>
+    <div class="total"><small>Ready for the doctor</small><strong>{{ ready() }}</strong></div>
+    <div class="total"><small>Seen or in progress today</small><strong>{{ list.length - waiting() - ready() }}</strong></div>
+  </div>
+
+  <section class="card">
+    @if (list.length === 0) {
+      <p class="empty">Nobody has been checked in today.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Arrived</th><th>Patient</th><th>Reason</th><th>Priority</th><th>Status</th><th>Doctor</th><th><span class="sr-only">Open</span></th></tr>
+          </thead>
+          <tbody>
+            @for (v of list; track v.id) {
+              <tr>
+                <td>{{ time(v.arrivedAt) }}</td>
+                <td>
+                  <span class="who">
+                    <strong>{{ v.patient.fullName }}</strong>
+                    <small>{{ v.patient.patientNumber }}</small>
+                  </span>
+                </td>
+                <td>{{ v.chiefComplaint ?? '—' }}</td>
+                <td><app-status-pill [label]="priorityLabel(v.priority)" [tone]="priorityTone(v.priority)" /></td>
+                <td><app-status-pill [label]="statusLabel(v.status)" [tone]="statusTone(v.status)" /></td>
+                <td>{{ v.provider.fullName }}</td>
+                <td class="actions"><a class="btn small" [routerLink]="['/visits', v.id]">{{ actionLabel(v) }}</a></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+} @else if (loading()) {
+  <p class="empty">Loading…</p>
+}

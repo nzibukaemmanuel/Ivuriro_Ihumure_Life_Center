@@ -40,6 +40,8 @@ export const routes: Routes = [
       { path: 'users', title: 'Staff accounts', canActivate: [permissionGuard('USER_READ')], loadComponent: () => import('./features/users/users-list').then((m) => m.UsersList) },
       { path: 'users/new', title: 'Add staff member', canActivate: [permissionGuard('USER_WRITE')], loadComponent: () => import('./features/users/user-form').then((m) => m.UserForm) },
       { path: 'users/:id/edit', title: 'Edit staff member', canActivate: [permissionGuard('USER_WRITE')], loadComponent: () => import('./features/users/user-form').then((m) => m.UserForm) },
+      { path: 'visits', title: 'Clinic queue', canActivate: [permissionGuard('CLINICAL_READ')], loadComponent: () => import('./features/clinical/visits-queue').then((m) => m.VisitsQueue) },
+      { path: 'visits/:id', title: 'Visit', canActivate: [permissionGuard('CLINICAL_READ')], loadComponent: () => import('./features/clinical/visit-page').then((m) => m.VisitPage) },
       { path: 'reports', title: 'Reports', loadComponent: placeholder, data: { title: 'Reports', phase: 'Phase 10' } },
       { path: 'billing', title: 'Billing', canActivate: [permissionGuard('BILLING_READ')], loadComponent: () => import('./features/billing/debtors').then((m) => m.DebtorsPage) },
       { path: 'billing/patients/:id', title: 'Patient account', canActivate: [permissionGuard('BILLING_READ')], loadComponent: () => import('./features/billing/account').then((m) => m.AccountPage) },

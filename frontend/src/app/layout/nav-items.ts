@@ -13,6 +13,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Patients', path: '/patients', icon: 'group' },
   { label: 'Appointments', path: '/appointments', icon: 'calendar_month' },
   { label: 'Doctors', path: '/doctors', icon: 'person' },
+  { label: 'Clinic queue', path: '/visits', icon: 'stethoscope', permission: 'CLINICAL_READ' },
   { label: 'Reports', path: '/reports', icon: 'description' },
   { label: 'Billing', path: '/billing', icon: 'paid', permission: 'BILLING_READ' },
   { label: 'Pharmacy', path: '/pharmacy', icon: 'sell' },

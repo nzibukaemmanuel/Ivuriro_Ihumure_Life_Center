@@ -1,0 +1,106 @@
+<section class="card">
+  <h2>Consultation</h2>
+
+  @if (notice(); as message) { <p class="banner info" role="status">{{ message }}</p> }
+  @if (error(); as message) { <p class="banner error" role="alert">{{ message }}</p> }
+
+  @if (loading()) {
+    <p class="muted">Loading…</p>
+  } @else if (!note()) {
+    @if (canStart()) {
+      <p class="muted">The nurse has recorded this patient's vitals. Start the consultation when you are ready.</p>
+      <p><button type="button" class="btn primary" [disabled]="working()" (click)="start()">Start consultation</button></p>
+    } @else if (visit().status === 'WAITING') {
+      <p class="muted">Waiting for the nurse to record vitals before the doctor can see this patient.</p>
+    } @else {
+      <p class="muted">No consultation has been started for this visit.</p>
+    }
+  } @else {
+    @let c = note()!;
+    <p class="muted">
+      {{ c.doctor.fullName }} · started {{ c.startedAt | date: 'HH:mm' }}
+      @if (c.completedAt) { · completed {{ c.completedAt | date: 'HH:mm' }} }
+    </p>
+
+    @if (editing()) {
+      @if (confirming()) {
+        <div class="confirm" role="alert">
+          <span>Complete this note? It can no longer be edited afterwards, only added to.</span>
+          <button type="button" class="btn small primary" [disabled]="working()" (click)="complete()">Yes, complete it</button>
+          <button type="button" class="btn small" (click)="confirming.set(false)">Keep editing</button>
+        </div>
+      }
+      <form class="stack" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <div class="field">
+          <label for="c-history">History (what the patient tells you)</label>
+          <textarea id="c-history" rows="4" formControlName="history" maxlength="4000"></textarea>
+        </div>
+        <div class="field">
+          <label for="c-exam">Examination findings</label>
+          <textarea id="c-exam" rows="3" formControlName="examination" maxlength="4000"></textarea>
+        </div>
+
+        <div>
+          <p class="sec">Diagnosis</p>
+          <div class="field">
+            <label for="c-dx">Search common diagnoses by name or code</label>
+            <input id="c-dx" type="search" [formControl]="codeSearch" autocomplete="off" placeholder="e.g. malaria or B50" />
+          </div>
+          @if (hits().length > 0) {
+            <ul class="dx-hits" aria-label="Matching diagnoses">
+              @for (h of hits(); track h.icd10Code) {
+                <li><button type="button" (click)="pick(h)"><strong>{{ h.icd10Code }}</strong> {{ h.description }}</button></li>
+              }
+            </ul>
+          }
+          <div formArrayName="diagnoses" style="margin-top: 10px">
+            @for (d of form.controls.diagnoses.controls; track d; let i = $index) {
+              <div class="dx-row" [formGroupName]="i">
+                <input formControlName="icd10Code" placeholder="Code" aria-label="ICD-10 code" maxlength="10" />
+                <input formControlName="description" placeholder="Diagnosis" aria-label="Diagnosis name" maxlength="200" />
+                <label class="radio"><input type="radio" name="main" [checked]="d.controls.primary.value" (change)="makeMain(i)" /> Main</label>
+                <button type="button" class="btn small" (click)="remove(i)" [attr.aria-label]="'Remove diagnosis ' + (i + 1)">Remove</button>
+              </div>
+            }
+          </div>
+          <button type="button" class="btn small" (click)="addDiagnosis()">Add a diagnosis by hand</button>
+        </div>
+
+        <div class="field">
+          <label for="c-plan">Plan (treatment, tests, advice, follow-up)</label>
+          <textarea id="c-plan" rows="4" formControlName="plan" maxlength="4000"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn" [disabled]="working()">Save draft</button>
+          <button type="button" class="btn primary" [disabled]="working()" (click)="askComplete()">Complete note</button>
+        </div>
+      </form>
+    } @else {
+      <p class="sec">History</p><p class="readonly">{{ c.history ?? '—' }}</p>
+      <p class="sec">Examination</p><p class="readonly">{{ c.examination ?? '—' }}</p>
+      <p class="sec">Diagnosis</p>
+      <ul class="readonly">
+        @for (d of c.diagnoses; track $index) {
+          <li>{{ d.icd10Code ?? 'no code' }} · {{ d.description }}@if (d.primary) { <strong> (main)</strong> }</li>
+        } @empty { <li>—</li> }
+      </ul>
+      <p class="sec">Plan</p><p class="readonly">{{ c.plan ?? '—' }}</p>
+
+      @if (c.addenda.length > 0) {
+        <h3 class="sub">Addenda</h3>
+        @for (a of c.addenda; track a.id) {
+          <div class="addendum">{{ a.body }}<small>{{ a.addedBy }} · {{ a.addedAt | date: 'd MMM y, HH:mm' }}</small></div>
+        }
+      }
+      @if (canAddend()) {
+        <h3 class="sub">Add an addendum</h3>
+        <div class="field">
+          <label for="c-add">Something new about this visit (the note itself cannot be changed)</label>
+          <textarea id="c-add" [formControl]="addendum" maxlength="2000"></textarea>
+          @if (addendum.touched && addendum.invalid) { <span class="err">Write the addendum.</span> }
+        </div>
+        <div class="form-actions"><button type="button" class="btn primary" [disabled]="working()" (click)="addAddendum()">Add addendum</button></div>
+      }
+    }
+  }
+</section>

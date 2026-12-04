@@ -1,0 +1,25 @@
+@if (error(); as message) { <p class="banner error" role="alert">{{ message }}</p> }
+
+@if (visit(); as v) {
+  <div class="page-head">
+    <div>
+      <h1>{{ v.patient.fullName }}</h1>
+      <p>
+        {{ v.patient.patientNumber }} · arrived {{ v.arrivedAt | date: 'HH:mm' }} · {{ v.provider.fullName }}
+        <app-status-pill [label]="statusLabel(v)" [tone]="tone(v)" />
+        <app-status-pill [label]="priorityLabel(v)" [tone]="v.priority === 'ROUTINE' ? 'gray' : 'orange'" />
+      </p>
+      @if (v.chiefComplaint) { <p>Reason: {{ v.chiefComplaint }}</p> }
+    </div>
+    <div>
+      <a class="btn" routerLink="/visits">Back to queue</a>
+      <a class="btn" [routerLink]="['/patients', v.patient.id]">Patient record</a>
+    </div>
+  </div>
+
+  <div class="stack">
+    <app-patient-safety [patientId]="v.patient.id" [canWrite]="false" />
+    <app-vitals-panel [visit]="v" [canWrite]="auth.hasPermission('TRIAGE_WRITE')" (saved)="updated($event)" />
+    <app-consultation-panel [visit]="v" (changed)="load()" />
+  </div>
+}

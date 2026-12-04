@@ -1,0 +1,116 @@
+<section class="card">
+  <h2>Vitals and triage</h2>
+
+  @if (visit().latest; as a) {
+    <div class="vitals-grid" aria-label="Latest readings">
+      <div><small>Temperature</small><strong>{{ show(a.temperatureC, ' °C') }}</strong></div>
+      <div><small>Pulse</small><strong>{{ show(a.pulseBpm, ' bpm') }}</strong></div>
+      <div><small>Blood pressure</small><strong>{{ bp(a) }}</strong></div>
+      <div><small>Breathing</small><strong>{{ show(a.respiratoryRate, '/min') }}</strong></div>
+      <div><small>Oxygen</small><strong>{{ show(a.oxygenPercent, ' %') }}</strong></div>
+      <div><small>Weight</small><strong>{{ show(a.weightKg, ' kg') }}</strong></div>
+      <div><small>Height</small><strong>{{ show(a.heightCm, ' cm') }}</strong></div>
+      <div><small>BMI</small><strong>{{ show(a.bmi) }}</strong></div>
+      <div><small>Pain (0–10)</small><strong>{{ show(a.painScore) }}</strong></div>
+    </div>
+    <p class="vitals-line">
+      <app-status-pill [label]="priorityLabel(a.priority)" [tone]="a.priority === 'ROUTINE' ? 'gray' : 'orange'" />
+      <span>Complaint: {{ a.chiefComplaint }}</span>
+      @if (a.note) { <span>Note: {{ a.note }}</span> }
+      <span>Recorded {{ a.recordedAt | date: 'HH:mm' }} by {{ a.recordedBy ?? 'unknown' }}</span>
+    </p>
+  } @else {
+    <p class="muted">No vitals have been recorded for this visit yet.</p>
+  }
+
+  @if (editable()) {
+    <h3 class="sub">{{ visit().latest ? 'Record a new reading' : 'Record vitals' }}</h3>
+    @if (notice(); as message) { <p class="banner info" role="status">{{ message }}</p> }
+    @if (error(); as message) { <p class="banner error" role="alert">{{ message }}</p> }
+    <form class="stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="grid3">
+        <div class="field">
+          <label for="v-temp">Temperature (°C)</label>
+          <input id="v-temp" type="number" step="0.1" formControlName="temperatureC" [attr.aria-invalid]="form.controls.temperatureC.invalid" />
+          @if (form.controls.temperatureC.invalid) { <span class="err">30 to 45</span> }
+        </div>
+        <div class="field">
+          <label for="v-pulse">Pulse (bpm)</label>
+          <input id="v-pulse" type="number" formControlName="pulseBpm" />
+          @if (form.controls.pulseBpm.invalid) { <span class="err">20 to 250</span> }
+        </div>
+        <div class="field">
+          <label for="v-sys">Blood pressure, top</label>
+          <input id="v-sys" type="number" formControlName="systolicMmhg" />
+          @if (form.controls.systolicMmhg.invalid) { <span class="err">50 to 300</span> }
+        </div>
+        <div class="field">
+          <label for="v-dia">Blood pressure, bottom</label>
+          <input id="v-dia" type="number" formControlName="diastolicMmhg" />
+          @if (form.controls.diastolicMmhg.invalid) { <span class="err">20 to 200</span> }
+        </div>
+        <div class="field">
+          <label for="v-resp">Breathing (per minute)</label>
+          <input id="v-resp" type="number" formControlName="respiratoryRate" />
+          @if (form.controls.respiratoryRate.invalid) { <span class="err">4 to 80</span> }
+        </div>
+        <div class="field">
+          <label for="v-o2">Oxygen (%)</label>
+          <input id="v-o2" type="number" formControlName="oxygenPercent" />
+          @if (form.controls.oxygenPercent.invalid) { <span class="err">50 to 100</span> }
+        </div>
+        <div class="field">
+          <label for="v-wt">Weight (kg)</label>
+          <input id="v-wt" type="number" step="0.1" formControlName="weightKg" />
+          @if (form.controls.weightKg.invalid) { <span class="err">0.3 to 400</span> }
+        </div>
+        <div class="field">
+          <label for="v-ht">Height (cm)</label>
+          <input id="v-ht" type="number" step="0.1" formControlName="heightCm" />
+          @if (form.controls.heightCm.invalid) { <span class="err">20 to 250</span> }
+        </div>
+        <div class="field">
+          <label for="v-pain">Pain (0–10)</label>
+          <input id="v-pain" type="number" formControlName="painScore" />
+          @if (form.controls.painScore.invalid) { <span class="err">0 to 10</span> }
+        </div>
+      </div>
+      <div class="two">
+        <div class="field">
+          <label for="v-complaint">Why has the patient come?</label>
+          <input id="v-complaint" formControlName="chiefComplaint" maxlength="300" />
+          @if (form.controls.chiefComplaint.touched && form.controls.chiefComplaint.invalid) { <span class="err">Say why the patient has come.</span> }
+        </div>
+        <div class="field">
+          <label for="v-priority">Triage priority</label>
+          <select id="v-priority" formControlName="priority">
+            @for (p of priorities; track p.value) { <option [value]="p.value">{{ p.label }}</option> }
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="v-note">Note (optional)</label>
+        <textarea id="v-note" formControlName="note" maxlength="500"></textarea>
+      </div>
+      <div class="form-actions"><button type="submit" class="btn primary" [disabled]="working()">Save vitals</button></div>
+    </form>
+  }
+
+  @if (visit().history.length > 1) {
+    <h3 class="sub">Earlier readings</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Time</th><th>Temp</th><th>Pulse</th><th>BP</th><th>Oxygen</th><th>Priority</th><th>By</th></tr></thead>
+        <tbody>
+          @for (a of visit().history; track a.id) {
+            <tr>
+              <td>{{ a.recordedAt | date: 'HH:mm' }}</td>
+              <td>{{ show(a.temperatureC) }}</td><td>{{ show(a.pulseBpm) }}</td><td>{{ bp(a) }}</td>
+              <td>{{ show(a.oxygenPercent) }}</td><td>{{ priorityLabel(a.priority) }}</td><td>{{ a.recordedBy ?? '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
