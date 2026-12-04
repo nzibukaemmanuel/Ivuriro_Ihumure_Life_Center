@@ -31,6 +31,12 @@ public class StaffDirectory {
         return users.findWithRolesById(id).filter(u -> u.hasRole(roleCode)).map(StaffDirectory::member);
     }
 
+    /** Any staff account by id, whatever its role or status (for showing a name on an old record). */
+    @Transactional(readOnly = true)
+    public Optional<StaffMember> find(UUID id) {
+        return users.findById(id).map(StaffDirectory::member);
+    }
+
     private static StaffMember member(User u) {
         return new StaffMember(u.getId(), u.getFullName(), u.getStatus() == UserStatus.ACTIVE);
     }
