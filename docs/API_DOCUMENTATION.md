@@ -59,4 +59,17 @@ Rules (409): `SELF_DEACTIVATION`, `SELF_ROLE_CHANGE`, `SELF_PASSWORD_RESET`, `LA
 `USER_EMAIL_TAKEN`, `UNKNOWN_ROLE`, `ROLE_REQUIRED`, `WEAK_PASSWORD`, `DATA_CONFLICT`.
 400: `VALIDATION_FAILED`, `INVALID_SORT`, `INVALID_PARAMETER`, `MALFORMED_REQUEST`.
 
+## Audit log
+| Method and path | Permission | Purpose |
+|---|---|---|
+| GET /audit-logs | AUDIT_READ | Paged, read-only. Query: `actorId`, `action`, `entityType`, `entityId`, `from` (inclusive) and `to` (exclusive) as ISO-8601 instants, `page`, `size` (max 100, default 50), `sort=occurredAt,asc|desc` (default newest first). |
+
+Entry: `{id, occurredAt, actorId, action, entityType, entityId, ipAddress, details}`; `details` is a JSON object
+of ids and codes only. There is no endpoint to create, change or delete entries. 400: `INVALID_RANGE`, `INVALID_SORT`.
+
+Recorded actions: LOGIN_SUCCEEDED, LOGIN_FAILED (details.reason), ACCOUNT_LOCKED, REFRESH_REUSE_DETECTED,
+LOGOUT, PASSWORD_CHANGED, USER_CREATED, USER_UPDATED, USER_DEACTIVATED, USER_ACTIVATED, USER_PASSWORD_RESET,
+AUDIT_LOG_VIEWED. Token refreshes are not recorded (too frequent to be useful). Later phases add clinical,
+laboratory, pharmacy and financial actions through the same `AuditService`.
+
 Further endpoints are documented here as each phase ships.
