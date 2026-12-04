@@ -36,7 +36,7 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Name</th><th>Roles</th><th>Status</th><th>Last sign-in</th><th><span class="sr-only">Actions</span></th></tr>
+            <tr><th>Name</th><th>Staff no.</th><th>Email</th><th>Phone</th><th>National ID</th><th>Roles</th><th>Status</th><th>Last sign-in</th><th><span class="sr-only">Actions</span></th></tr>
           </thead>
           <tbody>
             @for (u of r.content; track u.id) {
@@ -44,13 +44,15 @@
                 <td>
                   <span class="who">
                     <strong>{{ u.fullName }}</strong>
-                    <small>{{ u.staffNumber }} · {{ u.email }}</small>
                     @if (u.jobTitle || u.department) {
                       <small>{{ u.jobTitle }}{{ u.jobTitle && u.department ? ' · ' : '' }}{{ u.department }}</small>
                     }
-                    @if (u.phone) { <small>{{ u.phone }}</small> }
                   </span>
                 </td>
+                <td class="nowrap">{{ u.staffNumber }}</td>
+                <td>{{ u.email }}</td>
+                <td class="nowrap">{{ u.phone ?? '—' }}</td>
+                <td class="nowrap">{{ u.nationalId ?? '—' }}</td>
                 <td>
                   @for (code of u.roles; track code; let last = $last) {
                     {{ roleLabel(code) }}{{ last ? '' : ', ' }}
@@ -76,7 +78,7 @@
               </tr>
               @if (resetting() === u.id) {
                 <tr class="reset-row">
-                  <td colspan="5">
+                  <td colspan="9">
                     <form class="reset" (submit)="$event.preventDefault(); confirmReset(u)" novalidate>
                       <div class="field grow">
                         <label [for]="'pw-' + u.id">New temporary password for {{ u.fullName }}</label>

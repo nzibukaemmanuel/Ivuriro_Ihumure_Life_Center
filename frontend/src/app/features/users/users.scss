@@ -17,3 +17,4 @@ td { padding: 10px; border-bottom: 1px solid var(--c-border); vertical-align: mi
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .sub { font-size: 14px; font-weight: 600; margin: 4px 0 0; }
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.nowrap { white-space: nowrap; }
