@@ -1,0 +1,70 @@
+<div class="page-head">
+  <div>
+    <h1>Patients</h1>
+    <p>Search by name, patient number, phone or National ID.</p>
+  </div>
+  @if (auth.hasPermission('PATIENT_WRITE')) {
+    <a class="btn primary" routerLink="/patients/new">
+      <span class="material-symbols-outlined" aria-hidden="true">person_add</span>Register patient
+    </a>
+  }
+</div>
+
+<section class="card">
+  <div class="toolbar">
+    <div class="field grow">
+      <label for="q">Search</label>
+      <input id="q" type="search" [formControl]="search" placeholder="e.g. Akello, 0700123456, IIL-000042" autocomplete="off" />
+    </div>
+    <div class="field">
+      <label for="status">Show</label>
+      <select id="status" [value]="status()" (change)="setStatus($any($event.target).value)">
+        <option value="ACTIVE">Active patients</option>
+        <option value="ARCHIVED">Archived patients</option>
+      </select>
+    </div>
+  </div>
+
+  @if (error(); as message) {
+    <p class="banner error" role="alert">{{ message }}</p>
+  }
+
+  @if (result(); as r) {
+    @if (r.content.length === 0) {
+      <p class="empty">{{ search.value ? 'No patients match your search.' : 'No patients to show yet.' }}</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Patient</th><th>Age / sex</th><th>Phone</th><th>District</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            @for (p of r.content; track p.id) {
+              <tr>
+                <td>
+                  <a class="who" [routerLink]="['/patients', p.id]">
+                    <app-avatar [name]="fullName(p)" [size]="34" />
+                    <span><strong>{{ fullName(p) }}</strong><small>{{ p.patientNumber }}</small></span>
+                  </a>
+                </td>
+                <td>{{ p.ageYears }} yrs · {{ p.sex.toLowerCase() }}</td>
+                <td>{{ p.phone ?? '—' }}</td>
+                <td>{{ p.district ?? '—' }}</td>
+                <td><app-status-pill [label]="p.status === 'ACTIVE' ? 'Active' : 'Archived'" [tone]="p.status === 'ACTIVE' ? 'green' : 'gray'" /></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span class="muted">Showing {{ from() }}–{{ to() }} of {{ r.totalElements }}</span>
+        <span>
+          <button type="button" class="btn small" [disabled]="loading() || r.page === 0" (click)="go(-1)">Previous</button>
+          <button type="button" class="btn small" [disabled]="loading() || r.page + 1 >= r.totalPages" (click)="go(1)">Next</button>
+        </span>
+      </div>
+    }
+  } @else if (loading()) {
+    <p class="empty">Loading patients…</p>
+  }
+</section>
