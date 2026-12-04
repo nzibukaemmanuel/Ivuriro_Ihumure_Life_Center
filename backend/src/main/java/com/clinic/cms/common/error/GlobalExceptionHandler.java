@@ -1,0 +1,54 @@
+package com.clinic.cms.common.error;
+
+import com.clinic.cms.common.api.ApiError;
+import com.clinic.cms.common.api.ApiError.FieldViolation;
+import jakarta.servlet.http.HttpServletRequest;
+import java.time.Instant;
+import java.util.List;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+/** Centralised exception mapping. Messages never echo request data (may be PHI). */
+@Slf4j
+@RestControllerAdvice
+class GlobalExceptionHandler {
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    ResponseEntity<ApiError> validation(MethodArgumentNotValidException ex, HttpServletRequest req) {
+        List<FieldViolation> v = ex.getBindingResult().getFieldErrors().stream()
+                .map(f -> new FieldViolation(f.getField(), f.getDefaultMessage())).toList();
+        return build(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Request validation failed", req, v);
+    }
+
+    @ExceptionHandler(NotFoundException.class)
+    ResponseEntity<ApiError> notFound(NotFoundException ex, HttpServletRequest req) {
+        return build(HttpStatus.NOT_FOUND, "NOT_FOUND", ex.getMessage(), req, List.of());
+    }
+
+    @ExceptionHandler(BusinessRuleException.class)
+    ResponseEntity<ApiError> rule(BusinessRuleException ex, HttpServletRequest req) {
+        return build(HttpStatus.CONFLICT, ex.getCode(), ex.getMessage(), req, List.of());
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    ResponseEntity<ApiError> denied(AccessDeniedException ex, HttpServletRequest req) {
+        return build(HttpStatus.FORBIDDEN, "ACCESS_DENIED", "Access denied", req, List.of());
+    }
+
+    @ExceptionHandler(Exception.class)
+    ResponseEntity<ApiError> unexpected(Exception ex, HttpServletRequest req) {
+        log.error("Unhandled exception on {}", req.getRequestURI(), ex);
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Unexpected error", req, List.of());
+    }
+
+    private ResponseEntity<ApiError> build(HttpStatus s, String code, String msg,
+                                           HttpServletRequest req, List<FieldViolation> v) {
+        return ResponseEntity.status(s)
+                .body(new ApiError(Instant.now(), s.value(), code, msg, req.getRequestURI(), v));
+    }
+}
