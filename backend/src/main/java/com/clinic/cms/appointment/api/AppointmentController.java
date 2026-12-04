@@ -2,8 +2,11 @@ package com.clinic.cms.appointment.api;
 
 import com.clinic.cms.appointment.application.AppointmentService;
 import com.clinic.cms.appointment.application.AppointmentView;
+import com.clinic.cms.appointment.application.QueueView;
+import com.clinic.cms.appointment.domain.AppointmentStatus;
 import jakarta.validation.Valid;
 import java.net.URI;
+import java.time.LocalDate;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +18,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /** Appointments. Reading needs APPOINTMENT_READ; booking needs APPOINTMENT_WRITE. */
@@ -30,6 +34,27 @@ class AppointmentController {
     ResponseEntity<AppointmentView> book(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody BookAppointmentRequest body) {
         AppointmentView created = service.book(actor(jwt), body.patientId(), body.providerId(), body.startsAt(), body.reason());
         return ResponseEntity.created(URI.create("/api/v1/appointments/" + created.id())).body(created);
+    }
+
+    /** One clinic day for the desk (default today): waiting patients first, then expected, then finished. */
+    @GetMapping
+    @PreAuthorize("hasAuthority('APPOINTMENT_READ')")
+    QueueView queue(@AuthenticationPrincipal Jwt jwt, @RequestParam(required = false) LocalDate date,
+                    @RequestParam(required = false) UUID providerId, @RequestParam(required = false) AppointmentStatus status) {
+        return service.queue(actor(jwt), date, providerId, status);
+    }
+
+    @PostMapping("/walk-in")
+    @PreAuthorize("hasAuthority('APPOINTMENT_CHECKIN')")
+    ResponseEntity<AppointmentView> walkIn(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody WalkInRequest body) {
+        AppointmentView created = service.addWalkIn(actor(jwt), body.patientId(), body.providerId(), body.reason());
+        return ResponseEntity.created(URI.create("/api/v1/appointments/" + created.id())).body(created);
+    }
+
+    @PostMapping("/{id}/check-in")
+    @PreAuthorize("hasAuthority('APPOINTMENT_CHECKIN')")
+    AppointmentView checkIn(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @Valid @RequestBody CheckInRequest body) {
+        return service.checkIn(actor(jwt), id, body.version());
     }
 
     @GetMapping("/{id}")
