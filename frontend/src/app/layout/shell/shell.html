@@ -1,0 +1,25 @@
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<aside class="sidebar" [class.open]="sidebarOpen()" (click)="closeOnNarrow()">
+  <app-sidebar />
+</aside>
+@if (sidebarOpen()) {
+  <div class="scrim" (click)="toggleSidebar()" aria-hidden="true"></div>
+}
+
+<div class="main-column">
+  <app-header [user]="user" [unreadNotifications]="unreadNotifications" (menuToggle)="toggleSidebar()" />
+
+  <main id="main" tabindex="-1">
+    <router-outlet />
+  </main>
+
+  <footer>
+    <span>© {{ year }} Health Platform. All rights reserved.</span>
+    <nav aria-label="Footer">
+      <a routerLink="/privacy">Privacy Policy</a>
+      <a routerLink="/terms">Terms of Service</a>
+      <a routerLink="/help">Help</a>
+    </nav>
+  </footer>
+</div>
