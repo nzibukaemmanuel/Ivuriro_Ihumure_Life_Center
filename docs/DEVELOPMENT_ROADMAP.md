@@ -10,12 +10,12 @@
 | 6 | Medical records timeline | Planned |
 | 7 | Laboratory | Planned |
 | 8 | Pharmacy and inventory | Planned |
-| 9 | Billing and payments | Planned |
+| 9 | Billing: charges, recorded payments, balance remaining (no payment gateway) | Planned |
 | 10 | Reports and notifications | Planned |
 | 11 | Hardening, deployment, backup drill | Planned |
 
 ## Assumptions in force
-No patient portal; cash/mobile-money billing (no insurance claims); English only; ICD-10 diagnoses;
+No patient portal; manual billing records only: no online payment processing, no insurance claims; English only; ICD-10 diagnoses;
 completed consultations are immutable (addenda only); FEFO stock deduction; no break-glass access yet.
 Country: **Uganda** (decided). Hosting: **Railway** (decided). Insurance: undecided (assumed out of scope).
 
