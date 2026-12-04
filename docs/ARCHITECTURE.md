@@ -38,3 +38,9 @@ Angular standalone components, lazy-loaded features: `core/` (auth, interceptors
 - `shared/charts` (sparkline, area chart) are hand-drawn SVG, so no charting library is needed.
 - Design tokens (colours, font) are CSS variables in `src/styles.scss`. Fonts: Inter and Material Symbols
   load from Google Fonts for now; self-host them before production (health data pages should not call third parties).
+
+## Frontend authentication (implemented)
+- Access token is held in memory only; the refresh token is an HttpOnly cookie. On start-up the app tries one refresh to resume the session.
+- `authInterceptor` adds the bearer token to `/api/` calls only. On a 401 it refreshes once and retries; simultaneous 401s share a single refresh, because the server rotates refresh tokens and a second parallel use would be treated as theft.
+- Guards: `authGuard` (shell), `guestGuard` (login), `sessionGuard` (forced password change).
+- `ng serve` proxies `/api` to `localhost:8080` (`frontend/proxy.conf.json`), so the browser sees one origin and no CORS is needed.
