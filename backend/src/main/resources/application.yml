@@ -21,6 +21,10 @@ spring:
         max-page-size: 100       # a client cannot request an unbounded page
 
 cms:
+  security:
+    jwt:
+      # No usable default: an empty value makes startup fail with a clear message.
+      secret: ${CMS_JWT_SECRET:}
   # First-run administrator. Used only when the users table is empty; the password
   # must satisfy the password policy and is forced to change at first login.
   bootstrap-admin:
