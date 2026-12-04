@@ -25,6 +25,17 @@
   client address; never trust a raw X-Forwarded-For.
 - Permissions in a token can lag a role change by up to 15 minutes (refresh re-reads them).
 
+## Implemented (Phase 2, step 5)
+- Every user and role endpoint is permission-checked on the server (`@PreAuthorize`); tests prove
+  Nurse, Doctor, Receptionist and a not-yet-activated administrator are refused on every one.
+- Accounts are deactivated, never deleted. Deactivation and password reset end all sessions in the same
+  database transaction as the change.
+- An administrator cannot deactivate, re-role or reset the password of their own account, and the last
+  active administrator cannot be deactivated or demoted (row locks make this race-safe).
+- List endpoints cap the page size at 100 and only sort by an approved field list.
+- Search treats `%` and `_` literally. Responses never contain password material.
+- A role change reaches a signed-in user within 15 minutes, at their next token refresh.
+
 ## Open items
 - Country and applicable health-data law (consent, retention, residency): **undecided**.
 - Disable Swagger UI and `/v3/api-docs` in production.
