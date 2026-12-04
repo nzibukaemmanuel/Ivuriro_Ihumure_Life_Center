@@ -40,6 +40,12 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
 		</dependency>
+		<!-- Token-bucket rate limiting for login and refresh -->
+		<dependency>
+			<groupId>com.bucket4j</groupId>
+			<artifactId>bucket4j_jdk17-core</artifactId>
+			<version>8.23.0</version>
+		</dependency>
 		<!-- Required by Spring Security's Argon2PasswordEncoder -->
 		<dependency>
 			<groupId>org.bouncycastle</groupId>
