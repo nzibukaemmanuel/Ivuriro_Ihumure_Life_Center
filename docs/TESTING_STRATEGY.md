@@ -5,7 +5,7 @@ JUnit 5 with Testcontainers (real PostgreSQL 17). Unit, service, repository, con
 authorization tests; ArchUnit for module boundaries. Run: `cd backend && ./mvnw verify`.
 
 ## Frontend
-Component, service, form-validation and route-guard tests. Run: `cd frontend && npm test`.
+Component, service, form-validation and route-guard tests. Run: `cd frontend && npm test` (104 tests). Time-dependent screens (queue, booking) fix the clock with `vi.useFakeTimers({ toFake: ["Date"] })` so results do not depend on the day the tests run.
 
 ## End to end
 Registration, booking, check-in, assessment, consultation, lab request and verification,

@@ -51,3 +51,12 @@ Angular standalone components, lazy-loaded features: `core/` (auth, interceptors
 - `describeError` turns any HTTP failure into a friendly sentence and never shows raw server text for 5xx errors.
 - Duplicate warning: a 409 `POSSIBLE_DUPLICATE` lists matches; "register anyway" resends with `confirmNotDuplicate`. Changing any field clears the warning because the matches are then stale.
 - Edits send the version they loaded; a stale save shows the server's "changed by someone else" message.
+
+## Frontend appointments (implemented)
+- `features/appointments/`: day queue (`/appointments`), booking and reschedule (`/appointments/new`, `/appointments/:id/reschedule`), walk-in, and doctor schedules (`/doctors`).
+- All times are shown in clinic time (Africa/Kampala) through `core/clinic-time.ts`, whatever the browser's own time zone; instants are sent to the server as UTC.
+- Only free times reported by the server are offered. If someone else takes one first, the server's 409 is explained in words and the free times are reloaded.
+- Every change sends the version the screen loaded; after any failed action the queue reloads so staff see what is true now, and the explanation stays on screen.
+- Status filter chips work on the loaded day, so counts stay correct. There is no polling: staff press Refresh.
+- Buttons follow permissions (check-in/no-show: `APPOINTMENT_CHECKIN`; book/move/cancel: `APPOINTMENT_WRITE`; schedule editing: `SCHEDULE_WRITE`); the server remains the real gate.
+- Adding time off that overlaps booked visits does not touch them; the screen warns how many are affected so staff can contact patients.
