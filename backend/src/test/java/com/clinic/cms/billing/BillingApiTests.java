@@ -70,6 +70,9 @@ class BillingApiTests {
     @AfterEach
     void cleanUp() {
         // The ledger is append-only in production. Tests switch the guard off just long enough to clean up.
+        jdbc.sql("alter table invoices disable trigger user").update();
+        jdbc.sql("delete from invoices").update();
+        jdbc.sql("alter table invoices enable trigger user").update();
         jdbc.sql("alter table billing_entries disable trigger user").update();
         jdbc.sql("delete from billing_entries").update();
         jdbc.sql("alter table billing_entries enable trigger user").update();

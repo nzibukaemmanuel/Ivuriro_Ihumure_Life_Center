@@ -66,6 +66,10 @@ Angular standalone components, lazy-loaded features: `core/` (auth, interceptors
 - Rules live in the database as well as the code: a completed note and its diagnoses are frozen by trigger, assessments and addenda are append-only, and an appointment can have only one visit.
 - Frontend `features/clinical/`: `/visits` (queue; nurse "Take vitals", doctor "See patient") and `/visits/:id` (the patient's allergies and alerts, vitals panel, consultation panel). The page needs `CLINICAL_READ`; the forms appear only for `TRIAGE_WRITE` (vitals) and for the visit's own doctor with `CONSULT_WRITE` (note). Completing asks for confirmation, saves what is on screen, then locks the note.
 
+## Invoices and receipts (Phase 9)
+- Billing stays an append-only ledger. A charge can point at a visit (checked through `VisitLookup`, never by reading clinical tables); a payment gets a receipt number from the database. `BillingService` builds `ReceiptView` and `InvoiceView` from the ledger on request, so nothing printed is stored twice; only the issued invoice record (number, visit, total) is kept, frozen.
+- Frontend: `/billing/receipts/:id` and `/billing/invoices/:visitId` are print-ready pages; a global `@media print` rule hides the sidebar, header and footer. The account page adds a visit picker to the charge form and kebab items "Print receipt", "Issue invoice" and "View invoice".
+
 ## Pharmacy (Phase 8)
 - Backend `pharmacy` module: prescriptions, batch stock and dispensing. All SQL lives in `PharmacyStore` (JdbcClient) so stock changes are single atomic statements; `PharmacyService` holds the rules (own-visit doctor, FEFO allocation, expiry, allergy warnings). It reaches visits through `VisitLookup`, patients, allergies and staff through their application APIs. Billing is not automatic.
 - Frontend `features/pharmacy/`: `/pharmacy` (medicines waiting to be dispensed, kebab menu with Dispense), `/pharmacy/stock` (levels, batches with expiry, receive and adjust) and a "Prescriptions" card on the visit page where the visit's doctor builds and sends a prescription. Not built yet: printed labels, returns, controlled-drug register, reorder reports.

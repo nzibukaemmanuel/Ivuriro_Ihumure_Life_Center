@@ -54,6 +54,15 @@ public class BillingEntry {
     @Column(name = "recorded_by", updatable = false)
     private UUID recordedBy;
 
+    /** Set on a charge that belongs to a visit. */
+    @Column(name = "visit_id", updatable = false)
+    private UUID visitId;
+
+    /** Given by the database to every payment, in order, and never reused. */
+    @Generated(event = EventType.INSERT)
+    @Column(name = "receipt_number", insertable = false, updatable = false, length = 20)
+    private String receiptNumber;
+
     protected BillingEntry() {
         // for JPA
     }
@@ -71,7 +80,13 @@ public class BillingEntry {
     }
 
     public static BillingEntry charge(UUID patientId, long amountUgx, String description, UUID actorId) {
-        return new BillingEntry(patientId, EntryType.CHARGE, amountUgx, description.trim(), null, null, null, actorId);
+        return charge(patientId, null, amountUgx, description, actorId);
+    }
+
+    public static BillingEntry charge(UUID patientId, UUID visitId, long amountUgx, String description, UUID actorId) {
+        BillingEntry e = new BillingEntry(patientId, EntryType.CHARGE, amountUgx, description.trim(), null, null, null, actorId);
+        e.visitId = visitId;
+        return e;
     }
 
     public static BillingEntry payment(UUID patientId, long amountUgx, PaymentMethod method, String reference, UUID actorId) {

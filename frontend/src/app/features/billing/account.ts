@@ -1,13 +1,13 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { RowMenu, RowMenuItem } from '../../shared/ui/row-menu';
 import { StatusPill } from '../../shared/ui/status-pill';
 import { describeError } from '../patients/patient.service';
-import { Account, Entry, METHOD_LABELS, PaymentMethod, TYPE_LABELS, ugx } from './billing.models';
+import { Account, Entry, METHOD_LABELS, PaymentMethod, TYPE_LABELS, VisitOption, ugx } from './billing.models';
 import { BillingService } from './billing.service';
 
 const MAX_AMOUNT = 100_000_000;
@@ -22,12 +22,14 @@ const MAX_AMOUNT = 100_000_000;
 })
 export class AccountPage {
   private readonly billing = inject(BillingService);
+  private readonly router = inject(Router);
   protected readonly auth = inject(AuthService);
 
   /** The patient id from the route. */
   readonly id = input.required<string>();
 
   protected readonly account = signal<Account | null>(null);
+  protected readonly visits = signal<VisitOption[]>([]);
   protected readonly loading = signal(false);
   protected readonly working = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -48,6 +50,7 @@ export class AccountPage {
   protected readonly chargeForm = new FormGroup({
     description: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(200)] }),
     amount: new FormControl<number | null>(null, this.amountRules),
+    visitId: new FormControl('', { nonNullable: true }),
   });
   protected readonly paymentForm = new FormGroup({
     amount: new FormControl<number | null>(null, this.amountRules),
@@ -65,6 +68,7 @@ export class AccountPage {
 
   protected load(): void {
     this.loading.set(true);
+    this.billing.visits(this.id()).subscribe({ next: (v) => this.visits.set(v), error: () => this.visits.set([]) });
     this.billing.account(this.id()).subscribe({
       next: (a) => {
         this.account.set(a);
@@ -82,7 +86,47 @@ export class AccountPage {
   }
 
   protected menu(e: Entry): RowMenuItem[] {
-    return this.canReverse(e) ? [{ label: 'Reverse entry', action: () => this.startReverse(e), danger: true, disabled: this.working() }] : [];
+    const items: RowMenuItem[] = [];
+    if (e.type === 'PAYMENT') {
+      items.push({ label: 'Print receipt', action: () => void this.router.navigate(['/billing/receipts', e.id]) });
+    }
+    if (e.type === 'CHARGE' && e.visitId) {
+      const invoiced = this.visits().find((v) => v.id === e.visitId)?.invoiceNumber;
+      if (invoiced) {
+        items.push({ label: 'View invoice', action: () => void this.router.navigate(['/billing/invoices', e.visitId]) });
+      } else if (this.canWrite()) {
+        items.push({ label: 'Issue invoice', action: () => this.issueInvoice(e.visitId!), disabled: this.working() });
+      }
+    }
+    if (this.canReverse(e)) {
+      items.push({ label: 'Reverse entry', action: () => this.startReverse(e), danger: true, disabled: this.working() });
+    }
+    return items;
+  }
+
+  protected visitLabel(v: VisitOption): string {
+    const day = new Date(v.arrivedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    return v.invoiceNumber ? `${day} (invoiced ${v.invoiceNumber})` : day;
+  }
+
+  protected openVisits(): VisitOption[] {
+    return this.visits().filter((v) => !v.invoiceNumber);
+  }
+
+  protected issueInvoice(visitId: string): void {
+    this.working.set(true);
+    this.error.set(null);
+    this.notice.set(null);
+    this.billing.issueInvoice(visitId).subscribe({
+      next: () => {
+        this.working.set(false);
+        void this.router.navigate(['/billing/invoices', visitId]);
+      },
+      error: (e: unknown) => {
+        this.working.set(false);
+        this.error.set(describeError(e));
+      },
+    });
   }
 
   protected canReverse(e: Entry): boolean {
@@ -95,13 +139,13 @@ export class AccountPage {
   }
 
   protected addCharge(): void {
-    const { description, amount } = this.chargeForm.getRawValue();
+    const { description, amount, visitId } = this.chargeForm.getRawValue();
     if (this.chargeForm.invalid || amount === null) {
       this.chargeForm.markAllAsTouched();
       return;
     }
-    this.run(this.billing.addCharge(this.id(), description.trim(), amount), `Charge of ${ugx(amount)} added.`, () =>
-      this.chargeForm.reset({ description: '', amount: null }),
+    this.run(this.billing.addCharge(this.id(), description.trim(), amount, visitId || null), `Charge of ${ugx(amount)} added.`, () =>
+      this.chargeForm.reset({ description: '', amount: null, visitId: '' }),
     );
   }
 

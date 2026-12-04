@@ -8,4 +8,5 @@ import java.util.UUID;
  * {@code reversesId} is set on the reversing entry itself.
  */
 public record EntryView(UUID id, String type, long amountUgx, String description, String paymentMethod,
-                        String reference, UUID reversesId, boolean reversed, Instant recordedAt, String recordedBy) { }
+                        String reference, UUID reversesId, boolean reversed, Instant recordedAt, String recordedBy,
+                        UUID visitId, String receiptNumber) { }

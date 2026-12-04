@@ -2,16 +2,19 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { configure, menuAction, menuLabels, page } from '../patients/patients.testing';
 import { AccountPage } from './account';
-import { Account, Debtors, Entry, ugx } from './billing.models';
+import { Account, Debtors, Entry, VisitOption, ugx } from './billing.models';
 import { BillingService } from './billing.service';
 import { DebtorsPage } from './debtors';
+import { InvoicePage } from './invoice-page';
+import { ReceiptPage } from './receipt-page';
 
 const CHARGE: Entry = {
   id: 'e1', type: 'CHARGE', amountUgx: 50000, description: 'Consultation', paymentMethod: null, reference: null,
   reversesId: null, reversed: false, recordedAt: '2026-12-04T08:00:00Z', recordedBy: 'Amos Accountant',
+  visitId: null, receiptNumber: null,
 };
 const PAYMENT: Entry = {
-  ...CHARGE, id: 'e2', type: 'PAYMENT', amountUgx: 20000, description: null, paymentMethod: 'MOBILE_MONEY', reference: 'MTN-77',
+  ...CHARGE, id: 'e2', type: 'PAYMENT', amountUgx: 20000, description: null, paymentMethod: 'MOBILE_MONEY', reference: 'MTN-77', receiptNumber: 'RCT-000001',
 };
 const ACCOUNT: Account = {
   patient: { id: 'p1', patientNumber: 'IIL-000001', fullName: 'Grace Akello', archived: false },
@@ -36,6 +39,12 @@ describe('BillingService', () => {
 
     service.recordPayment('p1', 2000, 'BANK', 'SLIP-1').subscribe();
     expect(http.expectOne('/api/v1/billing/patients/p1/payments').request.body).toEqual({ amountUgx: 2000, method: 'BANK', reference: 'SLIP-1' });
+
+    service.addCharge('p1', 'Lab fee', 3000, 'v1').subscribe();
+    expect(http.expectOne('/api/v1/billing/patients/p1/charges').request.body).toEqual({ description: 'Lab fee', amountUgx: 3000, visitId: 'v1' });
+
+    service.issueInvoice('v1').subscribe();
+    expect(http.expectOne('/api/v1/billing/visits/v1/invoice').request.method).toBe('POST');
 
     service.reverse('e1', 'Typo').subscribe();
     expect(http.expectOne('/api/v1/billing/entries/e1/reverse').request.body).toEqual({ reason: 'Typo' });
@@ -78,14 +87,119 @@ describe('DebtorsPage', () => {
   });
 });
 
+describe('AccountPage invoices and receipts', () => {
+  const VISIT = 'v1';
+  const ON_VISIT: Entry = { ...CHARGE, id: 'e5', visitId: VISIT };
+  const WITH_VISIT: Account = { ...ACCOUNT, entries: [ON_VISIT] };
+
+  function open(permissions: string[], visits: VisitOption[]) {
+    configure(permissions);
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(AccountPage);
+    fixture.componentRef.setInput('id', 'p1');
+    fixture.detectChanges();
+    http.expectOne('/api/v1/billing/patients/p1').flush(WITH_VISIT);
+    http.expectOne('/api/v1/billing/patients/p1/visits').flush(visits);
+    fixture.detectChanges();
+    return { fixture, http, el: fixture.nativeElement as HTMLElement };
+  }
+
+  it('offers the accountant Issue invoice on a charge whose visit has no invoice', () => {
+    const { fixture } = open(['BILLING_READ', 'BILLING_WRITE'], [{ id: VISIT, arrivedAt: '2026-12-04T08:00:00Z', completed: true, invoiceNumber: null }]);
+    expect(menuLabels(fixture)).toEqual([['Issue invoice', 'Reverse entry']]);
+  });
+
+  it('offers View invoice once issued, and a read-only viewer can only view', () => {
+    const issued: VisitOption[] = [{ id: VISIT, arrivedAt: '2026-12-04T08:00:00Z', completed: true, invoiceNumber: 'INV-000001' }];
+    expect(menuLabels(open(['BILLING_READ', 'BILLING_WRITE'], issued).fixture)).toEqual([['View invoice', 'Reverse entry']]);
+    TestBed.resetTestingModule();
+    expect(menuLabels(open(['BILLING_READ'], issued).fixture)).toEqual([['View invoice']]);
+  });
+
+  it('offers no invoice action to a read-only viewer while the visit is not invoiced', () => {
+    const { fixture } = open(['BILLING_READ'], [{ id: VISIT, arrivedAt: '2026-12-04T08:00:00Z', completed: true, invoiceNumber: null }]);
+    expect(menuLabels(fixture).flat()).toEqual([]);
+  });
+
+  it('puts a charge on the chosen visit', () => {
+    const { fixture, http, el } = open(['BILLING_READ', 'BILLING_WRITE'], [{ id: VISIT, arrivedAt: '2026-12-04T08:00:00Z', completed: true, invoiceNumber: null }]);
+    const component = fixture.componentInstance as unknown as { chargeForm: { patchValue: (v: object) => void } };
+    component.chargeForm.patchValue({ description: 'Lab fee', amount: 5000, visitId: VISIT });
+    ([...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Add charge') as HTMLButtonElement).click();
+    expect(http.expectOne('/api/v1/billing/patients/p1/charges').request.body).toEqual({ description: 'Lab fee', amountUgx: 5000, visitId: VISIT });
+  });
+
+  it('issues the invoice from the menu', () => {
+    const { fixture, http } = open(['BILLING_READ', 'BILLING_WRITE'], [{ id: VISIT, arrivedAt: '2026-12-04T08:00:00Z', completed: true, invoiceNumber: null }]);
+    menuAction(fixture, 'Issue invoice')!.click();
+    expect(http.expectOne('/api/v1/billing/visits/v1/invoice').request.method).toBe('POST');
+  });
+});
+
+describe('Receipt and invoice pages', () => {
+  const clinic = { name: 'IHUMURE LIFE CENTER', address: 'Kigali', phone: '+250 789 813 848' };
+  const patient = { id: 'p1', patientNumber: 'IIL-000001', fullName: 'Grace Akello', archived: false };
+
+  it('shows a receipt, with a VOID mark when the payment was reversed', () => {
+    configure(['BILLING_READ']);
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(ReceiptPage);
+    fixture.componentRef.setInput('id', 'e2');
+    fixture.detectChanges();
+    http.expectOne('/api/v1/billing/entries/e2/receipt').flush({
+      clinic, receiptNumber: 'RCT-000007', paidAt: '2026-12-04T08:00:00Z', amountUgx: 20000, method: 'CASH', reference: null,
+      patient, receivedBy: 'Amos Accountant', balanceAfterUgx: 30000, voided: true,
+    });
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('RCT-000007');
+    expect(text).toContain('Grace Akello');
+    expect(text).toContain('UGX 20,000');
+    expect(text).toContain('UGX 30,000');
+    expect(text).toContain('VOID');
+  });
+
+  it('shows an invoice with reversed lines crossed out and the original total', () => {
+    configure(['BILLING_READ']);
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(InvoicePage);
+    fixture.componentRef.setInput('visitId', 'v1');
+    fixture.detectChanges();
+    http.expectOne('/api/v1/billing/visits/v1/invoice').flush({
+      clinic, invoiceNumber: 'INV-000003', issuedAt: '2026-12-04T09:00:00Z', issuedBy: 'Amos Accountant', patient, visitId: 'v1',
+      visitDate: '2026-12-04T08:00:00Z',
+      lines: [{ description: 'Consultation', amountUgx: 30000, reversed: false, recordedAt: 'x' },
+        { description: 'Wrong item', amountUgx: 20000, reversed: true, recordedAt: 'x' }],
+      totalUgx: 30000, issuedTotalUgx: 50000,
+    });
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('INV-000003');
+    expect(el.querySelectorAll('td.struck').length).toBe(2);
+    expect(el.textContent).toContain('Originally invoiced at UGX 50,000');
+  });
+
+  it('says why an invoice could not be shown', () => {
+    configure(['BILLING_READ']);
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(InvoicePage);
+    fixture.componentRef.setInput('visitId', 'v1');
+    fixture.detectChanges();
+    http.expectOne('/api/v1/billing/visits/v1/invoice').flush({ message: 'No invoice has been issued for this visit' }, { status: 404, statusText: 'Not Found' });
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('[role=alert]')).not.toBeNull();
+  });
+});
+
 describe('AccountPage', () => {
-  function setup(permissions: string[], account: Account = ACCOUNT) {
+  function setup(permissions: string[], account: Account = ACCOUNT, visits: VisitOption[] = []) {
     configure(permissions);
     const http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(AccountPage);
     fixture.componentRef.setInput('id', 'p1');
     fixture.detectChanges();
     http.expectOne('/api/v1/billing/patients/p1').flush(account);
+    http.expectOne('/api/v1/billing/patients/p1/visits').flush(visits);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     const button = (text: string) => ([...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === text) as HTMLButtonElement | undefined) ?? (menuAction(fixture, text) as HTMLButtonElement | undefined);
@@ -112,14 +226,14 @@ describe('AccountPage', () => {
     const { el, fixture } = setup(['BILLING_READ']);
     expect(el.textContent).not.toContain('Add a charge');
     expect(el.textContent).not.toContain('Record a payment');
-    expect(menuLabels(fixture).flat()).toEqual([]);
+    expect(menuLabels(fixture).flat()).toEqual(['Print receipt']);
   });
 
   it('offers the accountant both forms and a reverse button per live entry', () => {
     const { el, fixture } = setup(['BILLING_READ', 'BILLING_WRITE']);
     expect(el.textContent).toContain('Add a charge');
     expect(el.textContent).toContain('Record a payment');
-    expect(menuLabels(fixture)).toEqual([['Reverse entry'], ['Reverse entry']]);
+    expect(menuLabels(fixture)).toEqual([['Print receipt', 'Reverse entry'], ['Reverse entry']]);
   });
 
   it('does not offer to reverse something already reversed, or a reversal', () => {
@@ -128,7 +242,7 @@ describe('AccountPage', () => {
       entries: [{ ...PAYMENT, id: 'e3', type: 'PAYMENT_REVERSAL', reversesId: 'e2' }, { ...PAYMENT, reversed: true }, CHARGE],
     };
     const { fixture } = setup(['BILLING_READ', 'BILLING_WRITE'], reversed);
-    expect(menuLabels(fixture).flat()).toEqual(['Reverse entry']);
+    expect(menuLabels(fixture).flat()).toEqual(['Print receipt', 'Reverse entry']);
   });
 
   it('refuses a mobile money payment with no reference without calling the server', () => {
@@ -153,6 +267,7 @@ describe('AccountPage', () => {
     expect(req.request.body).toEqual({ amountUgx: 10000, method: 'CASH', reference: null });
     req.flush({ ...PAYMENT, id: 'e9' });
     http.expectOne('/api/v1/billing/patients/p1').flush({ ...ACCOUNT, paidUgx: 30000, balanceUgx: 20000 });
+    http.expectOne('/api/v1/billing/patients/p1/visits').flush([]);
     fixture.detectChanges();
     expect(el.textContent).toContain('Payment of UGX 10,000 recorded');
     expect(el.textContent).toContain('UGX 20,000');
@@ -187,6 +302,7 @@ describe('AccountPage', () => {
     expect(req.request.body).toEqual({ reason: 'Wrong patient' });
     req.flush({ ...PAYMENT, id: 'e8', type: 'PAYMENT_REVERSAL' });
     http.expectOne('/api/v1/billing/patients/p1').flush(ACCOUNT);
+    http.expectOne('/api/v1/billing/patients/p1/visits').flush([]);
   });
 
   it('says nothing is owed and hides the payment form when the balance is zero', () => {

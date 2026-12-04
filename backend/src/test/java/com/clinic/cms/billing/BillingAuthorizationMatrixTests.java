@@ -72,6 +72,10 @@ class BillingAuthorizationMatrixTests {
             new Endpoint(HttpMethod.POST, b + "/patients/" + any + "/charges", writers),
             new Endpoint(HttpMethod.POST, b + "/patients/" + any + "/payments", writers),
             new Endpoint(HttpMethod.POST, b + "/entries/" + any + "/reverse", writers),
+            new Endpoint(HttpMethod.GET, b + "/patients/" + any + "/visits", readers),
+            new Endpoint(HttpMethod.GET, b + "/entries/" + any + "/receipt", readers),
+            new Endpoint(HttpMethod.GET, b + "/visits/" + any + "/invoice", readers),
+            new Endpoint(HttpMethod.POST, b + "/visits/" + any + "/invoice", writers),
         };
     }
 

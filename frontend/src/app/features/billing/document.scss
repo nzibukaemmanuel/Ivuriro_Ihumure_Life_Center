@@ -1,0 +1,20 @@
+.doc { max-width: 720px; margin: 0 auto; padding: 32px; background: #fff; border: 1px solid var(--c-border); border-radius: 10px; position: relative; }
+.doc-head { display: flex; justify-content: space-between; gap: 16px; border-bottom: 2px solid #111; padding-bottom: 12px; margin-bottom: 16px;
+  h1 { margin: 0; font-size: 20px; letter-spacing: 0.02em; }
+  p { margin: 2px 0 0; font-size: 13px; color: var(--c-text-2); }
+  .title { text-align: right; strong { display: block; font-size: 18px; } }
+}
+.meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 24px; margin: 0 0 16px;
+  div { display: flex; flex-direction: column; }
+  dt { font-size: 12px; font-weight: 600; color: var(--c-text-2); }
+  dd { margin: 0; font-size: 14px; }
+}
+.doc table { width: 100%; border-collapse: collapse; th, td { padding: 8px 6px; border-bottom: 1px solid var(--c-border); text-align: left; font-size: 14px; } .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } }
+.struck { text-decoration: line-through; color: var(--c-text-3); }
+.sum { display: flex; justify-content: space-between; font-size: 18px; margin-top: 14px; font-weight: 700; }
+.sub { display: flex; justify-content: space-between; font-size: 14px; margin-top: 6px; }
+.void { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%) rotate(-18deg); font-size: 64px; font-weight: 800;
+  color: rgba(185, 28, 28, 0.25); border: 6px solid rgba(185, 28, 28, 0.25); padding: 0 24px; pointer-events: none; }
+.doc-foot { margin-top: 28px; font-size: 12px; color: var(--c-text-2); }
+.toolbar { display: flex; gap: 10px; justify-content: flex-end; max-width: 720px; margin: 0 auto 12px; }
+@media print { .doc { border: 0; padding: 0; max-width: none; } }

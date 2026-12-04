@@ -4,8 +4,12 @@ import com.clinic.cms.billing.application.AccountView;
 import com.clinic.cms.billing.application.BillingService;
 import com.clinic.cms.billing.application.DebtorsView;
 import com.clinic.cms.billing.application.EntryView;
+import com.clinic.cms.billing.application.InvoiceView;
+import com.clinic.cms.billing.application.ReceiptView;
+import com.clinic.cms.billing.application.VisitOption;
 import jakarta.validation.Valid;
 import java.net.URI;
+import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -45,8 +49,32 @@ class BillingController {
     @PreAuthorize("hasAuthority('BILLING_WRITE')")
     ResponseEntity<EntryView> charge(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID patientId,
                                      @Valid @RequestBody ChargeRequest body) {
-        EntryView created = service.addCharge(actor(jwt), patientId, body.amountUgx(), body.description());
+        EntryView created = service.addCharge(actor(jwt), patientId, body.amountUgx(), body.description(), body.visitId());
         return ResponseEntity.created(URI.create("/api/v1/billing/patients/" + patientId)).body(created);
+    }
+
+    @GetMapping("/patients/{patientId}/visits")
+    @PreAuthorize("hasAuthority('BILLING_READ')")
+    List<VisitOption> visits(@PathVariable UUID patientId) {
+        return service.visitOptions(patientId);
+    }
+
+    @GetMapping("/entries/{entryId}/receipt")
+    @PreAuthorize("hasAuthority('BILLING_READ')")
+    ReceiptView receipt(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID entryId) {
+        return service.receipt(actor(jwt), entryId);
+    }
+
+    @GetMapping("/visits/{visitId}/invoice")
+    @PreAuthorize("hasAuthority('BILLING_READ')")
+    InvoiceView invoice(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID visitId) {
+        return service.invoice(actor(jwt), visitId);
+    }
+
+    @PostMapping("/visits/{visitId}/invoice")
+    @PreAuthorize("hasAuthority('BILLING_WRITE')")
+    InvoiceView issueInvoice(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID visitId) {
+        return service.issueInvoice(actor(jwt), visitId);
     }
 
     @PostMapping("/patients/{patientId}/payments")

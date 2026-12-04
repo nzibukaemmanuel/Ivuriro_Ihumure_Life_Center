@@ -46,6 +46,16 @@
               <span class="err">Enter a whole amount between 1 and 100,000,000.</span>
             }
           </div>
+          @if (openVisits().length > 0) {
+            <div class="field">
+              <label for="c-visit">Visit (optional)</label>
+              <select id="c-visit" formControlName="visitId">
+                <option value="">Not tied to a visit</option>
+                @for (v of openVisits(); track v.id) { <option [value]="v.id">{{ visitLabel(v) }}</option> }
+              </select>
+              <span class="hint">Charges on a visit can be issued together as one invoice.</span>
+            </div>
+          }
           <div class="form-actions"><button type="submit" class="btn primary" [disabled]="working()">Add charge</button></div>
         </form>
       </section>

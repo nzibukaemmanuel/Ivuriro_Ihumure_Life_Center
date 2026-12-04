@@ -5,7 +5,7 @@ JUnit 5 with Testcontainers (real PostgreSQL 17). Unit, service, repository, con
 authorization tests; ArchUnit for module boundaries. Run: `cd backend && ./mvnw verify`.
 
 ## Frontend
-Component, service, form-validation and route-guard tests. Run: `cd frontend && npm test` (184 tests). Time-dependent screens (queue, booking) fix the clock with `vi.useFakeTimers({ toFake: ["Date"] })` so results do not depend on the day the tests run.
+Component, service, form-validation and route-guard tests. Run: `cd frontend && npm test` (192 tests). Time-dependent screens (queue, booking) fix the clock with `vi.useFakeTimers({ toFake: ["Date"] })` so results do not depend on the day the tests run.
 
 Billing tests (`billing/`): ledger rules (balance, overpayment, reference required, amount limits, single reversal, reversal of a reversal, reversal that would leave a credit), the debtors list and totals, the database refusing edits and deletes, six simultaneous payments against one debt (exactly one succeeds), audit rows without free text, and a role-by-endpoint matrix. Ledger cleanup in tests switches the append-only trigger off just long enough to delete.
 
@@ -14,6 +14,8 @@ Clinical tests (`clinical/`): a check-in (booked or walk-in) opens a visit; vita
 Laboratory tests (`laboratory/`): the full order, collect, result, verify path with numeric results flagged against the range and written results flagged by the technician; no result before collection and numbers only for numeric tests; correction allowed until verification and the database then refusing changes and deletes; only the visit's own doctor ordering and only the ordering doctor cancelling, never after a result; stale versions refused; the worklist order (urgent first); audit rows without result values; and a role-by-endpoint matrix for all eight endpoints (the clinical matrix also checks the Lab technician cannot see clinical notes).
 
 Pharmacy tests (`pharmacy/`): receiving with validation and duplicate batches; FEFO across batches with the batches used recorded; expired stock never dispensed and shown separately; insufficient stock changing nothing; two simultaneous dispenses of the last stock (exactly one succeeds, stock never negative); only the visit's own doctor prescribing and checks on the request; allergy warning without blocking; cancellation rules; the worklist; adjustments needing a reason; the database refusing negative stock, edits to the movement log and changes to dispensed items; audit rows without dosing text; and a role-by-endpoint matrix for all nine endpoints (the clinical and laboratory matrices also check the Pharmacist is excluded).
+
+Invoice and receipt tests (`billing/InvoiceReceiptTests`): receipt numbers in order; a receipt showing the balance at that moment and printing identically after later entries; void receipts; charges refused for receipts; issue idempotence and role split; nothing to invoice; charges refused after issue; visit must belong to the patient; reversed lines struck off with the original total kept; visit list with invoice numbers; frozen invoices and audit rows without descriptions; database checks tying receipts to payments and visits to charges. The billing role matrix covers the four new endpoints.
 
 ## End to end
 Registration, booking, check-in, assessment, consultation, lab request and verification,

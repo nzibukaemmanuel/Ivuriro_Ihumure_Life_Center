@@ -14,6 +14,8 @@ export interface Entry {
   reversed: boolean;
   recordedAt: string;
   recordedBy: string | null;
+  visitId: string | null;
+  receiptNumber: string | null;
 }
 
 export interface Account {
@@ -56,4 +58,59 @@ export const TYPE_LABELS: Record<EntryType, string> = {
 /** Whole Uganda shillings, grouped for reading: 1250000 becomes "UGX 1,250,000". */
 export function ugx(amount: number): string {
   return `UGX ${amount.toLocaleString('en-US')}`;
+}
+
+export interface ClinicInfo {
+  name: string;
+  address: string;
+  phone: string;
+}
+
+export interface PatientRef {
+  id: string;
+  patientNumber: string;
+  fullName: string;
+  archived: boolean;
+}
+
+/** A payment receipt as the server builds it: the same figures every time it is printed. */
+export interface Receipt {
+  clinic: ClinicInfo;
+  receiptNumber: string;
+  paidAt: string;
+  amountUgx: number;
+  method: PaymentMethod;
+  reference: string | null;
+  patient: PatientRef;
+  receivedBy: string | null;
+  balanceAfterUgx: number;
+  voided: boolean;
+}
+
+export interface InvoiceLine {
+  description: string;
+  amountUgx: number;
+  reversed: boolean;
+  recordedAt: string;
+}
+
+export interface Invoice {
+  clinic: ClinicInfo;
+  invoiceNumber: string;
+  issuedAt: string;
+  issuedBy: string | null;
+  patient: PatientRef;
+  visitId: string;
+  visitDate: string | null;
+  lines: InvoiceLine[];
+  totalUgx: number;
+  issuedTotalUgx: number;
+}
+
+/** A visit a charge can be put on. */
+export interface VisitOption {
+  id: string;
+  arrivedAt: string;
+  completed: boolean;
+  invoiceNumber: string | null;
 }

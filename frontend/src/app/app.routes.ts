@@ -44,6 +44,8 @@ export const routes: Routes = [
       { path: 'visits/:id', title: 'Visit', canActivate: [permissionGuard('CLINICAL_READ')], loadComponent: () => import('./features/clinical/visit-page').then((m) => m.VisitPage) },
       { path: 'reports', title: 'Reports', loadComponent: placeholder, data: { title: 'Reports', phase: 'Phase 10' } },
       { path: 'billing', title: 'Billing', canActivate: [permissionGuard('BILLING_READ')], loadComponent: () => import('./features/billing/debtors').then((m) => m.DebtorsPage) },
+      { path: 'billing/receipts/:id', title: 'Receipt', canActivate: [permissionGuard('BILLING_READ')], loadComponent: () => import('./features/billing/receipt-page').then((m) => m.ReceiptPage) },
+      { path: 'billing/invoices/:visitId', title: 'Invoice', canActivate: [permissionGuard('BILLING_READ')], loadComponent: () => import('./features/billing/invoice-page').then((m) => m.InvoicePage) },
       { path: 'billing/patients/:id', title: 'Patient account', canActivate: [permissionGuard('BILLING_READ')], loadComponent: () => import('./features/billing/account').then((m) => m.AccountPage) },
       { path: 'pharmacy', title: 'Pharmacy', canActivate: [permissionGuard('PHARMACY_READ')], loadComponent: () => import('./features/pharmacy/pharmacy-worklist').then((m) => m.PharmacyWorklist) },
       { path: 'pharmacy/stock', title: 'Medicine stock', canActivate: [permissionGuard('PHARMACY_READ')], loadComponent: () => import('./features/pharmacy/stock-page').then((m) => m.StockPage) },

@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Account, Debtors, Entry, PaymentMethod } from './billing.models';
+import { Account, Debtors, Entry, Invoice, PaymentMethod, Receipt, VisitOption } from './billing.models';
 
 const BILLING = '/api/v1/billing';
 
@@ -18,8 +18,25 @@ export class BillingService {
     return this.http.get<Account>(`${BILLING}/patients/${patientId}`);
   }
 
-  addCharge(patientId: string, description: string, amountUgx: number): Observable<Entry> {
-    return this.http.post<Entry>(`${BILLING}/patients/${patientId}/charges`, { description, amountUgx });
+  addCharge(patientId: string, description: string, amountUgx: number, visitId: string | null = null): Observable<Entry> {
+    const body = visitId ? { description, amountUgx, visitId } : { description, amountUgx };
+    return this.http.post<Entry>(`${BILLING}/patients/${patientId}/charges`, body);
+  }
+
+  visits(patientId: string): Observable<VisitOption[]> {
+    return this.http.get<VisitOption[]>(`${BILLING}/patients/${patientId}/visits`);
+  }
+
+  receipt(entryId: string): Observable<Receipt> {
+    return this.http.get<Receipt>(`${BILLING}/entries/${entryId}/receipt`);
+  }
+
+  invoice(visitId: string): Observable<Invoice> {
+    return this.http.get<Invoice>(`${BILLING}/visits/${visitId}/invoice`);
+  }
+
+  issueInvoice(visitId: string): Observable<Invoice> {
+    return this.http.post<Invoice>(`${BILLING}/visits/${visitId}/invoice`, {});
   }
 
   recordPayment(patientId: string, amountUgx: number, method: PaymentMethod, reference: string | null): Observable<Entry> {

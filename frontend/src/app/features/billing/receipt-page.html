@@ -1,0 +1,30 @@
+<div class="toolbar no-print">
+  <button type="button" class="btn" (click)="back()">Back</button>
+  <button type="button" class="btn primary" [disabled]="!receipt()" (click)="print()">Print</button>
+</div>
+@if (error(); as message) { <p class="banner error" role="alert">{{ message }}</p> }
+@if (receipt(); as r) {
+  <article class="doc" aria-label="Receipt">
+    @if (r.voided) { <div class="void" aria-label="This payment was reversed">VOID</div> }
+    <header class="doc-head">
+      <div>
+        <h1>{{ r.clinic.name }}</h1>
+        @if (r.clinic.address) { <p>{{ r.clinic.address }}</p> }
+        @if (r.clinic.phone) { <p>{{ r.clinic.phone }}</p> }
+      </div>
+      <div class="title"><strong>RECEIPT</strong><span>{{ r.receiptNumber }}</span></div>
+    </header>
+    <dl class="meta">
+      <div><dt>Received from</dt><dd>{{ r.patient.fullName }}</dd></div>
+      <div><dt>Patient number</dt><dd>{{ r.patient.patientNumber }}</dd></div>
+      <div><dt>Date</dt><dd>{{ r.paidAt | date: 'd MMM y, HH:mm' }}</dd></div>
+      <div><dt>Paid by</dt><dd>{{ method(r.method) }}{{ r.reference ? ' · ' + r.reference : '' }}</dd></div>
+    </dl>
+    <div class="sum"><span>Amount received</span><span>{{ ugx(r.amountUgx) }}</span></div>
+    <div class="sub"><span>Balance after this payment</span><span>{{ ugx(r.balanceAfterUgx) }}</span></div>
+    @if (r.voided) { <p class="doc-foot"><strong>This payment was reversed and is no longer valid.</strong></p> }
+    <p class="doc-foot">Received by {{ r.receivedBy ?? '—' }}. Thank you.</p>
+  </article>
+} @else if (!error()) {
+  <p class="empty">Loading receipt…</p>
+}

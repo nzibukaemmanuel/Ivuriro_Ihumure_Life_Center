@@ -58,3 +58,11 @@ button, input { font-family: inherit; }
   -webkit-font-feature-settings: 'liga';
   font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
 }
+
+/* Printing a receipt or invoice: only the document itself goes on paper, not the menus around it. */
+@media print {
+  .skip-link, aside.sidebar, app-header, .main-column > footer, .scrim, .no-print { display: none !important; }
+  .main-column { margin: 0 !important; padding: 0 !important; }
+  main { padding: 0 !important; }
+  body { background: #fff !important; }
+}

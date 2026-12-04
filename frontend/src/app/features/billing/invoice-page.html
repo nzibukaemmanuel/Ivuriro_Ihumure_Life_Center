@@ -1,0 +1,41 @@
+<div class="toolbar no-print">
+  <button type="button" class="btn" (click)="back()">Back</button>
+  <button type="button" class="btn primary" [disabled]="!invoice()" (click)="print()">Print</button>
+</div>
+@if (error(); as message) { <p class="banner error" role="alert">{{ message }}</p> }
+@if (invoice(); as i) {
+  <article class="doc" aria-label="Invoice">
+    <header class="doc-head">
+      <div>
+        <h1>{{ i.clinic.name }}</h1>
+        @if (i.clinic.address) { <p>{{ i.clinic.address }}</p> }
+        @if (i.clinic.phone) { <p>{{ i.clinic.phone }}</p> }
+      </div>
+      <div class="title"><strong>INVOICE</strong><span>{{ i.invoiceNumber }}</span></div>
+    </header>
+    <dl class="meta">
+      <div><dt>Billed to</dt><dd>{{ i.patient.fullName }}</dd></div>
+      <div><dt>Patient number</dt><dd>{{ i.patient.patientNumber }}</dd></div>
+      <div><dt>Visit</dt><dd>{{ i.visitDate ? (i.visitDate | date: 'd MMM y') : '—' }}</dd></div>
+      <div><dt>Issued</dt><dd>{{ i.issuedAt | date: 'd MMM y, HH:mm' }}</dd></div>
+    </dl>
+    <table>
+      <thead><tr><th>Description</th><th class="num">Amount</th></tr></thead>
+      <tbody>
+        @for (l of i.lines; track $index) {
+          <tr>
+            <td [class.struck]="l.reversed">{{ l.description }}@if (l.reversed) { (reversed) }</td>
+            <td class="num" [class.struck]="l.reversed">{{ ugx(l.amountUgx) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <div class="sum"><span>Total</span><span>{{ ugx(i.totalUgx) }}</span></div>
+    @if (i.totalUgx !== i.issuedTotalUgx) {
+      <p class="doc-foot">Originally invoiced at {{ ugx(i.issuedTotalUgx) }}. A charge was reversed after this invoice was issued.</p>
+    }
+    <p class="doc-foot">Issued by {{ i.issuedBy ?? '—' }}.</p>
+  </article>
+} @else if (!error()) {
+  <p class="empty">Loading invoice…</p>
+}

@@ -15,6 +15,12 @@ public sealed interface BillingEvent {
     record Reversed(UUID actorId, UUID entryId, UUID originalId, UUID patientId, EntryType type, long amountUgx)
             implements BillingEvent { }
 
+    /** A numbered invoice was issued for a visit. */
+    record InvoiceIssued(UUID actorId, UUID invoiceId, UUID patientId, UUID visitId, long totalUgx) implements BillingEvent { }
+
+    /** Someone opened a receipt or an invoice (they show a name and money, so the read is recorded). */
+    record DocumentViewed(UUID actorId, String kind, UUID documentId, UUID patientId) implements BillingEvent { }
+
     /** Someone opened one patient's account (it shows a name and what they owe, so the read is recorded). */
     record AccountViewed(UUID actorId, UUID patientId) implements BillingEvent { }
 

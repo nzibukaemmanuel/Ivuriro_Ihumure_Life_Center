@@ -20,7 +20,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import com.clinic.cms.clinical.application.VisitLookup;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -45,13 +47,31 @@ public class BillingService {
     private final StaffDirectory staff;
     private final JdbcClient jdbc;
     private final ApplicationEventPublisher events;
+    private final VisitLookup visits;
+
+    @Value("${clinic.name:IHUMURE LIFE CENTER}")
+    private String clinicName;
+    @Value("${clinic.address:}")
+    private String clinicAddress;
+    @Value("${clinic.phone:}")
+    private String clinicPhone;
 
     @Transactional
-    public EntryView addCharge(UUID actorId, UUID patientId, long amountUgx, String description) {
+    public EntryView addCharge(UUID actorId, UUID patientId, long amountUgx, String description, UUID visitId) {
         requireAmount(amountUgx);
         requireText("description", description);
         lockPatient(patientId);
-        BillingEntry saved = entries.saveAndFlush(BillingEntry.charge(patientId, amountUgx, description, actorId));
+        if (visitId != null) {
+            var visit = visits.find(visitId).orElse(null);
+            if (visit == null || !visit.patientId().equals(patientId)) {
+                throw new FieldValidationException(List.of(new FieldViolation("visitId", "Choose one of this patient's visits")));
+            }
+            if (invoiceNumberOf(visitId) != null) {
+                throw new BusinessRuleException("INVOICE_ISSUED",
+                        "An invoice has already been issued for this visit, so no more charges can be added to it");
+            }
+        }
+        BillingEntry saved = entries.saveAndFlush(BillingEntry.charge(patientId, visitId, amountUgx, description, actorId));
         events.publishEvent(new BillingEvent.ChargeAdded(actorId, saved.getId(), patientId, amountUgx));
         return toView(saved, false, Map.of());
     }
@@ -96,6 +116,113 @@ public class BillingService {
         events.publishEvent(new BillingEvent.Reversed(actorId, saved.getId(), entryId, original.getPatientId(),
                 saved.getEntryType(), saved.getAmountUgx()));
         return toView(saved, false, Map.of());
+    }
+
+    /** The patient's visits, so a charge can be put on one; those already invoiced show their invoice number. */
+    @Transactional
+    public List<VisitOption> visitOptions(UUID patientId) {
+        patients.find(patientId).orElseThrow(() -> new NotFoundException("Patient not found"));
+        Map<UUID, String> numbers = new HashMap<>();
+        jdbc.sql("select visit_id, invoice_number from invoices where patient_id = :id").param("id", patientId)
+                .query((rs, n) -> {
+                    numbers.put(rs.getObject("visit_id", UUID.class), rs.getString("invoice_number"));
+                    return 1;
+                }).list();
+        return visits.forPatient(patientId).stream()
+                .map(v -> new VisitOption(v.id(), v.arrivedAt(), v.completed(), numbers.get(v.id()))).toList();
+    }
+
+    /** The receipt for one payment. Works out the balance as it stood right after that payment. */
+    @Transactional
+    public ReceiptView receipt(UUID actorId, UUID entryId) {
+        BillingEntry e = entries.findById(entryId).orElseThrow(() -> new NotFoundException("Entry not found"));
+        if (e.getEntryType() != EntryType.PAYMENT) {
+            throw new BusinessRuleException("NOT_A_PAYMENT", "Receipts are only printed for payments");
+        }
+        PatientBrief p = patients.find(e.getPatientId()).orElseThrow(() -> new NotFoundException("Patient not found"));
+        long balanceAfter = jdbc.sql("""
+                select coalesce(sum(case entry_type when 'CHARGE' then amount_ugx when 'CHARGE_REVERSAL' then -amount_ugx
+                                                    when 'PAYMENT' then -amount_ugx when 'PAYMENT_REVERSAL' then amount_ugx end), 0)
+                  from billing_entries
+                 where patient_id = :patient
+                   and (recorded_at < :at or (recorded_at = :at and id <= :id))
+                """).param("patient", e.getPatientId()).param("at", Timestamp.from(e.getRecordedAt())).param("id", e.getId())
+                .query(Long.class).single();
+        events.publishEvent(new BillingEvent.DocumentViewed(actorId, "RECEIPT", e.getId(), e.getPatientId()));
+        return new ReceiptView(clinic(), e.getReceiptNumber(), e.getRecordedAt(), e.getAmountUgx(), e.getPaymentMethod().name(),
+                e.getReference(), new AccountView.PatientRef(p.id(), p.patientNumber(), p.fullName(), p.archived()),
+                staffName(e.getRecordedBy()), balanceAfter, entries.existsByReversesId(e.getId()));
+    }
+
+    /** Issues the visit's invoice, or returns the one already issued. Charges are frozen on the visit from then on. */
+    @Transactional
+    public InvoiceView issueInvoice(UUID actorId, UUID visitId) {
+        var visit = visits.find(visitId).orElseThrow(() -> new NotFoundException("Visit not found"));
+        lockPatient(visit.patientId());
+        if (invoiceNumberOf(visitId) != null) {
+            return invoiceFor(visitId);
+        }
+        long total = lines(visitId).stream().filter(l -> !l.reversed()).mapToLong(InvoiceView.Line::amountUgx).sum();
+        if (total <= 0) {
+            throw new BusinessRuleException("NOTHING_TO_INVOICE", "This visit has no charges to invoice");
+        }
+        UUID id = UUID.randomUUID();
+        jdbc.sql("""
+                insert into invoices (id, invoice_number, patient_id, visit_id, total_ugx, issued_by)
+                values (:id, 'INV-' || lpad(nextval('invoice_number_seq')::text, 6, '0'), :patient, :visit, :total, :by)
+                """).param("id", id).param("patient", visit.patientId()).param("visit", visitId).param("total", total)
+                .param("by", actorId).update();
+        events.publishEvent(new BillingEvent.InvoiceIssued(actorId, id, visit.patientId(), visitId, total));
+        return invoiceFor(visitId);
+    }
+
+    /** The invoice already issued for a visit. */
+    @Transactional
+    public InvoiceView invoice(UUID actorId, UUID visitId) {
+        InvoiceView view = invoiceFor(visitId);
+        events.publishEvent(new BillingEvent.DocumentViewed(actorId, "INVOICE", visitId, view.patient().id()));
+        return view;
+    }
+
+    private InvoiceView invoiceFor(UUID visitId) {
+        record Head(UUID patientId, String number, Instant issuedAt, UUID by, long total) { }
+        Head h = jdbc.sql("select patient_id, invoice_number, issued_at, issued_by, total_ugx from invoices where visit_id = :v")
+                .param("v", visitId)
+                .query((rs, n) -> new Head(rs.getObject("patient_id", UUID.class), rs.getString("invoice_number"),
+                        rs.getTimestamp("issued_at").toInstant(), rs.getObject("issued_by", UUID.class), rs.getLong("total_ugx")))
+                .optional().orElseThrow(() -> new NotFoundException("No invoice has been issued for this visit"));
+        PatientBrief p = patients.find(h.patientId()).orElseThrow(() -> new NotFoundException("Patient not found"));
+        List<InvoiceView.Line> lines = lines(visitId);
+        Instant visitDate = visits.forPatient(h.patientId()).stream().filter(v -> v.id().equals(visitId))
+                .map(VisitLookup.VisitSummary::arrivedAt).findFirst().orElse(null);
+        return new InvoiceView(clinic(), h.number(), h.issuedAt(), staffName(h.by()),
+                new AccountView.PatientRef(p.id(), p.patientNumber(), p.fullName(), p.archived()), visitId, visitDate, lines,
+                lines.stream().filter(l -> !l.reversed()).mapToLong(InvoiceView.Line::amountUgx).sum(), h.total());
+    }
+
+    private List<InvoiceView.Line> lines(UUID visitId) {
+        return jdbc.sql("""
+                select c.description, c.amount_ugx, c.recorded_at,
+                       exists (select 1 from billing_entries r where r.reverses_id = c.id) as reversed
+                  from billing_entries c where c.visit_id = :v and c.entry_type = 'CHARGE'
+                 order by c.recorded_at, c.id
+                """).param("v", visitId)
+                .query((rs, n) -> new InvoiceView.Line(rs.getString("description"), rs.getLong("amount_ugx"),
+                        rs.getBoolean("reversed"), rs.getTimestamp("recorded_at").toInstant()))
+                .list();
+    }
+
+    private String invoiceNumberOf(UUID visitId) {
+        return jdbc.sql("select invoice_number from invoices where visit_id = :v").param("v", visitId)
+                .query(String.class).optional().orElse(null);
+    }
+
+    private String staffName(UUID id) {
+        return id == null ? null : staff.find(id).map(StaffMember::fullName).orElse(null);
+    }
+
+    private ClinicInfo clinic() {
+        return new ClinicInfo(clinicName, clinicAddress, clinicPhone);
     }
 
     @Transactional
@@ -197,6 +324,7 @@ public class BillingService {
     private static EntryView toView(BillingEntry e, boolean reversed, Map<UUID, String> names) {
         return new EntryView(e.getId(), e.getEntryType().name(), e.getAmountUgx(), e.getDescription(),
                 e.getPaymentMethod() == null ? null : e.getPaymentMethod().name(), e.getReference(), e.getReversesId(),
-                reversed, e.getRecordedAt(), e.getRecordedBy() == null ? null : names.get(e.getRecordedBy()));
+                reversed, e.getRecordedAt(), e.getRecordedBy() == null ? null : names.get(e.getRecordedBy()),
+                e.getVisitId(), e.getReceiptNumber());
     }
 }
