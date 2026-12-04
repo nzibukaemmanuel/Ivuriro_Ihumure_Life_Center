@@ -64,12 +64,16 @@ Rules (409): `SELF_DEACTIVATION`, `SELF_ROLE_CHANGE`, `SELF_PASSWORD_RESET`, `LA
 |---|---|---|
 | POST /patients | PATIENT_WRITE | Register a patient. 201 with `Location`. |
 | PUT /patients/{id} | PATIENT_WRITE | Replace the details. Body must carry the `version` last seen. |
+| GET /patients | PATIENT_READ | Search and list (paged). Query: `search`, `status` (ACTIVE default, or ARCHIVED), `page`, `size` (max 100, default 20), `sort` (lastName, firstName, patientNumber, createdAt, dateOfBirth; default lastName then firstName). |
+| GET /patients/{id} | PATIENT_READ | Full record. Archived patients can be opened. |
+
+Search: up to 5 words, every word must match somewhere in first, last or other names, patient number, National ID, or phone (any typed form: `0700123`, `+256700123456`, `700123`). Case-insensitive; `%`, `_` and quotes are plain text. List rows are summaries (no National ID or email); the full record has everything. Equal sort keys fall back to id, so paging is stable.
 
 Body fields: `firstName`, `lastName`, `sex` (MALE, FEMALE, OTHER), `dateOfBirth` (required); optional `otherNames`, `dobEstimated`, `phone`, `alternativePhone`, `nextOfKinPhone` (any Ugandan format; stored as +256XXXXXXXXX), `email`, `nationalId` (14 letters and digits, upper-cased), `district`, `address`, `nextOfKinName`, `nextOfKinRelationship`, `bloodGroup`. Response adds `id`, `patientNumber` (IIL-000042), `ageYears`, `status`, `createdAt`, `version`.
 
 Duplicate check on registration: an existing patient with the same phone and a similar name, or the same date of birth and a similar name (spelling variants and swapped name order match; a shared phone alone does not, because families share phones), stops the registration with 409 `POSSIBLE_DUPLICATE` and `details`: up to 5 matches (`id`, `patientNumber`, name, date of birth, district, masked phone, `status`, `reasons`). After the user confirms it is someone else, send the same request with `"confirmNotDuplicate": true`. Archived patients still count as matches.
 
-Errors: 400 `VALIDATION_FAILED` (lists each bad field), 404, 409 `DUPLICATE_NATIONAL_ID`, `PATIENT_ARCHIVED`, `CONCURRENT_UPDATE` (someone saved first: reload and retry). Audit: PATIENT_REGISTERED, PATIENT_DUPLICATE_WARNING_OVERRIDDEN (number of matches only), PATIENT_UPDATED (names of changed fields only, never values).
+Errors: 400 `VALIDATION_FAILED` (lists each bad field), 404, 409 `DUPLICATE_NATIONAL_ID`, `PATIENT_ARCHIVED`, `CONCURRENT_UPDATE` (someone saved first: reload and retry). Audit: PATIENT_REGISTERED, PATIENT_DUPLICATE_WARNING_OVERRIDDEN (number of matches only), PATIENT_UPDATED, PATIENT_VIEWED (every record opened: who, which patient, when), PATIENT_SEARCHED (filter names and result count, never the search words) (names of changed fields only, never values).
 
 ## Audit log
 | Method and path | Permission | Purpose |
