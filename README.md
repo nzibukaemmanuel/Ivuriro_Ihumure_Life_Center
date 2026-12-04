@@ -8,9 +8,9 @@ Java 21, Node 22+, Docker. (Maven is provided by `./mvnw`.)
 
 ## Run locally
 ```bash
-cp .env.example .env          # then set DB_PASSWORD
+cp .env.example .env          # then set DB_PASSWORD and CMS_JWT_SECRET (32+ chars)
 docker compose up -d db       # PostgreSQL on localhost:5432
-cd backend && ./mvnw spring-boot:run     # API on :8080 (needs DB_PASSWORD in env)
+cd backend && ./mvnw spring-boot:run     # API on :8080 (needs DB_PASSWORD and CMS_JWT_SECRET in env)
 cd frontend && npm install && npm start  # UI on :4200
 ```
 - Health: http://localhost:8080/actuator/health
