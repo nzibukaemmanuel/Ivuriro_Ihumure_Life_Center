@@ -25,3 +25,8 @@ cd frontend && npm test
 ## Documentation
 See [docs/](docs/): ARCHITECTURE, DATABASE_DESIGN, SECURITY, DEVELOPMENT_ROADMAP, and others.
 Current status: **Phase 1 (setup)**.
+
+## Docs index
+- [SRS](docs/SRS.md), [Architecture](docs/ARCHITECTURE.md), [Database](docs/DATABASE_DESIGN.md)
+- [API](docs/API_DOCUMENTATION.md), [Security](docs/SECURITY.md), [Testing](docs/TESTING_STRATEGY.md)
+- [Roadmap](docs/DEVELOPMENT_ROADMAP.md), [Deployment](docs/DEPLOYMENT.md)
