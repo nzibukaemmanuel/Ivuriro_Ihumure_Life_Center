@@ -90,6 +90,9 @@ Enforced by the server (URL rule plus `@PreAuthorize`) and proved by the role-by
 
 Money records cannot be edited or deleted, only reversed with a reason, and the database enforces that. Every charge, payment, reversal and account look-up is audited. The administrator can oversee but cannot change money, so one person cannot both alter accounts and approve them. Enforced by URL rule plus `@PreAuthorize` and proved by the billing role-by-endpoint tests.
 
+### Administrator and patient registration
+Decision (Dec 2026): the Administrator holds PATIENT_WRITE so the person running the clinic can register patients and fix details; this was previously read and archive only. Allergies, alerts and consents remain with clinical staff. Registering and editing are audited as before. Revisit if the Administrator role is ever given to someone who should not create medical records.
+
 ### Reports and notifications
 Reports need REPORT_READ (Administrator and Accountant only) and return counts and totals, never a row about a person. Reading one is audited with its dates. Notifications are private to their owner: marking another person's notification answers 404, so its existence is not revealed. Notification text carries no patient name or result, only a generic title and a link, because the bell is visible on a shared screen. Messages are private to their two people: the inbox and sent lists are filtered by the signed-in user, and marking a message read answers 404 unless you are the recipient. Messages go only to active staff. Sending is audited with ids only (never the subject or text), and the screen tells people to keep patient details in the chart, because messages are not part of the medical record. Open: retention and deletion of old messages, and attachments (not offered). Open: email or SMS delivery (would need the outbox and a provider decision), and retention of read notifications.
 

@@ -162,8 +162,8 @@ class PatientPersistenceTests {
 
     @Test
     void migrationGrantsLeastPrivilegePatientPermissions() {
-        assertThat(permissionsOf("ADMINISTRATOR")).contains("PATIENT_READ", "PATIENT_ARCHIVE")
-                .doesNotContain("PATIENT_WRITE", "ALLERGY_WRITE", "CONSENT_WRITE");
+        assertThat(permissionsOf("ADMINISTRATOR")).contains("PATIENT_READ", "PATIENT_WRITE", "PATIENT_ARCHIVE")
+                .doesNotContain("ALLERGY_WRITE", "CONSENT_WRITE");
         assertThat(permissionsOf("RECEPTIONIST")).contains("PATIENT_READ", "PATIENT_WRITE", "CONSENT_WRITE")
                 .doesNotContain("ALLERGY_WRITE", "PATIENT_ARCHIVE");
         assertThat(permissionsOf("NURSE")).contains("PATIENT_READ", "ALLERGY_WRITE")

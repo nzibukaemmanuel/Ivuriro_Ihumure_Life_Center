@@ -143,7 +143,7 @@ class PatientArchiveApiTests {
         mvc.perform(put("/api/v1/patients/" + patient.getId()).header(HttpHeaders.AUTHORIZATION, admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"version\":1,\"firstName\":\"G\",\"lastName\":\"A\",\"sex\":\"FEMALE\",\"dateOfBirth\":\"1990-05-17\"}"))
-                .andExpect(status().isForbidden()); // administrators never edit; and even a clinician is refused:
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("PATIENT_ARCHIVED")); // the administrator may edit, but not an archived record; nor may a clinician:
         activeUser(userService, "nurse@clinic.test", "NURSE");
         String nurse = bearer(mvc, "nurse@clinic.test", PASSWORD);
         mvc.perform(put("/api/v1/patients/" + patient.getId()).header(HttpHeaders.AUTHORIZATION, nurse)

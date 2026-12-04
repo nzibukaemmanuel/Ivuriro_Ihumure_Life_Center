@@ -84,9 +84,9 @@ class PatientAuthorizationMatrixTests {
         String any = "00000000-0000-0000-0000-000000000000";
         return new Endpoint[] {
             new Endpoint(HttpMethod.GET, "/api/v1/patients", Set.of(ADMIN, RECEPTION, NURSE, DOCTOR)),
-            new Endpoint(HttpMethod.POST, "/api/v1/patients", Set.of(RECEPTION, NURSE, DOCTOR)),
+            new Endpoint(HttpMethod.POST, "/api/v1/patients", Set.of(ADMIN, RECEPTION, NURSE, DOCTOR)),
             new Endpoint(HttpMethod.GET, base, Set.of(ADMIN, RECEPTION, NURSE, DOCTOR)),
-            new Endpoint(HttpMethod.PUT, base, Set.of(RECEPTION, NURSE, DOCTOR)),
+            new Endpoint(HttpMethod.PUT, base, Set.of(ADMIN, RECEPTION, NURSE, DOCTOR)),
             new Endpoint(HttpMethod.POST, base + "/archive", Set.of(ADMIN)),
             new Endpoint(HttpMethod.POST, base + "/restore", Set.of(ADMIN)),
             new Endpoint(HttpMethod.GET, base + "/allergies", Set.of(ADMIN, RECEPTION, NURSE, DOCTOR)),

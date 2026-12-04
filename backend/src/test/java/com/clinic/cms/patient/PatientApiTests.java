@@ -90,15 +90,15 @@ class PatientApiTests {
     void anonymousAndUnauthorisedRolesAreRefused() throws Exception {
         mvc.perform(post("/api/v1/patients").contentType(MediaType.APPLICATION_JSON).content(body("Grace", null, null)))
                 .andExpect(status().isUnauthorized());
-        activeUser(userService, "admin@clinic.test", "ADMINISTRATOR"); // reads and archives only
-        register(bearer(mvc, "admin@clinic.test", PASSWORD), body("Grace", null, null)).andExpect(status().isForbidden());
-        update(bearer(mvc, "admin@clinic.test", PASSWORD), "00000000-0000-0000-0000-000000000001",
+        activeUser(userService, "pharm@clinic.test", "PHARMACIST");
+        register(bearer(mvc, "pharm@clinic.test", PASSWORD), body("Grace", null, null)).andExpect(status().isForbidden());
+        update(bearer(mvc, "pharm@clinic.test", PASSWORD), "00000000-0000-0000-0000-000000000001",
                 body("Grace", null, null, 0L)).andExpect(status().isForbidden());
     }
 
     @Test
-    void receptionistNurseAndDoctorMayRegister() throws Exception {
-        for (String role : List.of("RECEPTIONIST", "NURSE", "DOCTOR")) {
+    void administratorReceptionistNurseAndDoctorMayRegister() throws Exception {
+        for (String role : List.of("ADMINISTRATOR", "RECEPTIONIST", "NURSE", "DOCTOR")) {
             String email = role.toLowerCase() + "@clinic.test";
             activeUser(userService, email, role);
             register(bearer(mvc, email, PASSWORD), body("Grace" + role.charAt(0), null, null))
