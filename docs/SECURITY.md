@@ -44,7 +44,17 @@
 - Reading the audit log is itself audited (filter names only, not values).
 - Audit SQL uses named parameters; filter values and the sort direction cannot alter the statement.
 
+## Implemented (Phase 2, step 8: browser client)
+- The access token is kept in memory only, never in localStorage or sessionStorage; the refresh token is an HttpOnly cookie that scripts cannot read.
+- The token is sent only to this application API, never to other origins.
+- Simultaneous expired-token calls share one refresh, so rotation never looks like token theft.
+- Failed sign-in shows one generic message and does not reveal whether an email exists.
+- A user on a temporary password can reach only the change-password page until it is changed.
+
 ## Open items
+- Self-host fonts (currently loaded from Google Fonts) and add a Content-Security-Policy before production.
+- Replace the built-in common-password list with a breached-password check.
+- Rate limiting is per instance and keyed on the connection address; behind a reverse proxy it must use the real client IP.
 - Country and applicable health-data law (consent, retention, residency): **undecided**.
 - Disable Swagger UI and `/v3/api-docs` in production.
 - Legal/compliance review required before go-live.
