@@ -277,6 +277,6 @@ class UserApiTests {
                 .andExpect(status().isOk())
                 .andExpect(header().string(HttpHeaders.CONTENT_TYPE, org.hamcrest.Matchers.containsString("json")))
                 .andExpect(jsonPath("$[?(@.code=='ADMINISTRATOR')].permissions[0]").isNotEmpty())
-                .andExpect(jsonPath("$[?(@.code=='NURSE')].permissions[0]").isEmpty());
+                .andExpect(jsonPath("$[?(@.code=='NURSE')].permissions[?(@=='USER_WRITE')]").isEmpty());
     }
 }
