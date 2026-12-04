@@ -87,6 +87,16 @@ Errors: 400 `VALIDATION_FAILED` (lists each bad field), 404, 409 `DUPLICATE_NATI
 
 Severity: MILD, MODERATE, SEVERE, LIFE_THREATENING. Allergy status: ACTIVE, RESOLVED (can return to ACTIVE), ENTERED_IN_ERROR (final). Nothing is deleted and the substance cannot be edited: mark the wrong one entered in error and add the right one. Errors: 409 `DUPLICATE_ALLERGY` (same active substance, case-insensitive), `ALLERGY_ENTERED_IN_ERROR`, `PATIENT_ARCHIVED`, `CONCURRENT_UPDATE`. Receptionists and administrators can read but not write. Audit: ALLERGY_ADDED, ALLERGY_UPDATED (new status), ALERT_ADDED, ALERT_UPDATED (active flag): ids and enums only, never the substance or message text.
 
+### Consent
+| Method and path | Permission | Purpose |
+|---|---|---|
+| GET /patients/{id}/consents | PATIENT_READ | `current` (one entry per type: GRANTED, WITHDRAWN, DECLINED or NOT_RECORDED) and `history` (every decision, newest first). |
+| POST /patients/{id}/consents | CONSENT_WRITE | Record a decision: `consentType` (DATA_PROCESSING, CROSS_BORDER_STORAGE), `granted` (false = refusal or withdrawal), `givenBy` (PATIENT, GUARDIAN, REPRESENTATIVE), `note`. Returns the updated summary. |
+
+History only: there is no update or delete (PUT and DELETE return 405) and the database refuses to change or remove rows. A change of mind is a new entry. `note` is required when a guardian or representative consents (who and relationship). A patient under 18 cannot consent for themselves (400 on `givenBy`); this follows the Uganda Data Protection and Privacy Act as understood in SECURITY.md and must be confirmed with counsel. Repeating the current decision returns 409 `CONSENT_UNCHANGED`. Withdrawal is allowed on archived patients. Receptionists and nurses record; doctors and administrators read. Audit: CONSENT_RECORDED (type and outcome only, never the note).
+
+General errors: unknown path 404 `NOT_FOUND`, wrong method 405 `METHOD_NOT_ALLOWED`, wrong content type 415 `UNSUPPORTED_MEDIA_TYPE`.
+
 ## Audit log
 | Method and path | Permission | Purpose |
 |---|---|---|
