@@ -21,7 +21,7 @@ class BootstrapAdminInitializerTests {
     @Autowired UserRepository users;
 
     private BootstrapAdminInitializer initializer(String email, String password) {
-        return new BootstrapAdminInitializer(service, users, email, password);
+        return new BootstrapAdminInitializer(service, users, email, password, "Dr. Test Admin");
     }
 
     @Test
