@@ -137,4 +137,22 @@ public class User extends AuditableEntity {
     public void assignClinic(UUID clinicId) {
         this.clinicId = clinicId;
     }
+
+    public void unlock() {
+        this.failedLoginAttempts = 0;
+        this.lockedUntil = null;
+    }
+
+    public boolean hasRole(String roleCode) {
+        return roles.stream().anyMatch(r -> r.getCode().equals(roleCode));
+    }
+
+    public void stampCreatedBy(UUID actorId) {
+        this.createdBy = actorId;
+        this.updatedBy = actorId;
+    }
+
+    public void stampUpdatedBy(UUID actorId) {
+        this.updatedBy = actorId;
+    }
 }
