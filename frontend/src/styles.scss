@@ -26,11 +26,38 @@ html {
   --c-primary-soft: #e8f0fe;
   --c-green: #16a34a;
   --c-red: #ef4444;
+  --c-hover: #f8fafd;
+  --c-unread: #eef4ff;
+  --c-error-bg: #fdecec;
+  --c-error-text: #991b1b;
+  --c-warn-bg: #fff3e0;
+  --c-warn-text: #92400e;
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
+/* Dark appearance: same names, different values. Components only ever use the names. */
+:root[data-theme='dark'] {
+  --c-bg: #0f1626;
+  --c-surface: #172036;
+  --c-border: #2a3550;
+  --c-text: #e6ebf5;
+  --c-text-2: #a3aec5;
+  --c-text-3: #7c88a3;
+  --c-primary: #6b9bff;
+  --c-primary-soft: #1d2b4d;
+  --c-green: #4ade80;
+  --c-red: #f87171;
+  --c-hover: #1d2742;
+  --c-unread: #1d2b4d;
+  --c-error-bg: #3a1c20;
+  --c-error-text: #fca5a5;
+  --c-warn-bg: #3a2c14;
+  --c-warn-text: #fcd34d;
+  color-scheme: dark;
+}
+
 body {
-  color-scheme: light;
+  color-scheme: inherit;
   background-color: var(--c-bg);
   color: var(--c-text);
   font-family: var(--font);
@@ -65,4 +92,5 @@ button, input { font-family: inherit; }
   .main-column { margin: 0 !important; padding: 0 !important; }
   main { padding: 0 !important; }
   body { background: #fff !important; }
+  :root[data-theme='dark'] { --c-bg: #fff; --c-surface: #fff; --c-border: #e8ecf3; --c-text: #1f2a44; --c-text-2: #6b7790; --c-text-3: #9aa4b8; }
 }

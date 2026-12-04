@@ -10,12 +10,12 @@
 .dx-row label.radio { display: flex; gap: 6px; align-items: center; font-size: 12px; white-space: nowrap; }
 .dx-hits { list-style: none; margin: 6px 0 0; padding: 0; border: 1px solid var(--c-border); border-radius: 8px; overflow: hidden;
   li + li { border-top: 1px solid var(--c-border); }
-  button { display: flex; gap: 10px; width: 100%; text-align: left; padding: 8px 12px; border: 0; background: #fff; font: inherit; font-size: 13px; cursor: pointer; }
-  button:hover { background: #f8fafd; }
+  button { display: flex; gap: 10px; width: 100%; text-align: left; padding: 8px 12px; border: 0; background: var(--c-surface); font: inherit; font-size: 13px; cursor: pointer; }
+  button:hover { background: var(--c-hover); }
 }
 .readonly { white-space: pre-wrap; margin: 0 0 12px; font-size: 13px; }
 .sec { font-size: 12px; font-weight: 600; color: var(--c-text-2); margin-bottom: 2px; }
-.confirm { padding: 10px 14px; border-radius: 8px; background: #fff3e0; color: #92400e; font-size: 13px; margin-bottom: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.confirm { padding: 10px 14px; border-radius: 8px; background: var(--c-warn-bg); color: var(--c-warn-text); font-size: 13px; margin-bottom: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .addendum { padding: 10px 0; border-top: 1px solid var(--c-border); font-size: 13px; small { display: block; color: var(--c-text-2); } }
 @media (max-width: 640px) { .dx-row { grid-template-columns: 1fr 1fr; } }
 .totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }

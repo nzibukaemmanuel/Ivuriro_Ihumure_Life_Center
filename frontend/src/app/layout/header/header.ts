@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import { ThemeService } from '../../core/theme/theme.service';
 import { AppNotification } from '../../core/notifications/notification.service';
 import { Avatar } from '../../shared/ui/avatar';
 
@@ -16,6 +17,8 @@ export interface HeaderUser {
   styleUrl: './header.scss',
 })
 export class Header {
+  protected readonly theme = inject(ThemeService);
+
   readonly user = input.required<HeaderUser>();
   readonly unreadNotifications = input(0);
   readonly notifications = input<readonly AppNotification[]>([]);

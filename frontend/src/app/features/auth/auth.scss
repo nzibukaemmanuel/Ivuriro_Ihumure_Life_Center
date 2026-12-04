@@ -3,14 +3,14 @@
   min-height: 100vh;
   place-items: center;
   padding: 24px;
-  background: var(--color-bg, #f4f6fb);
+  background: var(--c-bg);
 }
 
 .auth-card {
   width: min(420px, 100%);
   padding: 32px;
   border-radius: 16px;
-  background: #fff;
+  background: var(--c-surface);
   box-shadow: 0 8px 30px rgb(15 23 42 / 8%);
 }
 

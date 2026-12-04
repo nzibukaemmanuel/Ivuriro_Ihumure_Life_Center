@@ -6,7 +6,7 @@ td { padding: 10px; border-bottom: 1px solid var(--c-border); vertical-align: mi
 .who { display: grid; strong { font-weight: 600; } small { color: var(--c-text-2); font-size: 12px; } }
 .tag { margin-left: 6px; color: var(--c-text-2); font-size: 11px; }
 .actions { text-align: right; white-space: nowrap; .btn + .btn, .btn + a.btn { margin-left: 6px; } }
-.reset-row td { background: #f8fafd; }
+.reset-row td { background: var(--c-hover); }
 .reset { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; .grow { flex: 1; min-width: 240px; } }
 .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 13px; .btn + .btn { margin-left: 6px; } }
 .form { display: grid; gap: 16px; max-width: 640px; }

@@ -66,6 +66,9 @@ Angular standalone components, lazy-loaded features: `core/` (auth, interceptors
 - Rules live in the database as well as the code: a completed note and its diagnoses are frozen by trigger, assessments and addenda are append-only, and an appointment can have only one visit.
 - Frontend `features/clinical/`: `/visits` (queue; nurse "Take vitals", doctor "See patient") and `/visits/:id` (the patient's allergies and alerts, vitals panel, consultation panel). The page needs `CLINICAL_READ`; the forms appear only for `TRIAGE_WRITE` (vitals) and for the visit's own doctor with `CONSULT_WRITE` (note). Completing asks for confirmation, saves what is on screen, then locks the note.
 
+## Theme
+- Light and dark appearance, switched from the header button and remembered per device (first visit follows the computer setting). Components use only the colour tokens in styles.scss; the dark theme is a second set of values under data-theme=dark on the page. Receipts, invoices and printouts always stay on white.
+
 ## Dashboard
 - The home screen loads real data and shows each block only to people who hold the permission for it (appointments, patients, doctors, clinic queue, month-to-date report, notifications as recent activity). Headline cards and shortcuts follow the same rule, so a nurse never sees money and an accountant never sees the clinic queue. It calls the existing endpoints; there is no dashboard-specific API.
 

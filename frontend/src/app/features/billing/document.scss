@@ -1,4 +1,4 @@
-.doc { max-width: 720px; margin: 0 auto; padding: 32px; background: #fff; border: 1px solid var(--c-border); border-radius: 10px; position: relative; }
+.doc { --c-text: #1f2a44; --c-text-2: #6b7790; --c-text-3: #9aa4b8; --c-border: #e8ecf3; color: #1f2a44; max-width: 720px; margin: 0 auto; padding: 32px; background: #fff; border: 1px solid var(--c-border); border-radius: 10px; position: relative; }
 .doc-head { display: flex; justify-content: space-between; gap: 16px; border-bottom: 2px solid #111; padding-bottom: 12px; margin-bottom: 16px;
   h1 { margin: 0; font-size: 20px; letter-spacing: 0.02em; }
   p { margin: 2px 0 0; font-size: 13px; color: var(--c-text-2); }

@@ -122,6 +122,6 @@
   li button { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; padding: 10px 14px; border: 0;
     border-bottom: 1px solid var(--c-border); background: transparent; cursor: pointer; font-size: 14px;
     small { color: var(--c-text-2); font-size: 12px; }
-    &.unread { background: #eef4ff; font-weight: 600; }
-    &:hover { background: #f4f7fb; } }
+    &.unread { background: var(--c-unread); font-weight: 600; }
+    &:hover { background: var(--c-hover); } }
 }

@@ -9,7 +9,7 @@
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 16px; }
 .mini-form { display: grid; gap: 12px; }
 .struck { text-decoration: line-through; color: var(--c-text-3); }
-.reason-row td { background: #f8fafd; }
+.reason-row td { background: var(--c-hover); }
 .reason { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; .grow { flex: 1; min-width: 240px; } }
 .picker { max-width: 520px; }
 .who a { color: inherit; font-weight: 600; text-decoration: none; &:hover { text-decoration: underline; } }

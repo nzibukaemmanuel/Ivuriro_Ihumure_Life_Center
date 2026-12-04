@@ -178,7 +178,7 @@ table {
 
   th {
     padding: 9px 5px;
-    background: #f8f9fc;
+    background: var(--c-hover);
     border-top: 1px solid var(--c-border);
     border-bottom: 1px solid var(--c-border);
     text-align: left;

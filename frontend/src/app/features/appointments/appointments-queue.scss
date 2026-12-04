@@ -4,5 +4,5 @@
 }
 .reason { max-width: 240px; color: var(--c-text-2); }
 .actions { text-align: right; white-space: nowrap; .btn + .btn { margin-left: 6px; } }
-.cancel-row td { background: #fff8f8; }
+.cancel-row td { background: var(--c-error-bg); }
 .cancel { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; .grow { flex: 1; min-width: 240px; } }

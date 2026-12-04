@@ -41,6 +41,10 @@
       </section>
     }
   </div>
+  <button type="button" class="icon-btn theme-toggle" [attr.aria-label]="theme.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+    [attr.aria-pressed]="theme.theme() === 'dark'" (click)="theme.toggle()">
+    <span class="material-symbols-outlined">{{ theme.theme() === 'dark' ? 'light_mode' : 'dark_mode' }}</span>
+  </button>
   <button type="button" class="icon-btn" aria-label="Messages">
     <span class="material-symbols-outlined">mail</span>
   </button>
