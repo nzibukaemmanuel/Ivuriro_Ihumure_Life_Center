@@ -19,6 +19,7 @@ Never edit an applied migration; add a new one.
   4 roles and the Phase 2 permissions; Administrator holds all of them.
 - **V003**: blocks TRUNCATE on `audit_log`; indexes for time and action lookups.
 - **V004**: `patients` (database-assigned number IIL-000001; sex, date of birth with an estimated flag, +256 phones, optional unique National ID, district, next of kin, blood group, ACTIVE/ARCHIVED with a consistency check; trigram index for fuzzy name search), `patient_allergies` (ACTIVE/RESOLVED/ENTERED_IN_ERROR, never deleted), `patient_alerts`, `patient_consents` (append-only history, latest row per type is current). Adds PATIENT_READ, PATIENT_WRITE, PATIENT_ARCHIVE, ALLERGY_WRITE, CONSENT_WRITE: administrator reads and archives only; receptionist registers and records consent; nurse and doctor write allergies.
+- **V005**: `patients.archive_reason`, the administrator-visible reason a record was archived.
 
 ## Planned
 Security, patient, appointment, clinical, laboratory, pharmacy/inventory, billing and
