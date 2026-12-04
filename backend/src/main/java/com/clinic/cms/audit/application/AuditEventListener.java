@@ -85,6 +85,10 @@ class AuditEventListener {
             case PatientEvent.ConsentRecorded e ->
                     audit.record("CONSENT_RECORDED", e.actorId(), PATIENT, e.patientId(), null,
                             Map.of("type", e.type(), "granted", Boolean.toString(e.granted())));
+            case PatientEvent.Archived e ->
+                    audit.record("PATIENT_ARCHIVED", e.actorId(), PATIENT, e.patientId(), null, null);
+            case PatientEvent.Restored e ->
+                    audit.record("PATIENT_RESTORED", e.actorId(), PATIENT, e.patientId(), null, null);
             case PatientEvent.Updated e ->
                     audit.record("PATIENT_UPDATED", e.actorId(), PATIENT, e.patientId(), null,
                             Map.of("fields", String.join(",", e.changedFields())));
