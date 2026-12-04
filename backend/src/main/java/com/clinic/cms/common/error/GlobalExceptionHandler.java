@@ -2,6 +2,7 @@ package com.clinic.cms.common.error;
 
 import com.clinic.cms.common.api.ApiError;
 import com.clinic.cms.common.api.ApiError.FieldViolation;
+import com.clinic.cms.common.api.ApiErrorWithDetails;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
 import java.util.List;
@@ -32,6 +33,12 @@ class GlobalExceptionHandler {
     @ExceptionHandler(FieldValidationException.class)
     ResponseEntity<ApiError> fieldValidation(FieldValidationException ex, HttpServletRequest req) {
         return build(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Request validation failed", req, ex.getViolations());
+    }
+
+    @ExceptionHandler(ConflictWithDetailsException.class)
+    ResponseEntity<ApiErrorWithDetails> conflictWithDetails(ConflictWithDetailsException ex, HttpServletRequest req) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiErrorWithDetails(Instant.now(),
+                HttpStatus.CONFLICT.value(), ex.getCode(), ex.getMessage(), req.getRequestURI(), ex.getDetails()));
     }
 
     /** Someone else saved the same record first: the caller must reload and re-apply their change. */
