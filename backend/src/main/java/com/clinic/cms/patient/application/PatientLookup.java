@@ -1,8 +1,11 @@
 package com.clinic.cms.patient.application;
 
 import com.clinic.cms.patient.infrastructure.PatientRepository;
+import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,5 +26,13 @@ public class PatientLookup {
     public Optional<PatientBrief> find(UUID id) {
         return patients.findById(id).map(p -> new PatientBrief(p.getId(), p.getPatientNumber(),
                 p.getFirstName() + " " + p.getLastName(), p.isArchived()));
+    }
+
+    /** Several patients at once (for a list), keyed by id. Unknown ids are simply absent. */
+    @Transactional(readOnly = true)
+    public Map<UUID, PatientBrief> findAll(Collection<UUID> ids) {
+        return patients.findAllById(ids).stream()
+                .map(p -> new PatientBrief(p.getId(), p.getPatientNumber(), p.getFirstName() + " " + p.getLastName(), p.isArchived()))
+                .collect(Collectors.toMap(PatientBrief::id, b -> b));
     }
 }
