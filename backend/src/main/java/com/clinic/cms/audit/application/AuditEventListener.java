@@ -1,6 +1,7 @@
 package com.clinic.cms.audit.application;
 
 import com.clinic.cms.auth.application.AuthEvent;
+import com.clinic.cms.patient.application.PatientEvent;
 import com.clinic.cms.user.application.UserEvent;
 import java.util.Map;
 import java.util.UUID;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Component;
 class AuditEventListener {
 
     private static final String USER = "USER";
+    private static final String PATIENT = "PATIENT";
 
     private final AuditService audit;
 
@@ -51,6 +53,17 @@ class AuditEventListener {
             case UserEvent.Deactivated e -> user("USER_DEACTIVATED", e.actorId(), e.userId());
             case UserEvent.Activated e -> user("USER_ACTIVATED", e.actorId(), e.userId());
             case UserEvent.PasswordReset e -> user("USER_PASSWORD_RESET", e.actorId(), e.userId());
+        }
+    }
+
+    @EventListener
+    void on(PatientEvent event) {
+        switch (event) {
+            case PatientEvent.Registered e ->
+                    audit.record("PATIENT_REGISTERED", e.actorId(), PATIENT, e.patientId(), null, null);
+            case PatientEvent.Updated e ->
+                    audit.record("PATIENT_UPDATED", e.actorId(), PATIENT, e.patientId(), null,
+                            Map.of("fields", String.join(",", e.changedFields())));
         }
     }
 
