@@ -11,6 +11,12 @@ public sealed interface PatientEvent {
     /** Staff saw possible duplicates and registered anyway; recorded so the decision is accountable. */
     record DuplicateWarningOverridden(UUID actorId, UUID patientId, int matchCount) implements PatientEvent { }
 
+    /** A staff member opened a patient record. */
+    record Viewed(UUID actorId, UUID patientId) implements PatientEvent { }
+
+    /** A staff member listed or searched patients. Records which filters were used and how many rows came back, never the search words. */
+    record Searched(UUID actorId, List<String> filters, int resultCount) implements PatientEvent { }
+
     /** @param changedFields names of the fields that changed, for example ["phone", "district"] */
     record Updated(UUID actorId, UUID patientId, List<String> changedFields) implements PatientEvent { }
 }
