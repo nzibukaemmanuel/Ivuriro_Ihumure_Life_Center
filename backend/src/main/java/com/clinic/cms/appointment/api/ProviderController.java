@@ -1,5 +1,7 @@
 package com.clinic.cms.appointment.api;
 
+import com.clinic.cms.appointment.application.AvailabilityService;
+import com.clinic.cms.appointment.application.AvailabilityView;
 import com.clinic.cms.appointment.application.ProviderView;
 import com.clinic.cms.appointment.application.ScheduleService;
 import com.clinic.cms.appointment.application.ScheduleView;
@@ -7,6 +9,7 @@ import com.clinic.cms.appointment.application.TimeOffView;
 import com.clinic.cms.appointment.application.WorkingBlockInput;
 import jakarta.validation.Valid;
 import java.net.URI;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +24,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /** Providers and their schedules. Reading needs SCHEDULE_READ; changing hours or time off needs SCHEDULE_WRITE. */
@@ -30,6 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
 class ProviderController {
 
     private final ScheduleService service;
+    private final AvailabilityService availability;
 
     @GetMapping
     @PreAuthorize("hasAuthority('SCHEDULE_READ')")
@@ -41,6 +46,13 @@ class ProviderController {
     @PreAuthorize("hasAuthority('SCHEDULE_READ')")
     ScheduleView schedule(@PathVariable UUID providerId) {
         return service.schedule(providerId);
+    }
+
+    /** Free slots per clinic-local date, from and to inclusive (yyyy-MM-dd, at most 31 days). */
+    @GetMapping("/{providerId}/availability")
+    @PreAuthorize("hasAuthority('SCHEDULE_READ')")
+    AvailabilityView availability(@PathVariable UUID providerId, @RequestParam LocalDate from, @RequestParam LocalDate to) {
+        return availability.availability(providerId, from, to);
     }
 
     @PutMapping("/{providerId}/working-hours")
