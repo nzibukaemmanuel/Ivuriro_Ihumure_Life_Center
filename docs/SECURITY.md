@@ -51,6 +51,12 @@
 - Failed sign-in shows one generic message and does not reveal whether an email exists.
 - A user on a temporary password can reach only the change-password page until it is changed.
 
+## Implemented (Phase 3, patient records)
+- Opening a patient record and searching the list are audited (who, which patient, when). The audit row is written in the same transaction, so a read that cannot be recorded does not happen. Search words are never stored.
+- List rows hide the National ID and email; only opening one record shows everything.
+- Duplicate warnings show a masked phone and no National ID.
+- Optimistic versioning stops two staff silently overwriting each other.
+
 ## Open items
 - Self-host fonts (currently loaded from Google Fonts) and add a Content-Security-Policy before production.
 - Replace the built-in common-password list with a breached-password check.
