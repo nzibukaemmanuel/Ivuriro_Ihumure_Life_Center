@@ -124,6 +124,14 @@ class AuditEventListener {
                                     "startsAt", e.startsAt().toString()));
             case AppointmentEvent.Viewed e ->
                     audit.record("APPOINTMENT_VIEWED", e.actorId(), APPOINTMENT, e.appointmentId(), null, null);
+            case AppointmentEvent.Rescheduled e ->
+                    audit.record("APPOINTMENT_RESCHEDULED", e.actorId(), APPOINTMENT, e.appointmentId(), null,
+                            Map.of("providerId", e.providerId().toString(), "from", e.from().toString(),
+                                    "to", e.to().toString()));
+            case AppointmentEvent.Cancelled e ->
+                    audit.record("APPOINTMENT_CANCELLED", e.actorId(), APPOINTMENT, e.appointmentId(), null, null);
+            case AppointmentEvent.NoShow e ->
+                    audit.record("APPOINTMENT_NO_SHOW", e.actorId(), APPOINTMENT, e.appointmentId(), null, null);
         }
     }
 
