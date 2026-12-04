@@ -8,7 +8,7 @@
 }
 
 <div class="main-column">
-  <app-header [user]="user" [unreadNotifications]="unreadNotifications" (menuToggle)="toggleSidebar()" />
+  <app-header [user]="user()" [unreadNotifications]="unreadNotifications" (menuToggle)="toggleSidebar()" (signOut)="signOut()" />
 
   <main id="main" tabindex="-1">
     <router-outlet />
