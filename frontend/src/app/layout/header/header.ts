@@ -17,4 +17,5 @@ export class Header {
   readonly user = input.required<HeaderUser>();
   readonly unreadNotifications = input(0);
   readonly menuToggle = output<void>();
+  readonly signOut = output<void>();
 }
