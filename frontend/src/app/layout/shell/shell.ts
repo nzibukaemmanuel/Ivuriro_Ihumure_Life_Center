@@ -57,6 +57,10 @@ export class Shell implements OnInit {
     }
   }
 
+  protected goTo(target: { url: string; fragment?: string }): void {
+    void this.router.navigate([target.url], { fragment: target.fragment });
+  }
+
   protected openMessages(): void {
     void this.router.navigate(['/messages']);
   }

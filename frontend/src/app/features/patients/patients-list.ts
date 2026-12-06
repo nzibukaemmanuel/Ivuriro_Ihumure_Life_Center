@@ -2,7 +2,7 @@ import { PAGE_SIZE } from '../../core/paging';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { Avatar } from '../../shared/ui/avatar';
@@ -31,6 +31,8 @@ export class PatientsList {
   protected readonly error = signal<string | null>(null);
 
   constructor() {
+    const initial = inject(ActivatedRoute).snapshot.queryParamMap.get('search');
+    if (initial) this.search.setValue(initial, { emitEvent: false });
     this.search.valueChanges
       .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(inject(DestroyRef)))
       .subscribe(() => {

@@ -1,0 +1,50 @@
+<div class="page-head">
+  <div>
+    <h1>My account</h1>
+    <p>Your details, how the screen looks, and your password.</p>
+  </div>
+</div>
+
+@if (auth.user(); as me) {
+  <section class="card">
+    <h2>Profile</h2>
+    <dl class="facts">
+      <div><dt>Name</dt><dd>{{ me.fullName }}</dd></div>
+      <div><dt>Email</dt><dd>{{ me.email }}</dd></div>
+      <div><dt>Role</dt><dd>@for (r of me.roles; track r) { <span class="tag">{{ roleLabel(r) }}</span> }</dd></div>
+    </dl>
+    <p class="muted">Your name, email and role are managed by an administrator.</p>
+  </section>
+}
+
+<section class="card">
+  <h2>Appearance</h2>
+  <button type="button" class="btn" (click)="theme.toggle()" [attr.aria-pressed]="theme.theme() === 'dark'">
+    <span class="material-symbols-outlined" aria-hidden="true">{{ theme.theme() === 'dark' ? 'light_mode' : 'dark_mode' }}</span>
+    {{ theme.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme' }}
+  </button>
+</section>
+
+<section class="card" id="password">
+  <h2>Change password</h2>
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="acc-current">Current password</label>
+      <app-password-input inputId="acc-current" [control]="form.controls.currentPassword" autocomplete="current-password" />
+      @if (form.controls.currentPassword.touched && form.controls.currentPassword.invalid) { <small class="err">Enter your current password.</small> }
+    </div>
+    <div class="field">
+      <label for="acc-new">New password</label>
+      <app-password-input inputId="acc-new" [control]="form.controls.newPassword" autocomplete="new-password" describedBy="acc-hint" />
+      <small id="acc-hint" class="muted">At least 12 characters. A short sentence of several words works well.</small>
+      @if (form.controls.newPassword.touched && form.controls.newPassword.invalid) { <small class="err">The new password must be 12 to 128 characters.</small> }
+    </div>
+    <div class="field">
+      <label for="acc-confirm">Confirm new password</label>
+      <app-password-input inputId="acc-confirm" [control]="form.controls.confirm" autocomplete="new-password" />
+    </div>
+    @if (error(); as message) { <p class="banner error" role="alert">{{ message }}</p> }
+    @if (notice(); as message) { <p class="banner ok" role="status">{{ message }}</p> }
+    <button type="submit" class="btn primary" [disabled]="busy()">{{ busy() ? 'Saving…' : 'Change password' }}</button>
+  </form>
+</section>

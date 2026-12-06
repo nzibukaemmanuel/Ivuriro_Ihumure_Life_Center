@@ -1,0 +1,42 @@
+<form class="search" role="search" (submit)="$event.preventDefault(); submit()">
+  <input type="search" placeholder="Search patients, doctors, pages..." aria-label="Search patients, doctors and pages"
+    autocomplete="off" [formControl]="query" (focus)="open.set(query.value.trim().length >= 2)" />
+  <span class="material-symbols-outlined" aria-hidden="true">search</span>
+</form>
+
+@if (open()) {
+  <section class="results" aria-label="Search results">
+    @if (searching()) {
+      <p class="none">Searching…</p>
+    } @else if (empty()) {
+      <p class="none">Nothing found for “{{ query.value.trim() }}”.</p>
+    } @else {
+      @if (hits().patients.length) {
+        <h3>Patients</h3>
+        <ul>
+          @for (p of hits().patients; track p.id) {
+            <li><a [routerLink]="['/patients', p.id]" (click)="finish()">
+              <strong>{{ p.firstName }} {{ p.lastName }}</strong><small>{{ p.patientNumber }} · {{ p.phone || p.district || '' }}</small>
+            </a></li>
+          }
+        </ul>
+      }
+      @if (hits().doctors.length) {
+        <h3>Doctors</h3>
+        <ul>
+          @for (d of hits().doctors; track d.id) {
+            <li><a [routerLink]="['/appointments']" [queryParams]="{ provider: d.id }" (click)="finish()"><strong>{{ d.fullName }}</strong><small>Appointments</small></a></li>
+          }
+        </ul>
+      }
+      @if (hits().pages.length) {
+        <h3>Go to</h3>
+        <ul>
+          @for (n of hits().pages; track n.path) {
+            <li><a [routerLink]="n.path" (click)="finish()"><strong>{{ n.label }}</strong></a></li>
+          }
+        </ul>
+      }
+    }
+  </section>
+}

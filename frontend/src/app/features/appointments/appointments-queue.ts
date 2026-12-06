@@ -32,6 +32,8 @@ export class AppointmentsQueue {
   protected readonly auth = inject(AuthService);
 
   /** Optional `?date=yyyy-MM-dd`, so a booking can send the user to the day it just filled. */
+  /** A doctor to show, from a link such as the header search. */
+  readonly provider = input<string>();
   readonly date = input<string>();
 
   private readonly picked = signal<string | null>(null);
@@ -62,6 +64,10 @@ export class AppointmentsQueue {
   });
 
   constructor() {
+    effect(() => {
+      const p = this.provider();
+      if (p) untracked(() => this.providerId.set(p));
+    });
     this.appointments.providers().subscribe({
       next: (list) => this.providers.set(list),
       error: () => this.providers.set([]), // the filter is a convenience; the queue still works without it

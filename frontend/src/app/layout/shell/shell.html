@@ -8,7 +8,7 @@
 }
 
 <div class="main-column">
-  <app-header [user]="user()" [unreadNotifications]="notifications.unread()" [notifications]="notifications.items()" [unreadMessages]="messages.unread()" (openMessages)="openMessages()" (openNotification)="openNotification($event)" (markAllRead)="markAllRead()" (menuToggle)="toggleSidebar()" (signOut)="signOut()" />
+  <app-header [user]="user()" [unreadNotifications]="notifications.unread()" [notifications]="notifications.items()" [unreadMessages]="messages.unread()" (openMessages)="openMessages()" (navigate)="goTo($event)" (openNotification)="openNotification($event)" (markAllRead)="markAllRead()" (menuToggle)="toggleSidebar()" (signOut)="signOut()" />
 
   <main id="main" tabindex="-1">
     <router-outlet />

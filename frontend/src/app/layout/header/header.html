@@ -2,10 +2,7 @@
   <span class="material-symbols-outlined">menu</span>
 </button>
 
-<form class="search" role="search" (submit)="$event.preventDefault()">
-  <input type="search" placeholder="Search patients, appointments, doctors..." aria-label="Search" />
-  <span class="material-symbols-outlined" aria-hidden="true">search</span>
-</form>
+<app-header-search />
 
 <div class="actions">
   <div class="bell">
@@ -56,12 +53,22 @@
     <span class="material-symbols-outlined">logout</span>
   </button>
 
-  <button type="button" class="user" aria-label="Account menu">
-    <span class="who">
-      <strong>{{ user().name }}</strong>
-      <span>{{ user().role }}</span>
-    </span>
-    <app-avatar [name]="user().name" [size]="38" />
-    <span class="material-symbols-outlined chevron">expand_more</span>
-  </button>
+  <div class="account">
+    <button type="button" class="user" aria-label="Account menu" aria-haspopup="menu" [attr.aria-expanded]="accountOpen()" (click)="accountOpen.set(!accountOpen())">
+      <span class="who">
+        <strong>{{ user().name }}</strong>
+        <span>{{ user().role }}</span>
+      </span>
+      <app-avatar [name]="user().name" [size]="38" />
+      <span class="material-symbols-outlined chevron">expand_more</span>
+    </button>
+    @if (accountOpen()) {
+      <div class="menu" role="menu" aria-label="Account">
+        <button type="button" role="menuitem" (click)="pick('/settings')"><span class="material-symbols-outlined" aria-hidden="true">account_circle</span>My account</button>
+        <button type="button" role="menuitem" (click)="pick('/settings', 'password')"><span class="material-symbols-outlined" aria-hidden="true">key</span>Change password</button>
+        <button type="button" role="menuitem" (click)="pick('/help')"><span class="material-symbols-outlined" aria-hidden="true">help</span>Help</button>
+        <button type="button" role="menuitem" class="out" (click)="accountOpen.set(false); signOut.emit()"><span class="material-symbols-outlined" aria-hidden="true">logout</span>Sign out</button>
+      </div>
+    }
+  </div>
 </div>
