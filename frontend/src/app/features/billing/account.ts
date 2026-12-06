@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
+import { EMPTY_FILTER, ListFilter, ListFilterValue, filterRows } from '../../shared/ui/list-filter';
 import { RowMenu, RowMenuItem } from '../../shared/ui/row-menu';
 import { StatusPill } from '../../shared/ui/status-pill';
 import { describeError } from '../patients/patient.service';
@@ -15,7 +16,7 @@ const MAX_AMOUNT = 100_000_000;
 /** One patient's account: what they owe, the full history, and (for the accountant) recording charges and payments. */
 @Component({
   selector: 'app-account',
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, StatusPill, RowMenu],
+  imports: [ListFilter, ReactiveFormsModule, RouterLink, DatePipe, StatusPill, RowMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './account.html',
   styleUrls: ['../patients/patients.scss', '../users/users.scss', './billing.scss'],
@@ -29,6 +30,11 @@ export class AccountPage {
   readonly id = input.required<string>();
 
   protected readonly account = signal<Account | null>(null);
+  protected readonly filter = signal<ListFilterValue>(EMPTY_FILTER);
+  protected readonly entryType = signal<'' | 'CHARGE' | 'PAYMENT'>('');
+  protected readonly shown = computed(() =>
+    filterRows(this.account()?.entries ?? [], this.filter(), (e) => `${e.description ?? ''} ${e.reference ?? ''} ${e.receiptNumber ?? ''} ${e.recordedBy ?? ''} ${e.type}`, (e) => e.recordedAt)
+      .filter((e) => !this.entryType() || e.type === this.entryType()));
   protected readonly visits = signal<VisitOption[]>([]);
   protected readonly loading = signal(false);
   protected readonly working = signal(false);

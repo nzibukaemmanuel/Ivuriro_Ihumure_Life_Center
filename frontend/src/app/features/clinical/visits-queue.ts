@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { clinicTime } from '../../core/clinic-time';
 import { AuthService } from '../../core/auth/auth.service';
+import { EMPTY_FILTER, ListFilter, ListFilterValue, filterRows } from '../../shared/ui/list-filter';
 import { RowMenu, RowMenuItem } from '../../shared/ui/row-menu';
 import { StatusPill, PillTone } from '../../shared/ui/status-pill';
 import { describeError } from '../patients/patient.service';
@@ -11,7 +12,7 @@ import { ClinicalService } from './clinical.service';
 /** Today's patients at the clinic, most urgent first: the nurse takes vitals from here, the doctor picks who to see. */
 @Component({
   selector: 'app-visits-queue',
-  imports: [StatusPill, RowMenu],
+  imports: [StatusPill, RowMenu, ListFilter],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './visits-queue.html',
   styleUrls: ['../patients/patients.scss', '../users/users.scss', './clinical.scss'],
@@ -21,6 +22,10 @@ export class VisitsQueue {
   protected readonly auth = inject(AuthService);
 
   protected readonly visits = signal<Visit[] | null>(null);
+  protected readonly filter = signal<ListFilterValue>(EMPTY_FILTER);
+  protected readonly shown = computed(() =>
+    filterRows(this.visits() ?? [], this.filter(),
+      (v) => `${v.patient.fullName} ${v.patient.patientNumber} ${v.provider.fullName} ${v.chiefComplaint ?? ''} ${v.priority} ${v.status}`));
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly waiting = computed(() => (this.visits() ?? []).filter((v) => v.status === 'WAITING').length);

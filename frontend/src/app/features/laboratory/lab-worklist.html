@@ -16,16 +16,18 @@
 
 @if (orders(); as list) {
   <section class="card">
+    <app-list-filter placeholder="Patient, test, status or number" [dates]="true" dateLabel="Ordered" (changed)="filter.set($event)" />
+    @if (list.length > 0 && shown().length === 0) { <p class="empty">Nothing matches your search or dates.</p> }
     @if (list.length === 0) {
       <p class="empty">{{ view() === 'open' ? 'Nothing is waiting in the lab.' : 'No verified results yet.' }}</p>
     } @else {
-      <div class="table-wrap">
+      <div class="table-wrap" [hidden]="shown().length === 0">
         <table>
           <thead>
             <tr><th>Ordered</th><th>Patient</th><th>Test</th><th>Status</th><th>Result</th><th class="action-col">Action</th></tr>
           </thead>
           <tbody>
-            @for (o of list; track o.id) {
+            @for (o of shown(); track o.id) {
               <tr>
                 <td class="nowrap">{{ o.orderedAt | date: 'd MMM, HH:mm' }}@if (o.priority === 'URGENT') { <app-status-pill label="Urgent" tone="orange" /> }</td>
                 <td>

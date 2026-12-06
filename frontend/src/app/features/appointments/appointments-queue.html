@@ -59,8 +59,9 @@
   }
 
   @if (queue(); as q) {
+    <app-list-filter placeholder="Patient, doctor or reason" (changed)="search.set($event)" />
     @if (visible().length === 0) {
-      <p class="empty">{{ q.entries.length === 0 ? 'No appointments on this day.' : 'No appointments with this status.' }}</p>
+      <p class="empty">{{ q.entries.length === 0 ? 'No appointments on this day.' : 'No appointments match your search or status.' }}</p>
     } @else {
       <div class="table-wrap">
         <table>

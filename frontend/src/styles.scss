@@ -94,3 +94,30 @@ button, input { font-family: inherit; }
   body { background: #fff !important; }
   :root[data-theme='dark'] { --c-bg: #fff; --c-surface: #fff; --c-border: #e8ecf3; --c-text: #1f2a44; --c-text-2: #6b7790; --c-text-3: #9aa4b8; }
 }
+
+/* Tables: a tinted header row with strong titles, so the columns are easy to find and scan. */
+.card table thead th,
+.table-wrap table thead th {
+  background: var(--c-primary-soft);
+  color: var(--c-primary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--c-primary);
+  white-space: nowrap;
+}
+.card table thead th:first-child,
+.table-wrap table thead th:first-child { border-top-left-radius: 8px; }
+.card table thead th:last-child,
+.table-wrap table thead th:last-child { border-top-right-radius: 8px; }
+.card table tbody tr:nth-child(even) td,
+.table-wrap table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--c-primary-soft) 35%, transparent); }
+.card table tbody tr:hover td,
+.table-wrap table tbody tr:hover td { background: var(--c-hover); }
+@media print {
+  .card table thead th, .table-wrap table thead th { background: #eef2fb; color: #1f2a44; border-bottom-color: #1f2a44; }
+}
+
+[hidden] { display: none !important; }

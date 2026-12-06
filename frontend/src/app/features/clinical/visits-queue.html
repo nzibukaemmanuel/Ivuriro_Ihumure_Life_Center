@@ -16,16 +16,18 @@
   </div>
 
   <section class="card">
+    <app-list-filter placeholder="Patient, doctor, reason or number" (changed)="filter.set($event)" />
+    @if (list.length > 0 && shown().length === 0) { <p class="empty">Nobody matches your search.</p> }
     @if (list.length === 0) {
       <p class="empty">Nobody has been checked in today.</p>
     } @else {
-      <div class="table-wrap">
+      <div class="table-wrap" [hidden]="shown().length === 0">
         <table>
           <thead>
             <tr><th>Arrived</th><th>Patient</th><th>Reason</th><th>Priority</th><th>Status</th><th>Doctor</th><th class="action-col">Action</th></tr>
           </thead>
           <tbody>
-            @for (v of list; track v.id) {
+            @for (v of shown(); track v.id) {
               <tr>
                 <td>{{ time(v.arrivedAt) }}</td>
                 <td>

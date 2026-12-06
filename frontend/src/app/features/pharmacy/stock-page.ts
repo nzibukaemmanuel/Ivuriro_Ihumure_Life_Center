@@ -1,9 +1,10 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
+import { EMPTY_FILTER, ListFilter, ListFilterValue, filterRows } from '../../shared/ui/list-filter';
 import { RowMenu, RowMenuItem } from '../../shared/ui/row-menu';
 import { StatusPill } from '../../shared/ui/status-pill';
 import { describeError } from '../patients/patient.service';
@@ -13,7 +14,7 @@ import { PharmacyService } from './pharmacy.service';
 /** What is in stock, batch by batch with expiry dates. Pharmacists receive stock and correct counts here. */
 @Component({
   selector: 'app-stock-page',
-  imports: [ReactiveFormsModule, DatePipe, RouterLink, StatusPill, RowMenu],
+  imports: [ReactiveFormsModule, DatePipe, RouterLink, StatusPill, RowMenu, ListFilter],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './stock-page.html',
   styleUrls: ['../patients/patients.scss', '../users/users.scss', './pharmacy.scss'],
@@ -23,6 +24,12 @@ export class StockPage {
   protected readonly auth = inject(AuthService);
 
   protected readonly drugs = signal<Drug[] | null>(null);
+  protected readonly filter = signal<ListFilterValue>(EMPTY_FILTER);
+  /** Only low-stock, expired or all medicines. */
+  protected readonly stockView = signal<'all' | 'low' | 'expiring'>('all');
+  protected readonly shown = computed(() =>
+    filterRows(this.drugs() ?? [], this.filter(), (d) => `${d.name} ${d.code} ${d.form} ${d.strength ?? ''}`, (d) => d.nextExpiry)
+      .filter((d) => this.stockView() === 'all' || (this.stockView() === 'low' ? d.onHand <= d.reorderLevel : d.expired > 0)));
   protected readonly open = signal<string | null>(null);
   protected readonly batches = signal<Batch[]>([]);
   protected readonly receiving = signal(false);

@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { addDays, clinicDate, clinicTime, isDateString, longDate, todayInClinic } from '../../core/clinic-time';
+import { EMPTY_FILTER, ListFilter, ListFilterValue, filterRows } from '../../shared/ui/list-filter';
 import { RowMenu, RowMenuItem } from '../../shared/ui/row-menu';
 import { PillTone, StatusPill } from '../../shared/ui/status-pill';
 import { describeError } from '../patients/patient.service';
@@ -21,7 +22,7 @@ const STATUS_ORDER: readonly AppointmentStatus[] = ['CHECKED_IN', 'SCHEDULED', '
 /** One clinic day for the front desk: who is waiting, who is expected, and what has happened. */
 @Component({
   selector: 'app-appointments-queue',
-  imports: [ReactiveFormsModule, RouterLink, StatusPill, RowMenu],
+  imports: [ListFilter, ReactiveFormsModule, RouterLink, StatusPill, RowMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './appointments-queue.html',
   styleUrls: ['../patients/patients.scss', './appointments.scss', './appointments-queue.scss'],
@@ -36,6 +37,7 @@ export class AppointmentsQueue {
   private readonly picked = signal<string | null>(null);
   protected readonly day = computed(() => this.picked() ?? (isDateString(this.date()) ? this.date()! : todayInClinic()));
   protected readonly providerId = signal<string>('');
+  protected readonly search = signal<ListFilterValue>(EMPTY_FILTER);
   protected readonly statusFilter = signal<AppointmentStatus | null>(null);
 
   protected readonly providers = signal<Provider[]>([]);
@@ -56,7 +58,7 @@ export class AppointmentsQueue {
   protected readonly visible = computed(() => {
     const q = this.queue();
     const filter = this.statusFilter();
-    return q ? q.entries.filter((e) => !filter || e.status === filter) : [];
+    return q ? filterRows(q.entries.filter((e) => !filter || e.status === filter), this.search(), (e) => `${e.patient.fullName} ${e.patient.patientNumber} ${e.provider.fullName} ${e.reason ?? ''}`) : [];
   });
 
   constructor() {

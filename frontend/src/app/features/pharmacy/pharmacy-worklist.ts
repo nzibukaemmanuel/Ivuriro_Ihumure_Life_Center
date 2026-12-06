@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { EMPTY_FILTER, ListFilter, ListFilterValue, filterRows } from '../../shared/ui/list-filter';
 import { RowMenu, RowMenuItem } from '../../shared/ui/row-menu';
 import { StatusPill } from '../../shared/ui/status-pill';
 import { describeError } from '../patients/patient.service';
@@ -18,7 +19,7 @@ interface Line {
 /** Medicines waiting to be dispensed, oldest first. Each line is one medicine for one patient. */
 @Component({
   selector: 'app-pharmacy-worklist',
-  imports: [DatePipe, RouterLink, StatusPill, RowMenu],
+  imports: [ListFilter, DatePipe, RouterLink, StatusPill, RowMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pharmacy-worklist.html',
   styleUrls: ['../patients/patients.scss', '../users/users.scss', './pharmacy.scss'],
@@ -29,6 +30,11 @@ export class PharmacyWorklist {
 
   protected readonly finished = signal(false);
   protected readonly prescriptions = signal<Prescription[] | null>(null);
+  protected readonly filter = signal<ListFilterValue>(EMPTY_FILTER);
+  protected readonly shown = computed(() =>
+    filterRows(this.lines() ?? [], this.filter(),
+      (l) => `${l.rx.patient.fullName} ${l.rx.patient.patientNumber} ${drugLabel(l.item.drug)} ${l.rx.prescribedBy ?? ''} ${ITEM_STATUS_LABELS[l.item.status]}`,
+      (l) => l.rx.createdAt));
   protected readonly loading = signal(false);
   protected readonly working = signal(false);
   protected readonly error = signal<string | null>(null);

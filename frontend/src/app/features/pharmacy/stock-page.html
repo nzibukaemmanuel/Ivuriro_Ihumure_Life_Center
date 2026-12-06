@@ -53,13 +53,24 @@
 
 @if (drugs(); as list) {
   <section class="card">
-    <div class="table-wrap">
+    <app-list-filter placeholder="Medicine name, code or form" [dates]="true" dateLabel="Next expiry" (changed)="filter.set($event)">
+      <div class="field">
+        <label for="stock-view">Show</label>
+        <select id="stock-view" [value]="stockView()" (change)="stockView.set($any($event.target).value)">
+          <option value="all">All medicines</option>
+          <option value="low">Low stock</option>
+          <option value="expiring">Has expired stock</option>
+        </select>
+      </div>
+    </app-list-filter>
+    @if (list.length > 0 && shown().length === 0) { <p class="empty">No medicine matches.</p> }
+    <div class="table-wrap" [hidden]="shown().length === 0">
       <table>
         <thead>
           <tr><th>Medicine</th><th class="num">On hand</th><th class="num">Expired</th><th>Next expiry</th><th>Status</th><th class="action-col">Action</th></tr>
         </thead>
         <tbody>
-          @for (d of list; track d.id) {
+          @for (d of shown(); track d.id) {
             <tr>
               <td><strong>{{ label(d) }}</strong> <small class="block">{{ d.form }} · reorder at {{ d.reorderLevel }}</small></td>
               <td class="num"><strong>{{ d.onHand }}</strong> <small>{{ d.unit }}s</small></td>

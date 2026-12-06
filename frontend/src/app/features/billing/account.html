@@ -104,13 +104,24 @@
     @if (a.entries.length === 0) {
       <p class="empty">Nothing has been charged to this patient yet.</p>
     } @else {
-      <div class="table-wrap">
+      <app-list-filter placeholder="Description, reference, receipt or who recorded it" [dates]="true" dateLabel="Date" (changed)="filter.set($event)">
+        <div class="field">
+          <label for="entry-type">Type</label>
+          <select id="entry-type" [value]="entryType()" (change)="entryType.set($any($event.target).value)">
+            <option value="">Charges and payments</option>
+            <option value="CHARGE">Charges only</option>
+            <option value="PAYMENT">Payments only</option>
+          </select>
+        </div>
+      </app-list-filter>
+      @if (shown().length === 0) { <p class="empty">Nothing matches.</p> }
+      <div class="table-wrap" [hidden]="shown().length === 0">
         <table>
           <thead>
             <tr><th>When</th><th>What</th><th>Details</th><th class="num">Amount</th><th>Recorded by</th><th class="action-col">Action</th></tr>
           </thead>
           <tbody>
-            @for (e of a.entries; track e.id) {
+            @for (e of shown(); track e.id) {
               <tr>
                 <td>{{ e.recordedAt | date: 'd MMM y, HH:mm' }}</td>
                 <td>

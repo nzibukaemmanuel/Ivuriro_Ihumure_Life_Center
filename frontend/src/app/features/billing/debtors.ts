@@ -1,8 +1,9 @@
 import { AuthService } from '../../core/auth/auth.service';
 import { PAGE_SIZE } from '../../core/paging';
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { EMPTY_FILTER, ListFilter, ListFilterValue, filterRows } from '../../shared/ui/list-filter';
 import { RowMenu, RowMenuItem } from '../../shared/ui/row-menu';
 import { PatientPicker } from '../appointments/patient-picker';
 import { PatientSummary } from '../patients/patient.models';
@@ -14,7 +15,7 @@ import { BillingService } from './billing.service';
 /** Who owes the clinic money, largest debt first, plus a way to open any patient's account. */
 @Component({
   selector: 'app-debtors',
-  imports: [RouterLink, DatePipe, PatientPicker, RowMenu],
+  imports: [RouterLink, DatePipe, PatientPicker, RowMenu, ListFilter],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './debtors.html',
   styleUrls: ['../patients/patients.scss', '../users/users.scss', './billing.scss'],
@@ -26,6 +27,9 @@ export class DebtorsPage {
 
   protected readonly page = signal(0);
   protected readonly result = signal<Debtors | null>(null);
+  protected readonly filter = signal<ListFilterValue>(EMPTY_FILTER);
+  protected readonly shown = computed(() =>
+    filterRows(this.result()?.content ?? [], this.filter(), (d) => `${d.fullName} ${d.patientNumber}`, (d) => d.oldestChargeAt));
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly ugx = ugx;

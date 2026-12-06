@@ -170,3 +170,45 @@ describe('VisitLabOrders', () => {
     expect(menuLabels(nurse.fixture)).toEqual([['Specimen collected']]);
   });
 });
+
+describe('Lab worklist search and dates', () => {
+  function setup() {
+    configure([]);
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(LabWorklist);
+    fixture.detectChanges();
+    const other: LabOrder = { ...ORDER, id: 'o2', patient: { id: 'p2', patientNumber: 'IIL-000002', fullName: 'Samuel Ssekandi' }, orderedAt: '2026-12-02T08:00:00Z' };
+    http.expectOne((r) => r.url === '/api/v1/lab/orders').flush([ORDER, other]);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    return { fixture, el, rows: () => el.querySelectorAll('tbody tr').length };
+  }
+
+  it('narrows the list by what is typed and restores it when cleared', () => {
+    const { fixture, el, rows } = setup();
+    expect(rows()).toBe(2);
+    const q = el.querySelector('input[type=search]') as HTMLInputElement;
+    q.value = 'ssekandi';
+    q.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(rows()).toBe(1);
+    q.value = 'nobody';
+    q.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(rows()).toBe(0);
+    expect(el.textContent).toContain('Nothing matches');
+    (el.querySelector('button.clear') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(rows()).toBe(2);
+  });
+
+  it('narrows the list by the day it was ordered', () => {
+    const { fixture, el, rows } = setup();
+    const [from, to] = Array.from(el.querySelectorAll<HTMLInputElement>('input[type=date]'));
+    from.value = '2026-12-03';
+    from.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(rows()).toBe(1);
+    expect(to).toBeTruthy();
+  });
+});

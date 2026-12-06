@@ -1,8 +1,9 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
+import { EMPTY_FILTER, ListFilter, ListFilterValue, filterRows } from '../../shared/ui/list-filter';
 import { RowMenu, RowMenuItem } from '../../shared/ui/row-menu';
 import { StatusPill } from '../../shared/ui/status-pill';
 import { describeError } from '../patients/patient.service';
@@ -12,7 +13,7 @@ import { LabService } from './lab.service';
 /** The laboratory's work: open orders, urgent first, and what to do with each depends on what the user may do. */
 @Component({
   selector: 'app-lab-worklist',
-  imports: [ReactiveFormsModule, DatePipe, StatusPill, RowMenu],
+  imports: [ReactiveFormsModule, DatePipe, StatusPill, RowMenu, ListFilter],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './lab-worklist.html',
   styleUrls: ['../patients/patients.scss', '../users/users.scss', './lab.scss'],
@@ -23,6 +24,11 @@ export class LabWorklist {
 
   protected readonly view = signal<'open' | 'verified'>('open');
   protected readonly orders = signal<LabOrder[] | null>(null);
+  protected readonly filter = signal<ListFilterValue>(EMPTY_FILTER);
+  protected readonly shown = computed(() =>
+    filterRows(this.orders() ?? [], this.filter(),
+      (o) => `${o.patient.fullName} ${o.patient.patientNumber} ${o.test.name} ${o.test.code} ${LAB_STATUS_LABELS[o.status]} ${o.orderedBy ?? ''} ${o.clinicalNote ?? ''}`,
+      (o) => o.orderedAt));
   protected readonly loading = signal(false);
   protected readonly working = signal(false);
   protected readonly error = signal<string | null>(null);

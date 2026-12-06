@@ -19,16 +19,18 @@
 
 @if (lines(); as list) {
   <section class="card">
+    <app-list-filter placeholder="Patient, medicine, prescriber or number" [dates]="true" dateLabel="Prescribed" (changed)="filter.set($event)" />
+    @if (list.length > 0 && shown().length === 0) { <p class="empty">Nothing matches your search or dates.</p> }
     @if (list.length === 0) {
       <p class="empty">{{ finished() ? 'Nothing has been dispensed yet.' : 'Nothing is waiting to be dispensed.' }}</p>
     } @else {
-      <div class="table-wrap">
+      <div class="table-wrap" [hidden]="shown().length === 0">
         <table>
           <thead>
             <tr><th>Prescribed</th><th>Patient</th><th>Medicine</th><th class="num">Quantity</th><th>Status</th><th class="action-col">Action</th></tr>
           </thead>
           <tbody>
-            @for (l of list; track l.item.id) {
+            @for (l of shown(); track l.item.id) {
               <tr>
                 <td class="nowrap">{{ l.rx.createdAt | date: 'd MMM, HH:mm' }}<small class="block">{{ l.rx.prescribedBy }}</small></td>
                 <td>
