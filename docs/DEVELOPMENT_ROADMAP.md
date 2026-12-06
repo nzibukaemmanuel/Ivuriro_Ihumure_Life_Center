@@ -34,3 +34,12 @@ Country: **Uganda** (decided). Hosting: **Railway** (decided). Insurance: undeci
 - [ ] First Railway deployment and a drill against the hosted database
 - [ ] Legal basis for hosting outside Uganda (blocks real patient data)
 - [ ] Web application firewall / extra rate limits on public paths
+
+## Phase 12 (completion pass)
+- [x] Highlighted table titles everywhere; search, filter and date range above every work list; CSV export of what is on screen
+- [x] Header search (patients, doctors, screens); account menu; My account page with password change; Help, Privacy (draft) and Terms (draft) pages
+- [x] Self-hosted fonts and a stricter CSP; nightly clean-up of old notifications; optional message retention
+- [x] Stronger offline password policy; remove a message from your own list
+- [ ] Needs a business decision before building: service prices for automatic charges, credit notes, insurance, payment gateway, email/SMS provider
+- [ ] Needs the clinic or a lawyer: legal basis for hosting abroad, data-controller registration, retention periods, final Privacy and Terms wording
+- [ ] Automated browser end-to-end tests, load test, monitoring and alerts, user guide and staff training

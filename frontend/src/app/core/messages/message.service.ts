@@ -61,6 +61,11 @@ export class MessageService {
     return this.http.post<Message>(URL, message);
   }
 
+  /** Removes a message from your own list; the other person keeps theirs. */
+  remove(id: string): Observable<void> {
+    return this.http.delete<void>(`${URL}/${id}`).pipe(tap(() => this.refreshUnread()));
+  }
+
   markRead(id: string): Observable<void> {
     return this.http.post<void>(`${URL}/${id}/read`, {}).pipe(tap(() => this.refreshUnread()));
   }

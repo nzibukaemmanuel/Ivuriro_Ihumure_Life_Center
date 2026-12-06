@@ -66,9 +66,12 @@
         <h2>{{ m.subject }}</h2>
         <p class="muted">{{ folder() === 'inbox' ? 'From' : 'To' }} {{ m.otherName }} · {{ m.createdAt | date: 'd MMM y, HH:mm' }}</p>
         <p class="body">{{ m.body }}</p>
-        @if (folder() === 'inbox') {
-          <button type="button" class="btn" (click)="compose(m)">Reply</button>
-        }
+        <div class="actions">
+          @if (folder() === 'inbox') {
+            <button type="button" class="btn" (click)="compose(m)">Reply</button>
+          }
+          <button type="button" class="btn" (click)="remove(m)">Delete</button>
+        </div>
       </article>
     } @else {
       <p class="muted">Choose a message to read it, or write a new one.</p>

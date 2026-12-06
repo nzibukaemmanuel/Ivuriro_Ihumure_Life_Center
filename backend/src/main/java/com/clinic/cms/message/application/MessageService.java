@@ -40,7 +40,7 @@ public class MessageService {
         return jdbc.sql("""
                 select m.id, m.sender_id as other_id, u.full_name as other_name, m.subject, m.body, m.created_at, m.read_at
                   from messages m join users u on u.id = m.sender_id
-                 where m.recipient_id = :me order by m.created_at desc, m.id limit :n
+                 where m.recipient_id = :me and m.recipient_hidden_at is null order by m.created_at desc, m.id limit :n
                 """).param("me", me).param("n", PAGE).query((rs, i) -> view(rs, true)).list();
     }
 
@@ -49,13 +49,13 @@ public class MessageService {
         return jdbc.sql("""
                 select m.id, m.recipient_id as other_id, u.full_name as other_name, m.subject, m.body, m.created_at, m.read_at
                   from messages m join users u on u.id = m.recipient_id
-                 where m.sender_id = :me order by m.created_at desc, m.id limit :n
+                 where m.sender_id = :me and m.sender_hidden_at is null order by m.created_at desc, m.id limit :n
                 """).param("me", me).param("n", PAGE).query((rs, i) -> view(rs, false)).list();
     }
 
     @Transactional(readOnly = true)
     public long unread(UUID me) {
-        return jdbc.sql("select count(*) from messages where recipient_id = :me and read_at is null").param("me", me)
+        return jdbc.sql("select count(*) from messages where recipient_id = :me and read_at is null and recipient_hidden_at is null").param("me", me)
                 .query(Long.class).single();
     }
 
@@ -108,11 +108,30 @@ public class MessageService {
     /** Marks a received message as read. Messages you sent, or that belong to others, are "not found". */
     @Transactional
     public void markRead(UUID me, UUID id) {
-        int changed = jdbc.sql("update messages set read_at = coalesce(read_at, now()) where id = :id and recipient_id = :me")
+        int changed = jdbc.sql("update messages set read_at = coalesce(read_at, now()) where id = :id and recipient_id = :me and recipient_hidden_at is null")
                 .param("id", id).param("me", me).update();
         if (changed == 0) {
             throw new NotFoundException("Message not found");
         }
+    }
+
+    /**
+     * Removes a message from the caller's own list (inbox if they received it, Sent if they sent it). The other
+     * person keeps their copy; once both have removed it the row is deleted. Someone else's message is "not found".
+     */
+    @Transactional
+    public void remove(UUID me, UUID id) {
+        int changed = jdbc.sql("""
+                update messages set
+                    recipient_hidden_at = case when recipient_id = :me then coalesce(recipient_hidden_at, now()) else recipient_hidden_at end,
+                    read_at = case when recipient_id = :me then coalesce(read_at, now()) else read_at end,
+                    sender_hidden_at = case when sender_id = :me then coalesce(sender_hidden_at, now()) else sender_hidden_at end
+                 where id = :id and (recipient_id = :me or sender_id = :me)
+                """).param("id", id).param("me", me).update();
+        if (changed == 0) {
+            throw new NotFoundException("Message not found");
+        }
+        jdbc.sql("delete from messages where id = :id and sender_hidden_at is not null and recipient_hidden_at is not null").param("id", id).update();
     }
 
     private static MessageView view(java.sql.ResultSet rs, boolean received) throws java.sql.SQLException {

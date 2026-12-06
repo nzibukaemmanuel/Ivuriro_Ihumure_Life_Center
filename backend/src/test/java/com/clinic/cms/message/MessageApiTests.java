@@ -4,6 +4,7 @@ import static com.clinic.cms.support.AuthTestSupport.PASSWORD;
 import static com.clinic.cms.support.AuthTestSupport.activeUser;
 import static com.clinic.cms.support.AuthTestSupport.bearer;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -133,6 +134,23 @@ class MessageApiTests {
         var rows = jdbc.sql("select details::text from audit_log where action = 'MESSAGE_SENT' and entity_id = cast(:id as uuid)").param("id", id).query(String.class).list();
         assertThat(rows).hasSize(1);
         assertThat(rows.get(0)).doesNotContain("Secret").contains(docId.toString());
+    }
+
+    @Test
+    void eachPersonCanRemoveAMessageFromTheirOwnListOnly() throws Exception {
+        String id = JsonPath.read(send(nurse, json(docId, "Bed 4", "Please review")).andReturn().getResponse().getContentAsString(), "$.id");
+        // the recipient removes it: gone from their inbox and their unread count, still in the sender's Sent
+        mvc.perform(delete("/api/v1/messages/" + id).header(HttpHeaders.AUTHORIZATION, doc)).andExpect(status().isNoContent());
+        call(doc, "/inbox").andExpect(jsonPath("$.length()").value(0));
+        call(doc, "/unread-count").andExpect(jsonPath("$.unread").value(0));
+        call(nurse, "/sent").andExpect(jsonPath("$.length()").value(1));
+        // a stranger cannot remove it
+        mvc.perform(delete("/api/v1/messages/" + id).header(HttpHeaders.AUTHORIZATION, pharm)).andExpect(status().isNotFound());
+        // once the sender removes it too, the row is gone
+        mvc.perform(delete("/api/v1/messages/" + id).header(HttpHeaders.AUTHORIZATION, nurse)).andExpect(status().isNoContent());
+        call(nurse, "/sent").andExpect(jsonPath("$.length()").value(0));
+        assertThat(jdbc.sql("select count(*) from messages").query(Long.class).single()).isZero();
+        mvc.perform(delete("/api/v1/messages/" + id).header(HttpHeaders.AUTHORIZATION, nurse)).andExpect(status().isNotFound());
     }
 
     @Test

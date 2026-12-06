@@ -225,6 +225,7 @@ Short staff-to-staff messages. Every signed-in person has them; no extra permiss
 | GET /messages/people | Active colleagues you can write to: `[{id, name, role}]`, not including you. |
 | POST /messages | `{recipientId, subject (max 150), body (max 2000)}` gives 201 and the message. 400 lists every problem (missing, too long, to yourself, to someone who is disabled or unknown). |
 | POST /messages/{id}/read | 204. 404 unless you are the recipient. |
+| DELETE /messages/{id} | 204. Removes the message from *your* inbox or Sent list; the other person keeps theirs, and the row is deleted once both have removed it. 404 for anyone else. |
 
 Created automatically: a new lab order tells the active lab technicians; a verified result tells the doctor who ordered it ("abnormal" is added when the flag is not NORMAL); a new prescription tells the active pharmacists. The person who did the action is not told. Text is generic (test code, item count) and never names a patient; the link opens the visit, laboratory or pharmacy page.
 

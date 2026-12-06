@@ -129,6 +129,9 @@ Verified results and cancelled orders are frozen by the database, and orders are
 
 Clinical notes are the most sensitive data in the system, so access is limited to the treating team: administrators are deliberately excluded. A completed note cannot be changed by anyone, including the database owner's application account (triggers refuse it); corrections are signed, dated addenda. Vitals are append-only for the same reason. Every read and write is audited with ids only, never clinical text. Opening a visit's note is itself recorded. Open: break-glass access for emergencies, and who may read a note written by another doctor (decided for now: any doctor or nurse may read completed notes through the patient history, each read audited; drafts are never shown to others).
 
+### Exports, retention and search (Phase 12)
+CSV export of a list saves exactly the rows on screen, made in the browser from data the person was already allowed to see; it is not a separate server call and so is not audited on its own (the screen load that produced the rows is). Cells that could run as spreadsheet formulas are neutralised. Fonts are served from the clinic's own address, so no browser contacts another site. The header search finds only what the person may open: patients need PATIENT_READ, doctors need APPOINTMENT_READ, screens follow the menu rules. Notifications are cleaned up nightly (read after 90 days, never-opened after 180); messages are kept unless `cms.retention.messages-days` is set, which is the clinic's decision. Each person can remove a message from their own list; removing it for both deletes it. Staff can change their own password from My account (other sessions are signed out); there is no emailed reset because there is no email provider, so a forgotten password is reset by an administrator.
+
 ### Production hardening (Phase 11)
 The live system runs the `prod` profile: no API documentation, health only, no SQL or bound values in logs, graceful shutdown, and the client address believed only from the front web server on a private address (so the login rate limit cannot be dodged with a fake header). The browser talks to one origin: nginx serves the app and forwards `/api`, and sends a Content-Security-Policy that allows only its own scripts (no inline scripts), HSTS, nosniff, frame denial and no referrer; CI fails if an inline script appears in the built page. The running application uses a database user that can read and write rows but cannot change or delete the audit log or consent history and cannot alter the schema; migrations run as a separate owner. Backups are AES-256 encrypted with a passphrase held outside the host, copied off-site, and restore-tested (RUNBOOK.md). Dependabot and `npm audit` run weekly and on every push. Still open: a web application firewall in front of the web service, and the legal basis for hosting outside Uganda.
 
@@ -140,14 +143,12 @@ The live system runs the `prod` profile: no API documentation, health only, no S
 5. The Angular screens have only been tested with simulated HTTP; a live browser run-through is still to do.
 
 ## Open items
-- Self-host fonts (currently loaded from Google Fonts) and add a Content-Security-Policy before production.
-- Replace the built-in common-password list with a breached-password check.
-- Rate limiting is per instance and keyed on the connection address; behind a reverse proxy it must use the real client IP.
+- Rate limiting is per instance (in memory). The client address now comes from the front web server (see Production hardening); if more than one backend instance ever runs, move the counters to a shared store.
+- Password policy is offline (length 12 to 128, a short common list, passwords made only of easy words, keyboard and alphabet runs, the email name). A breached-password service lookup would send data out and is not used.
 - Country: **Uganda**. The Data Protection and Privacy Act, 2019 applies. Points to confirm with a Ugandan lawyer before go-live (this is a working summary, not legal advice):
   - Registration of the clinic as a data controller with the Personal Data Protection Office.
   - Lawful basis and explicit consent for health data (special personal data), and patient rights to access and correct their data.
   - **Cross-border transfer:** Railway hosts outside Uganda. The Act limits processing or storing personal data abroad unless the destination has adequate protection or the person consents. Options: record consent at registration, choose the closest suitable Railway region, or host in-country later.
   - Retention periods for medical records, and breach notification duties.
   - Ministry of Health record-keeping requirements.
-- Disable Swagger UI and `/v3/api-docs` in production.
 - Legal/compliance review required before go-live.

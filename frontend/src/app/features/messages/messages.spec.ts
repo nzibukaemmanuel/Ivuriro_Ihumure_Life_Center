@@ -107,3 +107,24 @@ describe('MessagesPage', () => {
     expect(el.textContent).toContain('To Agnes Nakato');
   });
 });
+
+describe('MessagesPage delete', () => {
+  it('removes a message from the list and tells the person', () => {
+    configure([]);
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(MessagesPage);
+    fixture.detectChanges();
+    http.expectOne('/api/v1/messages/inbox').flush(INBOX);
+    http.expectOne('/api/v1/messages/people').flush(PEOPLE);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    (el.querySelectorAll<HTMLButtonElement>('.list button')[1]).click();
+    fixture.detectChanges();
+    (Array.from(el.querySelectorAll<HTMLButtonElement>('.reader button')).find((b) => b.textContent?.trim() === 'Delete'))?.click();
+    http.expectOne((r) => r.method === 'DELETE' && r.url === '/api/v1/messages/m2').flush(null);
+    http.expectOne('/api/v1/messages/unread-count').flush({ unread: 1 });
+    fixture.detectChanges();
+    expect(el.querySelectorAll('.list button')).toHaveLength(1);
+    expect(el.querySelector('[role=status]')?.textContent).toContain('removed');
+  });
+});

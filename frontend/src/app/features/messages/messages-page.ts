@@ -73,6 +73,17 @@ export class MessagesPage {
     }
   }
 
+  protected remove(message: Message): void {
+    this.service.remove(message.id).subscribe({
+      next: () => {
+        this.selected.set(null);
+        this.messages.update((list) => list.filter((m) => m.id !== message.id));
+        this.notice.set('Message removed from your list.');
+      },
+      error: (e: unknown) => this.error.set(describeError(e, 'Could not remove the message.')),
+    });
+  }
+
   protected compose(replyTo?: Message): void {
     this.notice.set(null);
     this.error.set(null);

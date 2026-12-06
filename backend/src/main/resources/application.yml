@@ -25,6 +25,11 @@ cms:
     jwt:
       # No usable default: an empty value makes startup fail with a clear message.
       secret: ${CMS_JWT_SECRET:}
+  # Housekeeping. Notifications are only pointers, so old ones are removed (read after N days, never-opened after 2N).
+  # Staff messages are kept unless the clinic decides otherwise: set days > 0 to remove older ones. 0 = off.
+  retention:
+    notifications-days: ${CMS_RETENTION_NOTIFICATIONS_DAYS:90}
+    messages-days: ${CMS_RETENTION_MESSAGES_DAYS:0}
   # First-run administrator. Used only when the users table is empty; the password
   # must satisfy the password policy and is forced to change at first login.
   bootstrap-admin:
