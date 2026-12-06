@@ -104,7 +104,7 @@
     @if (a.entries.length === 0) {
       <p class="empty">Nothing has been charged to this patient yet.</p>
     } @else {
-      <app-list-filter placeholder="Description, reference, receipt or who recorded it" [dates]="true" dateLabel="Date" (changed)="filter.set($event)">
+      <app-list-filter [exportable]="true" (exported)="exportCsv()" placeholder="Description, reference, receipt or who recorded it" [dates]="true" dateLabel="Date" (changed)="filter.set($event)">
         <div class="field">
           <label for="entry-type">Type</label>
           <select id="entry-type" [value]="entryType()" (change)="entryType.set($any($event.target).value)">

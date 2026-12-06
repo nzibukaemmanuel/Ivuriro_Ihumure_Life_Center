@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { addDays, clinicDate, clinicTime, isDateString, longDate, todayInClinic } from '../../core/clinic-time';
+import { csvName, downloadCsv, stamp } from '../../shared/csv';
 import { EMPTY_FILTER, ListFilter, ListFilterValue, filterRows } from '../../shared/ui/list-filter';
 import { RowMenu, RowMenuItem } from '../../shared/ui/row-menu';
 import { PillTone, StatusPill } from '../../shared/ui/status-pill';
@@ -200,5 +201,10 @@ export class AppointmentsQueue {
         this.load(true); // the list on screen is probably out of date: show what is true now, keep the explanation
       },
     });
+  }
+  /** Saves the day's rows now on screen (after any search or status) as a spreadsheet. */
+  protected exportCsv(): void {
+    downloadCsv(csvName('appointments-' + this.day()), ['Time', 'Patient number', 'Patient', 'Doctor', 'Status', 'Reason'],
+      this.visible().map((a) => [stamp(a.startsAt), a.patient.patientNumber, a.patient.fullName, a.provider.fullName, LABELS[a.status], a.reason]));
   }
 }

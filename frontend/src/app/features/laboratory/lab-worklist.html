@@ -16,7 +16,7 @@
 
 @if (orders(); as list) {
   <section class="card">
-    <app-list-filter placeholder="Patient, test, status or number" [dates]="true" dateLabel="Ordered" (changed)="filter.set($event)" />
+    <app-list-filter [exportable]="true" (exported)="exportCsv()" placeholder="Patient, test, status or number" [dates]="true" dateLabel="Ordered" (changed)="filter.set($event)" />
     @if (list.length > 0 && shown().length === 0) { <p class="empty">Nothing matches your search or dates.</p> }
     @if (list.length === 0) {
       <p class="empty">{{ view() === 'open' ? 'Nothing is waiting in the lab.' : 'No verified results yet.' }}</p>

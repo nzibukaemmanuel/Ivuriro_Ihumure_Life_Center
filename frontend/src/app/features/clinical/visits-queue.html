@@ -16,7 +16,7 @@
   </div>
 
   <section class="card">
-    <app-list-filter placeholder="Patient, doctor, reason or number" (changed)="filter.set($event)" />
+    <app-list-filter [exportable]="true" (exported)="exportCsv()" placeholder="Patient, doctor, reason or number" (changed)="filter.set($event)" />
     @if (list.length > 0 && shown().length === 0) { <p class="empty">Nobody matches your search.</p> }
     @if (list.length === 0) {
       <p class="empty">Nobody has been checked in today.</p>

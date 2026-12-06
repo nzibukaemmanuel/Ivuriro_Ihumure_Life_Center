@@ -64,6 +64,11 @@ export function filterRows<T>(rows: readonly T[], f: ListFilterValue, text: (row
         </div>
       }
       <ng-content />
+      @if (exportable()) {
+        <button type="button" class="btn small export" (click)="exported.emit()">
+          <span class="material-symbols-outlined" aria-hidden="true">download</span>Export CSV
+        </button>
+      }
       @if (active()) {
         <button type="button" class="btn small clear" (click)="clear()">Clear</button>
       }
@@ -76,6 +81,8 @@ export function filterRows<T>(rows: readonly T[], f: ListFilterValue, text: (row
     label { font-size: 12px; font-weight: 600; color: var(--c-text-2); }
     input { padding: 9px 11px; border: 1px solid var(--c-border); border-radius: 8px; font: inherit; background: var(--c-surface); color: var(--c-text); }
     input:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 1px; }
+    .export { display: inline-flex; align-items: center; gap: 4px; padding: 9px 12px; border: 1px solid var(--c-primary); border-radius: 8px; background: var(--c-primary-soft); color: var(--c-primary); font: inherit; font-weight: 600; cursor: pointer; }
+    .export .material-symbols-outlined { font-size: 18px; }
     .clear { padding: 9px 12px; border: 1px solid var(--c-border); border-radius: 8px; background: var(--c-surface); color: var(--c-text); cursor: pointer; font: inherit; }
     .clear:hover { background: var(--c-hover); }
   `,
@@ -87,6 +94,9 @@ export class ListFilter {
   readonly placeholder = input('Search');
   readonly dates = input(false);
   readonly dateLabel = input('Date');
+  /** Shows an Export button; the page decides what goes in the file (usually exactly the rows on screen). */
+  readonly exportable = input(false);
+  readonly exported = output<void>();
   readonly changed = output<ListFilterValue>();
 
   protected readonly text = signal('');

@@ -212,3 +212,31 @@ describe('Lab worklist search and dates', () => {
     expect(to).toBeTruthy();
   });
 });
+
+describe('Lab worklist export', () => {
+  it('saves exactly the rows on screen as a spreadsheet', async () => {
+    configure([]);
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(LabWorklist);
+    fixture.detectChanges();
+    const other: LabOrder = { ...ORDER, id: 'o2', patient: { id: 'p2', patientNumber: 'IIL-000002', fullName: 'Samuel Ssekandi' } };
+    http.expectOne((r) => r.url === '/api/v1/lab/orders').flush([ORDER, other]);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    let saved: Blob | null = null;
+    URL.createObjectURL = (b: Blob | MediaSource) => { saved = b as Blob; return 'blob:test'; };
+    URL.revokeObjectURL = () => undefined;
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+
+    const q = el.querySelector('input[type=search]') as HTMLInputElement;
+    q.value = 'ssekandi';
+    q.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    (el.querySelector('button.export') as HTMLButtonElement).click();
+
+    const text = await (saved as unknown as Blob).text();
+    expect(text).toContain('Patient number,Patient,Test');
+    expect(text).toContain('Samuel Ssekandi');
+    expect(text).not.toContain('Grace Akello');
+  });
+});

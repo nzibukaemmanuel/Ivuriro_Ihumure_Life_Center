@@ -3,6 +3,7 @@ import { PAGE_SIZE } from '../../core/paging';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { csvName, downloadCsv, stamp } from '../../shared/csv';
 import { EMPTY_FILTER, ListFilter, ListFilterValue, filterRows } from '../../shared/ui/list-filter';
 import { RowMenu, RowMenuItem } from '../../shared/ui/row-menu';
 import { PatientPicker } from '../appointments/patient-picker';
@@ -66,5 +67,10 @@ export class DebtorsPage {
 
   protected open(p: PatientSummary): void {
     void this.router.navigate(['/billing/patients', p.id]);
+  }
+  /** Saves the rows now on screen (after any search or dates) as a spreadsheet. */
+  protected exportCsv(): void {
+    downloadCsv(csvName('debtors'), ['Patient number', 'Patient', 'Charged (UGX)', 'Paid (UGX)', 'Owes (UGX)', 'Owing since', 'Last payment'],
+      this.shown().map((d) => [d.patientNumber, d.fullName, d.chargedUgx, d.paidUgx, d.balanceUgx, stamp(d.oldestChargeAt), stamp(d.lastPaymentAt)]));
   }
 }

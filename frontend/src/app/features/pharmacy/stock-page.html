@@ -53,7 +53,7 @@
 
 @if (drugs(); as list) {
   <section class="card">
-    <app-list-filter placeholder="Medicine name, code or form" [dates]="true" dateLabel="Next expiry" (changed)="filter.set($event)">
+    <app-list-filter [exportable]="true" (exported)="exportCsv()" placeholder="Medicine name, code or form" [dates]="true" dateLabel="Next expiry" (changed)="filter.set($event)">
       <div class="field">
         <label for="stock-view">Show</label>
         <select id="stock-view" [value]="stockView()" (change)="stockView.set($any($event.target).value)">

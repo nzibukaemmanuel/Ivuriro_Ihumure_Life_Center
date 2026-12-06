@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
+import { csvName, downloadCsv, stamp } from '../../shared/csv';
 import { EMPTY_FILTER, ListFilter, ListFilterValue, filterRows } from '../../shared/ui/list-filter';
 import { RowMenu, RowMenuItem } from '../../shared/ui/row-menu';
 import { StatusPill } from '../../shared/ui/status-pill';
@@ -203,5 +204,11 @@ export class AccountPage {
         this.error.set(describeError(e));
       },
     });
+  }
+  /** Saves the history now on screen (after any search, type or dates) as a spreadsheet. */
+  protected exportCsv(): void {
+    const a = this.account();
+    downloadCsv(csvName('account-' + (a?.patient.patientNumber ?? 'patient')), ['When', 'Type', 'Description', 'Method', 'Reference', 'Receipt', 'Amount (UGX)', 'Reversed', 'Recorded by'],
+      this.shown().map((e) => [stamp(e.recordedAt), TYPE_LABELS[e.type], e.description, e.paymentMethod ? METHOD_LABELS[e.paymentMethod] : '', e.reference, e.receiptNumber, e.amountUgx, e.reversed ? 'Yes' : '', e.recordedBy]));
   }
 }

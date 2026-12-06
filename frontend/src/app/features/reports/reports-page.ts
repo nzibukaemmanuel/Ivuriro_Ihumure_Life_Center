@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { csvName, downloadCsv } from '../../shared/csv';
 import { ugx } from '../billing/billing.models';
 import { describeError } from '../patients/patient.service';
 import { Report } from './reports.models';
@@ -61,5 +62,18 @@ export class ReportsPage {
 
   protected print(): void {
     window.print();
+  }
+
+  /** Saves every figure in the report as a spreadsheet: one row per figure. */
+  protected exportCsv(): void {
+    const r = this.report();
+    if (!r) return;
+    const rows: (string | number)[][] = [];
+    for (const [section, figures] of Object.entries(r)) {
+      if (typeof figures === 'object' && figures !== null) {
+        for (const [name, value] of Object.entries(figures as Record<string, number>)) rows.push([section, name, value]);
+      }
+    }
+    downloadCsv(csvName(`report-${r.from}-to-${r.to}`), ['Section', 'Figure', 'Value'], rows);
   }
 }

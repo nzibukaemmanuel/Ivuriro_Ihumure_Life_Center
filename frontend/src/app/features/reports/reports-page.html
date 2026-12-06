@@ -3,7 +3,10 @@
     <h1>Reports</h1>
     <p>Counts and totals for a period. These figures contain no patient details.</p>
   </div>
-  <button type="button" class="btn no-print" [disabled]="!report()" (click)="print()">Print</button>
+  <div class="head-actions no-print">
+    <button type="button" class="btn" [disabled]="!report()" (click)="exportCsv()">Export CSV</button>
+    <button type="button" class="btn" [disabled]="!report()" (click)="print()">Print</button>
+  </div>
 </div>
 
 <form class="range no-print" [formGroup]="range" (ngSubmit)="load()" novalidate>
