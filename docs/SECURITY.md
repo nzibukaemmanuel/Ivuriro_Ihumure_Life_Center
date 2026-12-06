@@ -8,7 +8,7 @@
 - No PHI in logs, URLs (opaque UUIDs) or SMS/email bodies.
 - Secrets only via environment variables; `.env` is git-ignored.
 - Rate limiting on login and sensitive endpoints (Phase 2).
-- Nightly encrypted backups with periodic restore drills (Phase 11).
+- Nightly encrypted backups with periodic restore drills (Phase 11: done, see RUNBOOK.md).
 
 ## Implemented (Phase 2, steps 1-4)
 - Argon2id hashing; length-based password policy; first-login forced password change.
@@ -128,6 +128,9 @@ Verified results and cancelled orders are frozen by the database, and orders are
 | Write, complete and add addenda to a note | no | no | no | yes, only for their own patients | no |
 
 Clinical notes are the most sensitive data in the system, so access is limited to the treating team: administrators are deliberately excluded. A completed note cannot be changed by anyone, including the database owner's application account (triggers refuse it); corrections are signed, dated addenda. Vitals are append-only for the same reason. Every read and write is audited with ids only, never clinical text. Opening a visit's note is itself recorded. Open: break-glass access for emergencies, and who may read a note written by another doctor (decided for now: any doctor or nurse may read completed notes through the patient history, each read audited; drafts are never shown to others).
+
+### Production hardening (Phase 11)
+The live system runs the `prod` profile: no API documentation, health only, no SQL or bound values in logs, graceful shutdown, and the client address believed only from the front web server on a private address (so the login rate limit cannot be dodged with a fake header). The browser talks to one origin: nginx serves the app and forwards `/api`, and sends a Content-Security-Policy that allows only its own scripts (no inline scripts), HSTS, nosniff, frame denial and no referrer; CI fails if an inline script appears in the built page. The running application uses a database user that can read and write rows but cannot change or delete the audit log or consent history and cannot alter the schema; migrations run as a separate owner. Backups are AES-256 encrypted with a passphrase held outside the host, copied off-site, and restore-tested (RUNBOOK.md). Dependabot and `npm audit` run weekly and on every push. Still open: a web application firewall in front of the web service, and the legal basis for hosting outside Uganda.
 
 ### Phase 4 decisions still open
 1. Should administrators see the visit reason in the queue? (Currently yes.)

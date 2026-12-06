@@ -1,0 +1,49 @@
+# Production settings. Switched on with SPRING_PROFILES_ACTIVE=prod (the Dockerfile sets it).
+# Everything secret still comes from the environment: DB_URL, DB_USER, DB_PASSWORD, CMS_JWT_SECRET, and for the
+# first run only CMS_BOOTSTRAP_ADMIN_EMAIL / CMS_BOOTSTRAP_ADMIN_PASSWORD.
+server:
+  # Railway tells the app which port to use.
+  port: ${PORT:8080}
+  # Finish requests already running before stopping (a deploy never cuts a payment in half).
+  shutdown: graceful
+  # The front web server (nginx) sets X-Forwarded-For from the real connection. Tomcat only believes that header
+  # from addresses in internal-proxies, which is why the rate limiter cannot be dodged with a fake header.
+  forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      # Private-network addresses only (a placeholder cannot hold this pattern: its braces end the placeholder).
+      internal-proxies: '10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|169\.254\.\d{1,3}\.\d{1,3}|127\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}|0:0:0:0:0:0:0:1|::1|fd[0-9a-f]{2}:.*'
+    max-http-form-post-size: 64KB
+  max-http-request-header-size: 16KB
+
+spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 25s
+  datasource:
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      connection-timeout: 10000
+      max-lifetime: 900000
+
+  # Migrations may run as a more privileged user than the running app (see ops/least-privilege.sql). If these
+  # are not set, the app user is used for both.
+  flyway:
+    user: ${DB_MIGRATION_USER:${DB_USER:cms_app}}
+    password: ${DB_MIGRATION_PASSWORD:${DB_PASSWORD:}}
+
+# No interactive API documentation on a live system.
+springdoc:
+  api-docs.enabled: false
+  swagger-ui.enabled: false
+
+management:
+  endpoints.web.exposure.include: health
+  endpoint.health.probes.enabled: true
+
+logging:
+  level:
+    root: WARN
+    com.clinic.cms: INFO
+    # Never log SQL or bound values: they would contain patient data.
+    org.hibernate.SQL: "OFF"
+    org.hibernate.orm.jdbc.bind: "OFF"

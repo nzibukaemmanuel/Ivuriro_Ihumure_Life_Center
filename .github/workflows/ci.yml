@@ -34,3 +34,16 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test -- --watch=false
+      - name: The built page must have no inline scripts (the security policy forbids them)
+        run: |
+          if grep -q '<script>' dist/frontend/browser/index.html; then echo "Inline script found in index.html"; exit 1; fi
+      - run: npm audit --omit=dev --audit-level=high
+
+  images:
+    # The two images that run in production must at least build.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t cms-api backend
+      - run: docker build -t cms-web frontend
+      - run: docker build -t cms-ops ops

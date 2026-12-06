@@ -12,7 +12,7 @@
 | 8 | Pharmacy and inventory | Done: 20-medicine catalogue, batch stock with expiry and reorder flags, receive and adjust with reasons, prescriptions from the visit page with allergy warnings, FEFO dispensing that skips expired stock, concurrency-safe stock, Pharmacist role, screens, role matrix. Decisions: item-by-item dispensing; allergy is a warning, not a block; no automatic charge. Still open: controlled drugs, returns to stock, printed labels, reorder reports |
 | 9 | Billing: charges, recorded payments, balance remaining (no payment gateway) | Partly built early: ledger, Accountant role, debtors and account screens (see ARCHITECTURE). Done: charges tied to visits, numbered receipts for payments (void mark when reversed), one numbered invoice per visit that freezes its charges, print-ready pages, visit picker. Decisions: invoice per visit; reversal after issue allowed and shown struck off. Still open: credit notes, automatic charges from consultations, labs and pharmacy |
 | 10 | Reports and notifications | Done: summary report for a date range (activity, appointments, lab, pharmacy, money, stock alerts), in-app notifications for lab orders, verified results and prescriptions with a working bell, REPORT_READ for Administrator and Accountant. Decisions: reports are counts only; in-app first. Still open: email or SMS, scheduled or exported reports, per-doctor figures. Also built: staff Messages (inbox, sent, compose, reply, unread badges), replacing the placeholder |
-| 11 | Hardening, deployment, backup drill | Planned |
+| 11 | Hardening, deployment, backup drill | Built and tested locally (see below); first Railway deployment and the legal go-live items are open |
 
 ## Assumptions in force
 No patient portal; manual billing records only: no online payment processing, no insurance claims; English only; ICD-10 diagnoses;
@@ -24,3 +24,13 @@ Country: **Uganda** (decided). Hosting: **Railway** (decided). Insurance: undeci
 - [x] Frontend skeleton with Angular Material
 - [x] Docker Compose, CI workflow
 - [x] Country (Uganda) and hosting (Railway) confirmed; [ ] insurance still to confirm
+
+## Phase 11 (built; deployment open)
+- [x] Production profile (no Swagger, health only, no SQL in logs, graceful shutdown, trusted-proxy client address) with tests
+- [x] Web image: nginx serves the app, forwards /api, strict CSP and security headers, no inline scripts (CI-checked)
+- [x] Least-privilege database user for the running app; migrations as owner
+- [x] Encrypted backup, restore script, restore drill with a recorded pass (docs/RUNBOOK.md)
+- [x] CI builds the three images; Dependabot; npm audit
+- [ ] First Railway deployment and a drill against the hosted database
+- [ ] Legal basis for hosting outside Uganda (blocks real patient data)
+- [ ] Web application firewall / extra rate limits on public paths
