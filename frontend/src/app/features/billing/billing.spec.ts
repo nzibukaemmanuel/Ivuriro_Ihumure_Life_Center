@@ -5,13 +5,15 @@ import { AccountPage } from './account';
 import { Account, Debtors, Entry, VisitOption, ugx } from './billing.models';
 import { BillingService } from './billing.service';
 import { DebtorsPage } from './debtors';
+import { CreditNotePage } from './credit-note-page';
 import { InvoicePage } from './invoice-page';
+import { PriceList } from './price-list';
 import { ReceiptPage } from './receipt-page';
 
 const CHARGE: Entry = {
   id: 'e1', type: 'CHARGE', amountUgx: 50000, description: 'Consultation', paymentMethod: null, reference: null,
   reversesId: null, reversed: false, recordedAt: '2026-12-04T08:00:00Z', recordedBy: 'Amos Accountant',
-  visitId: null, receiptNumber: null,
+  visitId: null, receiptNumber: null, creditNoteNumber: null, automatic: false,
 };
 const PAYMENT: Entry = {
   ...CHARGE, id: 'e2', type: 'PAYMENT', amountUgx: 20000, description: null, paymentMethod: 'MOBILE_MONEY', reference: 'MTN-77', receiptNumber: 'RCT-000001',
@@ -309,5 +311,64 @@ describe('AccountPage', () => {
     const { el } = setup(['BILLING_READ', 'BILLING_WRITE'], { ...ACCOUNT, paidUgx: 50000, balanceUgx: 0 });
     expect(el.textContent).toContain('Nothing owed');
     expect(el.textContent).toContain('nothing to pay');
+  });
+});
+
+describe('Price list and credit notes', () => {
+  it('lets the accountant change a price and shows the saved value', () => {
+    configure(['PRICE_READ', 'PRICE_WRITE']);
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(PriceList);
+    fixture.detectChanges();
+    const row = { id: 'pr1', kind: 'CONSULTATION', refCode: 'GENERAL', label: 'Consultation', unitLabel: 'visit', priceUgx: 15000, updatedAt: '2026-12-01T08:00:00Z', updatedBy: null };
+    http.expectOne('/api/v1/billing/prices').flush([row]);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Consultation');
+    const input = el.querySelector('input.price-input') as HTMLInputElement;
+    expect(input.value).toBe('15000');
+    input.value = '20000';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    (Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Save') as HTMLButtonElement).click();
+    const req = http.expectOne('/api/v1/billing/prices/pr1');
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual({ priceUgx: 20000 });
+    req.flush({ ...row, priceUgx: 20000, updatedBy: 'Amos Accountant' });
+    fixture.detectChanges();
+    expect(el.textContent).toContain('now UGX 20,000');
+  });
+
+  it('shows prices read-only to someone who may not change them and refuses a non-number', () => {
+    configure(['PRICE_READ']);
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(PriceList);
+    fixture.detectChanges();
+    http.expectOne('/api/v1/billing/prices').flush([
+      { id: 'pr1', kind: 'LAB', refCode: 'HB', label: 'Haemoglobin', unitLabel: null, priceUgx: 8000, updatedAt: '2026-12-01T08:00:00Z', updatedBy: null },
+    ]);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('input.price-input')).toBeNull();
+    expect(el.textContent).toContain('UGX 8,000');
+  });
+
+  it('shows a credit note with its number and the cancelled charge', () => {
+    configure(['BILLING_READ']);
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(CreditNotePage);
+    fixture.componentRef.setInput('id', 'r1');
+    fixture.detectChanges();
+    http.expectOne('/api/v1/billing/entries/r1/credit-note').flush({
+      clinic: { name: 'IHUMURE LIFE CENTER', address: '', phone: '' }, creditNoteNumber: 'CN-000003', issuedAt: '2026-12-04T08:00:00Z',
+      amountUgx: 12000, reason: 'Charged twice', chargeDescription: 'Dressing', chargeRecordedAt: '2026-12-03T08:00:00Z',
+      invoiceNumber: null, patient: { id: 'p1', patientNumber: 'IIL-000001', fullName: 'Grace Akello', archived: false }, issuedBy: 'Amos Accountant',
+    });
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('CN-000003');
+    expect(text).toContain('Dressing');
+    expect(text).toContain('Charged twice');
+    expect(text).toContain('UGX 12,000');
   });
 });

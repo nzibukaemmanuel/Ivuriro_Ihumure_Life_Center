@@ -192,6 +192,10 @@ class AuditEventListener {
                             Map.of("patientId", e.patientId().toString(), "kind", e.kind()));
             case BillingEvent.AccountViewed e ->
                     audit.record("BILLING_ACCOUNT_VIEWED", e.actorId(), PATIENT, e.patientId(), null, null);
+            case BillingEvent.PriceChanged e ->
+                    audit.record("PRICE_CHANGED", e.actorId(), "SERVICE_PRICE", e.priceId(), null,
+                            Map.of("kind", e.kind(), "code", e.refCode(), "oldUgx", Long.toString(e.oldUgx()),
+                                    "newUgx", Long.toString(e.newUgx())));
             case BillingEvent.DebtorsListed e ->
                     audit.record("DEBTORS_LISTED", e.actorId(), BILLING_ENTRY, null, null,
                             Map.of("results", Integer.toString(e.resultCount())));

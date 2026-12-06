@@ -1,0 +1,61 @@
+<div class="page-head">
+  <div>
+    <h1>Price list</h1>
+    <p>
+      These prices are used to charge a visit automatically when a consultation is finished, a lab result is verified or a
+      medicine is dispensed. Set a price to 0 to stop charging for that item. They are starting defaults: change them to
+      match the clinic.
+    </p>
+  </div>
+  <a class="btn" routerLink="/billing">Back to billing</a>
+</div>
+
+@if (error(); as message) { <p class="banner error" role="alert">{{ message }}</p> }
+@if (notice(); as message) { <p class="banner ok" role="status">{{ message }}</p> }
+
+<section class="card">
+  <div class="toolbar-row">
+    <label class="inline-field">Type
+      <select [value]="kind()" (change)="kind.set($any($event.target).value)">
+        <option value="ALL">All</option>
+        @for (k of kinds; track k[0]) { <option [value]="k[0]">{{ k[1] }}</option> }
+      </select>
+    </label>
+  </div>
+  <app-list-filter [exportable]="true" (exported)="exportCsv()" placeholder="Item name or code" [dates]="true" dateLabel="Last changed" (changed)="filter.set($event)" />
+  @if (loading()) {
+    <p class="empty">Loading…</p>
+  } @else if (shown().length === 0) {
+    <p class="empty">Nothing matches your search.</p>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Type</th><th>Item</th><th class="num">Price (UGX)</th><th>Last changed</th>@if (canEdit()) { <th class="action-col">Action</th> }</tr>
+        </thead>
+        <tbody>
+          @for (p of shown(); track p.id) {
+            <tr>
+              <td>{{ kindLabel(p.kind) }}</td>
+              <td>{{ p.label }}<small class="tag">{{ p.refCode }}</small>@if (p.unitLabel) { <small> per {{ p.unitLabel }}</small> }</td>
+              <td class="num">
+                @if (canEdit()) {
+                  <input class="price-input" inputmode="numeric" [attr.aria-label]="'Price for ' + p.label" [value]="draftOf(p)"
+                    (input)="edit(p, $any($event.target).value)" (keydown.enter)="save(p)" />
+                } @else {
+                  {{ ugx(p.priceUgx) }}
+                }
+              </td>
+              <td>{{ p.updatedBy ? (p.updatedAt | date: 'd MMM y') + ' · ' + p.updatedBy : 'Default' }}</td>
+              @if (canEdit()) {
+                <td class="actions">
+                  <button type="button" class="btn small primary" [disabled]="!changed(p) || savingId() === p.id" (click)="save(p)">Save</button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

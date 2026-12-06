@@ -196,6 +196,19 @@ class PharmacyApiTests {
     }
 
     @Test
+    void dispensingChargesTheVisitTheUnitPriceTimesTheQuantityOnce() throws Exception {
+        receive("PARA500", "B1", today.plusDays(200), 20);
+        String item = itemOf("PARA500", 8);
+        send(pharmacist, "/pharmacy/prescription-items/" + item + "/dispense", "{}").andExpect(status().isOk());
+        long unit = jdbc.sql("select price_ugx from service_prices where kind = 'MEDICINE' and ref_code = 'PARA500'").query(Long.class).single();
+        assertThat(jdbc.sql("select amount_ugx from billing_entries where source_ref = ?").param("RX:" + item).query(Long.class).single())
+                .isEqualTo(unit * 8);
+        assertThat(jdbc.sql("select count(*) from billing_entries where entry_type = 'CHARGE'").query(Long.class).single()).isEqualTo(1L);
+        send(pharmacist, "/pharmacy/prescription-items/" + item + "/dispense", "{}").andExpect(status().isConflict());
+        assertThat(jdbc.sql("select count(*) from billing_entries where entry_type = 'CHARGE'").query(Long.class).single()).isEqualTo(1L);
+    }
+
+    @Test
     void expiredStockIsNeverDispensed() throws Exception {
         UUID batch = UUID.randomUUID();
         jdbc.sql("insert into stock_batches (id, drug_id, batch_number, expiry_date, quantity_received, quantity_on_hand, received_by)"

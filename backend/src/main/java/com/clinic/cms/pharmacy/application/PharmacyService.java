@@ -228,7 +228,7 @@ public class PharmacyService {
             remaining -= take;
         }
         store.markDispensed(item.id(), actorId);
-        events.publishEvent(new PharmacyEvent.Dispensed(actorId, item.id(), rx.id(), drug.code(), item.quantity()));
+        events.publishEvent(new PharmacyEvent.Dispensed(actorId, item.id(), rx.id(), rx.visitId(), drug.code(), item.quantity()));
         return views(List.of(store.prescription(rx.id()).orElseThrow())).get(0);
     }
 

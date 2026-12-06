@@ -229,6 +229,16 @@ class ConsultationApiTests {
     }
 
     @Test
+    void completingChargesTheConsultationFeeFromThePriceListOnce() throws Exception {
+        long v = save(start(), MALARIA);
+        call("POST", doc, "/consultation/complete", "{\"version\":" + v + "}").andExpect(status().isOk());
+        assertThat(jdbc.sql("select amount_ugx from billing_entries where entry_type = 'CHARGE' and source_ref like 'CONSULT:%'")
+                .query(Long.class).single()).isEqualTo(15_000L);
+        call("POST", doc, "/consultation/complete", "{\"version\":" + (v + 1) + "}").andExpect(status().isConflict());
+        assertThat(jdbc.sql("select count(*) from billing_entries").query(Long.class).single()).isEqualTo(1L);
+    }
+
+    @Test
     void theDatabaseRefusesChangesToACompletedNote() throws Exception {
         long v = save(start(), MALARIA);
         call("POST", doc, "/consultation/complete", "{\"version\":" + v + "}").andExpect(status().isOk());

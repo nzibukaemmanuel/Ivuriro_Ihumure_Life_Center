@@ -9,4 +9,4 @@ import java.util.UUID;
  */
 public record EntryView(UUID id, String type, long amountUgx, String description, String paymentMethod,
                         String reference, UUID reversesId, boolean reversed, Instant recordedAt, String recordedBy,
-                        UUID visitId, String receiptNumber) { }
+                        UUID visitId, String receiptNumber, String creditNoteNumber, boolean automatic) { }

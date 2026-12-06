@@ -63,6 +63,15 @@ public class BillingEntry {
     @Column(name = "receipt_number", insertable = false, updatable = false, length = 20)
     private String receiptNumber;
 
+    /** Set when the system raised this charge itself (a consultation, lab test or medicine); never repeated. */
+    @Column(name = "source_ref", updatable = false, length = 80)
+    private String sourceRef;
+
+    /** Given by the database to every charge reversal, in order, and never reused. */
+    @Generated(event = EventType.INSERT)
+    @Column(name = "credit_note_number", insertable = false, updatable = false, length = 20)
+    private String creditNoteNumber;
+
     protected BillingEntry() {
         // for JPA
     }
@@ -86,6 +95,13 @@ public class BillingEntry {
     public static BillingEntry charge(UUID patientId, UUID visitId, long amountUgx, String description, UUID actorId) {
         BillingEntry e = new BillingEntry(patientId, EntryType.CHARGE, amountUgx, description.trim(), null, null, null, actorId);
         e.visitId = visitId;
+        return e;
+    }
+
+    /** A charge raised by the system from the price list, not by a person. {@code sourceRef} makes it happen only once. */
+    public static BillingEntry automaticCharge(UUID patientId, UUID visitId, long amountUgx, String description, String sourceRef) {
+        BillingEntry e = charge(patientId, visitId, amountUgx, description, null);
+        e.sourceRef = sourceRef;
         return e;
     }
 

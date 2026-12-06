@@ -212,6 +212,22 @@ public class BillingService {
                 .list();
     }
 
+    /** The credit note for one reversed charge. */
+    @Transactional
+    public CreditNoteView creditNote(UUID actorId, UUID entryId) {
+        BillingEntry e = entries.findById(entryId).orElseThrow(() -> new NotFoundException("Entry not found"));
+        if (e.getEntryType() != EntryType.CHARGE_REVERSAL) {
+            throw new BusinessRuleException("NOT_A_CREDIT_NOTE", "Credit notes are only printed for reversed charges");
+        }
+        BillingEntry charge = entries.findById(e.getReversesId()).orElseThrow();
+        PatientBrief p = patients.find(e.getPatientId()).orElseThrow(() -> new NotFoundException("Patient not found"));
+        events.publishEvent(new BillingEvent.DocumentViewed(actorId, "CREDIT_NOTE", e.getId(), e.getPatientId()));
+        return new CreditNoteView(clinic(), e.getCreditNoteNumber(), e.getRecordedAt(), e.getAmountUgx(), e.getDescription(),
+                charge.getDescription(), charge.getRecordedAt(),
+                charge.getVisitId() == null ? null : invoiceNumberOf(charge.getVisitId()),
+                new AccountView.PatientRef(p.id(), p.patientNumber(), p.fullName(), p.archived()), staffName(e.getRecordedBy()));
+    }
+
     private String invoiceNumberOf(UUID visitId) {
         return jdbc.sql("select invoice_number from invoices where visit_id = :v").param("v", visitId)
                 .query(String.class).optional().orElse(null);
@@ -325,6 +341,6 @@ public class BillingService {
         return new EntryView(e.getId(), e.getEntryType().name(), e.getAmountUgx(), e.getDescription(),
                 e.getPaymentMethod() == null ? null : e.getPaymentMethod().name(), e.getReference(), e.getReversesId(),
                 reversed, e.getRecordedAt(), e.getRecordedBy() == null ? null : names.get(e.getRecordedBy()),
-                e.getVisitId(), e.getReceiptNumber());
+                e.getVisitId(), e.getReceiptNumber(), e.getCreditNoteNumber(), e.getSourceRef() != null);
     }
 }

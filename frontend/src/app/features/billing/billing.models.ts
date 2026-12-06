@@ -16,6 +16,37 @@ export interface Entry {
   recordedBy: string | null;
   visitId: string | null;
   receiptNumber: string | null;
+  creditNoteNumber: string | null;
+  /** True when the system raised this charge from the price list. */
+  automatic: boolean;
+}
+
+export type PriceKind = 'CONSULTATION' | 'LAB' | 'MEDICINE';
+
+export interface Price {
+  id: string;
+  kind: PriceKind;
+  refCode: string;
+  label: string;
+  unitLabel: string | null;
+  priceUgx: number;
+  updatedAt: string;
+  updatedBy: string | null;
+}
+
+export const PRICE_KIND_LABELS: Record<PriceKind, string> = { CONSULTATION: 'Consultation', LAB: 'Lab test', MEDICINE: 'Medicine (per unit)' };
+
+export interface CreditNote {
+  clinic: ClinicInfo;
+  creditNoteNumber: string;
+  issuedAt: string;
+  amountUgx: number;
+  reason: string;
+  chargeDescription: string;
+  chargeRecordedAt: string;
+  invoiceNumber: string | null;
+  patient: PatientRef;
+  issuedBy: string | null;
 }
 
 export interface Account {

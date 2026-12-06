@@ -31,6 +31,7 @@ export class DebtorsPage {
   protected readonly filter = signal<ListFilterValue>(EMPTY_FILTER);
   protected readonly shown = computed(() =>
     filterRows(this.result()?.content ?? [], this.filter(), (d) => `${d.fullName} ${d.patientNumber}`, (d) => d.oldestChargeAt));
+  protected readonly canSeePrices = computed(() => this.auth.hasPermission('PRICE_READ'));
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly ugx = ugx;

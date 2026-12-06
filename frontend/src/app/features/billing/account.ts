@@ -97,6 +97,9 @@ export class AccountPage {
     if (e.type === 'PAYMENT') {
       items.push({ label: 'Print receipt', action: () => void this.router.navigate(['/billing/receipts', e.id]) });
     }
+    if (e.type === 'CHARGE_REVERSAL' && e.creditNoteNumber) {
+      items.push({ label: 'Print credit note', action: () => void this.router.navigate(['/billing/credit-notes', e.id]) });
+    }
     if (e.type === 'CHARGE' && e.visitId) {
       const invoiced = this.visits().find((v) => v.id === e.visitId)?.invoiceNumber;
       if (invoiced) {

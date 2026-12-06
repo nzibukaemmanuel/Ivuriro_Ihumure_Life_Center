@@ -9,7 +9,8 @@ public sealed interface PharmacyEvent {
 
     record PrescriptionCancelled(UUID actorId, UUID prescriptionId) implements PharmacyEvent { }
 
-    record Dispensed(UUID actorId, UUID itemId, UUID prescriptionId, String drugCode, int quantity) implements PharmacyEvent { }
+    record Dispensed(UUID actorId, UUID itemId, UUID prescriptionId, UUID visitId, String drugCode,
+                    int quantity) implements PharmacyEvent { }
 
     record StockReceived(UUID actorId, UUID batchId, String drugCode, int quantity) implements PharmacyEvent { }
 

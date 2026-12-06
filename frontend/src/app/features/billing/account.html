@@ -131,6 +131,8 @@
                 </td>
                 <td [class.struck]="e.reversed">
                   {{ e.description }}
+                  @if (e.automatic) { <small class="tag">auto</small> }
+                  @if (e.creditNoteNumber) { <small class="tag">{{ e.creditNoteNumber }}</small> }
                   @if (e.paymentMethod) { {{ methodLabel(e.paymentMethod) }}{{ e.reference ? ' · ' + e.reference : '' }} }
                 </td>
                 <td class="num" [class.struck]="e.reversed">

@@ -146,6 +146,49 @@ class LabApiTests {
                 .andExpect(jsonPath("$[0].patient.fullName").value("Grace Akello"));
     }
 
+    private long chargesFor(String sourcePrefix) {
+        return jdbc.sql("select coalesce(sum(amount_ugx), 0) from billing_entries where entry_type = 'CHARGE' and source_ref like ?")
+                .param(sourcePrefix + "%").query(Long.class).single();
+    }
+
+    @Test
+    void verifyingAResultChargesTheVisitFromThePriceListOnceAndNothingBeforeThat() throws Exception {
+        String id = order("HB", "ROUTINE");
+        collect(id).andExpect(status().isOk());
+        result(id, "13.0", false).andExpect(status().isOk());
+        assertThat(chargesFor("LAB:")).isZero();
+        verify(id).andExpect(status().isOk());
+        long price = jdbc.sql("select price_ugx from service_prices where kind = 'LAB' and ref_code = 'HB'").query(Long.class).single();
+        assertThat(chargesFor("LAB:")).isEqualTo(price);
+        assertThat(jdbc.sql("select description from billing_entries where source_ref like 'LAB:%'").query(String.class).single())
+                .isEqualTo("Haemoglobin");
+        verify(id).andExpect(status().isConflict());
+        assertThat(chargesFor("LAB:")).isEqualTo(price);
+    }
+
+    @Test
+    void nothingIsChargedWhenThePriceIsZeroOrTheVisitAlreadyHasAnInvoice() throws Exception {
+        jdbc.sql("update service_prices set price_ugx = 0 where kind = 'LAB' and ref_code = 'HB'").update();
+        try {
+            String id = order("HB", "ROUTINE");
+            collect(id).andExpect(status().isOk());
+            result(id, "13.0", false).andExpect(status().isOk());
+            verify(id).andExpect(status().isOk());
+            assertThat(chargesFor("LAB:")).isZero();
+        } finally {
+            jdbc.sql("update service_prices set price_ugx = 8000 where kind = 'LAB' and ref_code = 'HB'").update();
+        }
+        UUID visitId = UUID.fromString(visit);
+        UUID patient = jdbc.sql("select patient_id from visits where id = ?").param(visitId).query(UUID.class).single();
+        jdbc.sql("insert into invoices (id, invoice_number, patient_id, visit_id, total_ugx) values (gen_random_uuid(), 'INV-999999', ?, ?, 1)")
+                .param(patient).param(visitId).update();
+        String id = order("RBS", "ROUTINE");
+        collect(id).andExpect(status().isOk());
+        result(id, "5.0", false).andExpect(status().isOk());
+        verify(id).andExpect(status().isOk());
+        assertThat(chargesFor("LAB:")).isZero();
+    }
+
     @Test
     void aWrittenResultIsFlaggedByTheTechnician() throws Exception {
         String id = order("MRDT", "URGENT");

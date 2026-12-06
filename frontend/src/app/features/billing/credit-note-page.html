@@ -1,0 +1,29 @@
+<div class="toolbar no-print">
+  <button type="button" class="btn" (click)="back()">Back</button>
+  <button type="button" class="btn primary" [disabled]="!note()" (click)="print()">Print</button>
+</div>
+@if (error(); as message) { <p class="banner error" role="alert">{{ message }}</p> }
+@if (note(); as n) {
+  <article class="doc" aria-label="Credit note">
+    <header class="doc-head">
+      <div>
+        <h1>{{ n.clinic.name }}</h1>
+        @if (n.clinic.address) { <p>{{ n.clinic.address }}</p> }
+        @if (n.clinic.phone) { <p>{{ n.clinic.phone }}</p> }
+      </div>
+      <div class="title"><strong>CREDIT NOTE</strong><span>{{ n.creditNoteNumber }}</span></div>
+    </header>
+    <dl class="meta">
+      <div><dt>Credited to</dt><dd>{{ n.patient.fullName }}</dd></div>
+      <div><dt>Patient number</dt><dd>{{ n.patient.patientNumber }}</dd></div>
+      <div><dt>Date</dt><dd>{{ n.issuedAt | date: 'd MMM y, HH:mm' }}</dd></div>
+      @if (n.invoiceNumber) { <div><dt>Invoice</dt><dd>{{ n.invoiceNumber }}</dd></div> }
+    </dl>
+    <p class="doc-foot">Charge cancelled: <strong>{{ n.chargeDescription }}</strong> (charged {{ n.chargeRecordedAt | date: 'd MMM y' }})</p>
+    <p class="doc-foot">Reason: {{ n.reason }}</p>
+    <div class="sum"><span>Amount credited</span><span>{{ ugx(n.amountUgx) }}</span></div>
+    <p class="doc-foot">Issued by {{ n.issuedBy ?? '—' }}. This amount has been taken off the patient's account.</p>
+  </article>
+} @else if (!error()) {
+  <p class="empty">Loading credit note…</p>
+}

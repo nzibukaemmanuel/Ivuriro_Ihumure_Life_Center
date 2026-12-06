@@ -3,6 +3,7 @@
     <h1>Billing</h1>
     <p>Patients who owe the clinic money. Open any patient to see their account.</p>
   </div>
+  @if (canSeePrices()) { <a class="btn" routerLink="/billing/prices">Price list</a> }
 </div>
 
 @if (error(); as message) { <p class="banner error" role="alert">{{ message }}</p> }

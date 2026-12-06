@@ -2,7 +2,10 @@ package com.clinic.cms.billing.api;
 
 import com.clinic.cms.billing.application.AccountView;
 import com.clinic.cms.billing.application.BillingService;
+import com.clinic.cms.billing.application.CreditNoteView;
 import com.clinic.cms.billing.application.DebtorsView;
+import com.clinic.cms.billing.application.PriceService;
+import com.clinic.cms.billing.application.PriceView;
 import com.clinic.cms.billing.application.EntryView;
 import com.clinic.cms.billing.application.InvoiceView;
 import com.clinic.cms.billing.application.ReceiptView;
@@ -19,6 +22,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -31,6 +35,7 @@ import org.springframework.web.bind.annotation.RestController;
 class BillingController {
 
     private final BillingService service;
+    private final PriceService prices;
 
     @GetMapping("/debtors")
     @PreAuthorize("hasAuthority('BILLING_READ')")
@@ -63,6 +68,24 @@ class BillingController {
     @PreAuthorize("hasAuthority('BILLING_READ')")
     ReceiptView receipt(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID entryId) {
         return service.receipt(actor(jwt), entryId);
+    }
+
+    @GetMapping("/entries/{entryId}/credit-note")
+    @PreAuthorize("hasAuthority('BILLING_READ')")
+    CreditNoteView creditNote(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID entryId) {
+        return service.creditNote(actor(jwt), entryId);
+    }
+
+    @GetMapping("/prices")
+    @PreAuthorize("hasAuthority('PRICE_READ')")
+    List<PriceView> prices() {
+        return prices.list();
+    }
+
+    @PutMapping("/prices/{priceId}")
+    @PreAuthorize("hasAuthority('PRICE_WRITE')")
+    PriceView setPrice(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID priceId, @Valid @RequestBody PriceRequest body) {
+        return prices.update(actor(jwt), priceId, body.priceUgx());
     }
 
     @GetMapping("/visits/{visitId}/invoice")
