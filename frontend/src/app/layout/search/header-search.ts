@@ -74,7 +74,7 @@ export class HeaderSearch {
     const lower = text.toLowerCase();
     const pages = NAV_ITEMS.filter((i) => (!i.permission || this.auth.hasPermission(i.permission)) && i.label.toLowerCase().includes(lower));
     const patients$ = this.auth.hasPermission('PATIENT_READ')
-      ? this.patients.search({ search: text, status: 'ACTIVE', page: 0, size: 5 }).pipe(map((p) => p.content))
+      ? this.patients.search({ search: text, status: 'ACTIVE', page: 0, size: 5 }, true).pipe(map((p) => p.content))
       : of<PatientSummary[]>([]);
     const doctors$ = this.auth.hasPermission('APPOINTMENT_READ') ? this.doctors(lower) : of<Provider[]>([]);
     return patients$.pipe(

@@ -1,4 +1,5 @@
 import { DatePipe, Location } from '@angular/common';
+import { Loading } from '../../shared/ui/loading';
 import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
 import { describeError } from '../patients/patient.service';
 import { METHOD_LABELS, Receipt, ugx } from './billing.models';
@@ -7,7 +8,7 @@ import { BillingService } from './billing.service';
 /** A payment receipt, laid out to print. Opening it again later shows the same figures. */
 @Component({
   selector: 'app-receipt-page',
-  imports: [DatePipe],
+  imports: [Loading, DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './receipt-page.html',
   styleUrls: ['../patients/patients.scss', './document.scss'],

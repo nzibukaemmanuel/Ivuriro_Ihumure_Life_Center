@@ -1,4 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
+import { Loading } from '../../shared/ui/loading';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ExportFormat, downloadTable, exportName } from '../../shared/export';
@@ -15,7 +16,7 @@ function isoDay(d: Date): string {
 /** Counts and money totals for a date range. Numbers only: nothing here identifies a patient. */
 @Component({
   selector: 'app-reports-page',
-  imports: [ReactiveFormsModule, ExportMenu],
+  imports: [Loading, ReactiveFormsModule, ExportMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './reports-page.html',
   styleUrls: ['../patients/patients.scss', '../users/users.scss', '../billing/billing.scss', './reports.scss'],

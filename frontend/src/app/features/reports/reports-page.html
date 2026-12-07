@@ -81,5 +81,5 @@
     <div class="total" [class.owing]="r.stock.expired > 0"><small>Expired batches with stock</small><strong>{{ r.stock.expired }}</strong></div>
   </div>
 } @else if (loading()) {
-  <p class="empty">Loading report…</p>
+  <app-loading label="Loading report…" />
 }

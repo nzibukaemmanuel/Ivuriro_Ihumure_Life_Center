@@ -7,7 +7,7 @@
 </div>
 
 @if (loading()) {
-  <p class="empty">Loading…</p>
+  <app-loading label="Loading…" />
 } @else {
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
     @if (error(); as message) {

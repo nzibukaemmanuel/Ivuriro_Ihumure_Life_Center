@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Loading } from '../../shared/ui/loading';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { addDays, clinicDate, clinicTime, isDateString, shortDate, todayInClinic } from '../../core/clinic-time';
@@ -17,7 +18,7 @@ const WINDOW_DAYS = 7;
  */
 @Component({
   selector: 'app-appointment-book',
-  imports: [ReactiveFormsModule, RouterLink, PatientPicker],
+  imports: [Loading, ReactiveFormsModule, RouterLink, PatientPicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './appointment-book.html',
   styleUrls: ['../patients/patients.scss', './appointments.scss', './appointment-book.scss'],

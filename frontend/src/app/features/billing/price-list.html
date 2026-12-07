@@ -34,7 +34,7 @@
   }
   <app-list-filter [exportable]="true" (exported)="exportRows($event)" placeholder="Item name or code" [dates]="true" dateLabel="Last changed" (changed)="filter.set($event)" />
   @if (loading()) {
-    <p class="empty">Loading…</p>
+    <app-loading label="Loading…" />
   } @else if (shown().length === 0) {
     <p class="empty">Nothing matches your search.</p>
   } @else {
@@ -78,7 +78,7 @@
                       </ul>
                     }
                   } @else {
-                    <p class="muted">Loading…</p>
+                    <app-loading label="Loading…" />
                   }
                 </td>
               </tr>

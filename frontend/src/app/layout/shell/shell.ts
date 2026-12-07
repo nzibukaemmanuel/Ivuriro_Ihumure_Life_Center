@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { TopProgress } from '../../shared/ui/top-progress';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { MessageService } from '../../core/messages/message.service';
@@ -11,7 +12,7 @@ const DESKTOP_QUERY = '(min-width: 900px)';
 /** Application frame: sidebar, header, routed content and footer. */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, Header, Sidebar],
+  imports: [RouterOutlet, RouterLink, Header, Sidebar, TopProgress],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shell.html',
   styleUrl: './shell.scss',

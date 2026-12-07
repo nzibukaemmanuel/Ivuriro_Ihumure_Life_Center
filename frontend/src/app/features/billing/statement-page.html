@@ -43,5 +43,5 @@
     <p class="doc-foot">Printed {{ s.generatedAt | date: 'd MMM y, HH:mm' }}. Thank you.</p>
   </article>
 } @else if (!error()) {
-  <p class="empty">Loading statement…</p>
+  <app-loading label="Loading statement…" />
 }

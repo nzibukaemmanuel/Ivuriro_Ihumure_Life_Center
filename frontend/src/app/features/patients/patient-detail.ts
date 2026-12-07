@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { Loading } from '../../shared/ui/loading';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -16,7 +17,7 @@ const AGE_OF_MAJORITY = 18;
 /** One patient: warnings first, then details, allergies and alerts, and consent. */
 @Component({
   selector: 'app-patient-detail',
-  imports: [RouterLink, ReactiveFormsModule, DatePipe, Avatar, StatusPill, PatientSafety, PatientConsent, PatientTimeline],
+  imports: [Loading, RouterLink, ReactiveFormsModule, DatePipe, Avatar, StatusPill, PatientSafety, PatientConsent, PatientTimeline],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './patient-detail.html',
   styleUrls: ['./patients.scss', './patient-detail.scss'],

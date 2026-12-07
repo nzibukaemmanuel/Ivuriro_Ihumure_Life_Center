@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { Loading } from '../../shared/ui/loading';
 import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PillTone, StatusPill } from '../../shared/ui/status-pill';
@@ -9,7 +10,7 @@ import { ClinicalService } from './clinical.service';
 /** A patient's visits, newest first, each opening the full visit. Shown only to people allowed to read clinical records. */
 @Component({
   selector: 'app-patient-timeline',
-  imports: [DatePipe, RouterLink, StatusPill],
+  imports: [Loading, DatePipe, RouterLink, StatusPill],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './patient-timeline.html',
   styleUrls: ['../patients/patients.scss', './clinical.scss', './patient-timeline.scss'],

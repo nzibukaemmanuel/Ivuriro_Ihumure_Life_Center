@@ -1,4 +1,5 @@
 import { DatePipe, Location } from '@angular/common';
+import { Loading } from '../../shared/ui/loading';
 import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
 import { ExportFormat, downloadTable, exportName } from '../../shared/export';
 import { stamp } from '../../shared/csv';
@@ -10,7 +11,7 @@ import { BillingService } from './billing.service';
 /** A patient's statement: every charge and payment in order with the balance after each, laid out to print. */
 @Component({
   selector: 'app-statement-page',
-  imports: [DatePipe, ExportMenu],
+  imports: [Loading, DatePipe, ExportMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './statement-page.html',
   styleUrls: ['../patients/patients.scss', './document.scss'],

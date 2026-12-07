@@ -1,6 +1,7 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
+import { QUIET } from '../loading/loading.service';
 
 /** A message as the signed-in person sees it. `other` is the person on the other end (sender in the inbox, recipient in Sent). */
 export interface Message {
@@ -38,7 +39,7 @@ export class MessageService {
   readonly unread = signal(0);
 
   refreshUnread(): void {
-    this.http.get<{ unread: number }>(`${URL}/unread-count`).subscribe({
+    this.http.get<{ unread: number }>(`${URL}/unread-count`, { context: new HttpContext().set(QUIET, true) }).subscribe({
       next: (r) => this.unread.set(r.unread),
       // The badge is a convenience: if it cannot load, leave what is shown and try again next time.
       error: () => undefined,

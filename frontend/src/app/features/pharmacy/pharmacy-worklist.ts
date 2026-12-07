@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { Loading } from '../../shared/ui/loading';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
@@ -21,7 +22,7 @@ interface Line {
 /** Medicines waiting to be dispensed, oldest first. Each line is one medicine for one patient. */
 @Component({
   selector: 'app-pharmacy-worklist',
-  imports: [ListFilter, DatePipe, RouterLink, StatusPill, RowMenu],
+  imports: [Loading, ListFilter, DatePipe, RouterLink, StatusPill, RowMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pharmacy-worklist.html',
   styleUrls: ['../patients/patients.scss', '../users/users.scss', './pharmacy.scss'],

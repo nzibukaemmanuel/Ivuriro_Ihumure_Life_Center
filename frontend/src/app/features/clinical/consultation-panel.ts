@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { Loading } from '../../shared/ui/loading';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -15,7 +16,7 @@ import { ClinicalService } from './clinical.service';
  */
 @Component({
   selector: 'app-consultation-panel',
-  imports: [ReactiveFormsModule, DatePipe],
+  imports: [Loading, ReactiveFormsModule, DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './consultation-panel.html',
   styleUrls: ['../patients/patients.scss', '../users/users.scss', './clinical.scss'],

@@ -46,7 +46,7 @@
 
   @if (providerId()) {
     @if (loadingSlots()) {
-      <p class="muted">Loading free times…</p>
+      <app-loading label="Loading free times…" />
     } @else if (noSlotsAtAll()) {
       <p class="empty">No free times in these 7 days. Try a later week, or another doctor.</p>
     } @else {

@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { Loading } from '../../shared/ui/loading';
 import { PAGE_SIZE } from '../../core/paging';
 import { PageSizeSelect } from '../../shared/ui/page-size';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
@@ -15,7 +16,7 @@ const EXPORT_ROWS = 100;
 /** The record of what happened in the system: who did what, to what, when and from where. Read-only. */
 @Component({
   selector: 'app-audit-page',
-  imports: [DatePipe, ExportMenu, PageSizeSelect],
+  imports: [Loading, DatePipe, ExportMenu, PageSizeSelect],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './audit-page.html',
   styleUrls: ['../patients/patients.scss', '../users/users.scss', './audit.scss'],

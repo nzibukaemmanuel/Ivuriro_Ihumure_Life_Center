@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { Loading } from '../../shared/ui/loading';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -14,7 +15,7 @@ const TEXT_FIELDS = [
 /** Registers a new patient, or edits one when the route carries an id. */
 @Component({
   selector: 'app-patient-form',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [Loading, ReactiveFormsModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './patient-form.html',
   styleUrls: ['./patients.scss', './patient-form.scss'],

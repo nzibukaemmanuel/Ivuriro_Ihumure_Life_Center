@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { Loading } from '../../shared/ui/loading';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -18,7 +19,7 @@ const MAX_AMOUNT = 100_000_000;
 /** One patient's account: what they owe, the full history, and (for the accountant) recording charges and payments. */
 @Component({
   selector: 'app-account',
-  imports: [ListFilter, ReactiveFormsModule, RouterLink, DatePipe, StatusPill, RowMenu],
+  imports: [Loading, ListFilter, ReactiveFormsModule, RouterLink, DatePipe, StatusPill, RowMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './account.html',
   styleUrls: ['../patients/patients.scss', '../users/users.scss', './billing.scss'],

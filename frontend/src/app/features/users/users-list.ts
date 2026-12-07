@@ -1,4 +1,5 @@
 import { PAGE_SIZE } from '../../core/paging';
+import { Loading } from '../../shared/ui/loading';
 import { PageSizeSelect } from '../../shared/ui/page-size';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
@@ -18,7 +19,7 @@ import { UserService, generatePassword } from './user.service';
 /** Staff accounts: find, edit roles, deactivate or re-activate, and issue a new temporary password. */
 @Component({
   selector: 'app-users-list',
-  imports: [ReactiveFormsModule, DatePipe, StatusPill, RowMenu, RouterLink, PageSizeSelect],
+  imports: [Loading, ReactiveFormsModule, DatePipe, StatusPill, RowMenu, RouterLink, PageSizeSelect],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './users-list.html',
   styleUrls: ['../patients/patients.scss', './users.scss'],

@@ -5,7 +5,7 @@
   @if (error(); as message) { <p class="banner error" role="alert">{{ message }}</p> }
 
   @if (loading()) {
-    <p class="muted">Loading…</p>
+    <app-loading label="Loading…" />
   } @else if (!note()) {
     @if (canStart()) {
       <p class="muted">The nurse has recorded this patient's vitals. Start the consultation when you are ready.</p>

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { Loading } from '../../shared/ui/loading';
 import { RouterLink } from '@angular/router';
 import { clinicTime } from '../../core/clinic-time';
 import { AuthService } from '../../core/auth/auth.service';
@@ -14,7 +15,7 @@ import { ClinicalService } from './clinical.service';
 /** Today's patients at the clinic, most urgent first: the nurse takes vitals from here, the doctor picks who to see. */
 @Component({
   selector: 'app-visits-queue',
-  imports: [StatusPill, RowMenu, ListFilter],
+  imports: [Loading, StatusPill, RowMenu, ListFilter],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './visits-queue.html',
   styleUrls: ['../patients/patients.scss', '../users/users.scss', './clinical.scss'],

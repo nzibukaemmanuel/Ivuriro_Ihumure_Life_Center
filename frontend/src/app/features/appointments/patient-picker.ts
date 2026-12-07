@@ -82,7 +82,7 @@ export class PatientPicker {
       this.results.set(null);
       return;
     }
-    this.patients.search({ search: text, status: 'ACTIVE', page: 0, size: MAX_RESULTS }).subscribe({
+    this.patients.search({ search: text, status: 'ACTIVE', page: 0, size: MAX_RESULTS }, true).subscribe({
       next: (page) => this.results.set(page.content),
       error: (e: unknown) => this.error.set(describeError(e, 'Could not search patients.')),
     });

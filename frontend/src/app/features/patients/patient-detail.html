@@ -91,3 +91,6 @@
     <app-patient-timeline [patientId]="p.id" />
   }
 }
+@if (!patient() && !error()) {
+  <app-loading label="Loading the patient record…" />
+}

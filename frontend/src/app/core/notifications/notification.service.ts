@@ -1,6 +1,7 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
+import { QUIET } from '../loading/loading.service';
 
 export interface AppNotification {
   id: string;
@@ -27,7 +28,7 @@ export class NotificationService {
   readonly unread = signal(0);
 
   refresh(): void {
-    this.http.get<Inbox>(URL).subscribe({
+    this.http.get<Inbox>(URL, { context: new HttpContext().set(QUIET, true) }).subscribe({
       next: (inbox) => {
         this.items.set(inbox.items);
         this.unread.set(inbox.unread);

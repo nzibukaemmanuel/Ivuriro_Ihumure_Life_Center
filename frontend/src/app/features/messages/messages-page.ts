@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { Loading } from '../../shared/ui/loading';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Colleague, MAX_BODY, MAX_SUBJECT, Message, MessageService } from '../../core/messages/message.service';
@@ -9,7 +10,7 @@ type Folder = 'inbox' | 'sent';
 /** Short messages between staff. Messages are for the team: patient details belong in the patient's chart. */
 @Component({
   selector: 'app-messages-page',
-  imports: [ReactiveFormsModule, DatePipe],
+  imports: [Loading, ReactiveFormsModule, DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './messages-page.html',
   styleUrls: ['../patients/patients.scss', '../users/users.scss', './messages.scss'],

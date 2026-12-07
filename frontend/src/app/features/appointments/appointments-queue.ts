@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Loading } from '../../shared/ui/loading';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
@@ -24,7 +25,7 @@ const STATUS_ORDER: readonly AppointmentStatus[] = ['CHECKED_IN', 'SCHEDULED', '
 /** One clinic day for the front desk: who is waiting, who is expected, and what has happened. */
 @Component({
   selector: 'app-appointments-queue',
-  imports: [ListFilter, ReactiveFormsModule, RouterLink, StatusPill, RowMenu],
+  imports: [Loading, ListFilter, ReactiveFormsModule, RouterLink, StatusPill, RowMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './appointments-queue.html',
   styleUrls: ['../patients/patients.scss', './appointments.scss', './appointments-queue.scss'],

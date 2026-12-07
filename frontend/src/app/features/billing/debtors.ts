@@ -1,4 +1,5 @@
 import { AuthService } from '../../core/auth/auth.service';
+import { Loading } from '../../shared/ui/loading';
 import { PAGE_SIZE } from '../../core/paging';
 import { PageSizeSelect } from '../../shared/ui/page-size';
 import { DatePipe } from '@angular/common';
@@ -18,7 +19,7 @@ import { BillingService } from './billing.service';
 /** Who owes the clinic money, largest debt first, plus a way to open any patient's account. */
 @Component({
   selector: 'app-debtors',
-  imports: [RouterLink, DatePipe, PatientPicker, RowMenu, ListFilter, PageSizeSelect],
+  imports: [Loading, RouterLink, DatePipe, PatientPicker, RowMenu, ListFilter, PageSizeSelect],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './debtors.html',
   styleUrls: ['../patients/patients.scss', '../users/users.scss', './billing.scss'],

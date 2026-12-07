@@ -26,5 +26,5 @@
     <p class="doc-foot">Received by {{ r.receivedBy ?? '—' }}. Thank you.</p>
   </article>
 } @else if (!error()) {
-  <p class="empty">Loading receipt…</p>
+  <app-loading label="Loading receipt…" />
 }

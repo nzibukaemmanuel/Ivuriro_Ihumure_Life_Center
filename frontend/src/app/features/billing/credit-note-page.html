@@ -25,5 +25,5 @@
     <p class="doc-foot">Issued by {{ n.issuedBy ?? '—' }}. This amount has been taken off the patient's account.</p>
   </article>
 } @else if (!error()) {
-  <p class="empty">Loading credit note…</p>
+  <app-loading label="Loading credit note…" />
 }

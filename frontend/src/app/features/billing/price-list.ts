@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { Loading } from '../../shared/ui/loading';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
@@ -15,7 +16,7 @@ import { BillingService } from './billing.service';
  */
 @Component({
   selector: 'app-price-list',
-  imports: [RouterLink, DatePipe, ListFilter],
+  imports: [Loading, RouterLink, DatePipe, ListFilter],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './price-list.html',
   styleUrls: ['../patients/patients.scss', '../users/users.scss', './billing.scss'],

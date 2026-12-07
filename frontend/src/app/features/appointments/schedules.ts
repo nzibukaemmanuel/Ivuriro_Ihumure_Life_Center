@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Loading } from '../../shared/ui/loading';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/auth/auth.service';
 import { clinicDate, clinicInstantFromInput, clinicTime, shortDate } from '../../core/clinic-time';
@@ -20,7 +21,7 @@ type BlockGroup = FormGroup<{
 /** Doctors' weekly hours and time off. Everyone with SCHEDULE_READ sees it; SCHEDULE_WRITE can change it. */
 @Component({
   selector: 'app-schedules',
-  imports: [ReactiveFormsModule],
+  imports: [Loading, ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './schedules.html',
   styleUrls: ['../patients/patients.scss', './appointments.scss', './schedules.scss'],

@@ -1,4 +1,5 @@
 import { DatePipe, Location } from '@angular/common';
+import { Loading } from '../../shared/ui/loading';
 import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
 import { describeError } from '../patients/patient.service';
 import { CreditNote, ugx } from './billing.models';
@@ -7,7 +8,7 @@ import { BillingService } from './billing.service';
 /** A credit note for a reversed charge, laid out to print. Opening it again later shows the same figures. */
 @Component({
   selector: 'app-credit-note-page',
-  imports: [DatePipe],
+  imports: [Loading, DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './credit-note-page.html',
   styleUrls: ['../patients/patients.scss', './document.scss'],

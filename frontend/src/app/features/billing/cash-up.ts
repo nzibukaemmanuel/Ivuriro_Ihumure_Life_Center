@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { Loading } from '../../shared/ui/loading';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ExportFormat, downloadTable, exportName } from '../../shared/export';
@@ -17,7 +18,7 @@ function today(): string {
 /** End of day: what was taken, by cash, mobile money and bank, and by whom, so the till can be matched to the books. */
 @Component({
   selector: 'app-cash-up',
-  imports: [RouterLink, DatePipe, ExportMenu],
+  imports: [Loading, RouterLink, DatePipe, ExportMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './cash-up.html',
   styleUrls: ['../patients/patients.scss', '../users/users.scss', './billing.scss'],

@@ -1,4 +1,5 @@
-import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { QUIET } from '../../core/loading/loading.service';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
@@ -24,7 +25,8 @@ const BASE = '/api/v1/patients';
 export class PatientService {
   private readonly http = inject(HttpClient);
 
-  search(q: PatientQuery): Observable<Page<PatientSummary>> {
+  /** `quiet` is for search-as-you-type boxes, which show their own progress instead of the page's top bar. */
+  search(q: PatientQuery, quiet = false): Observable<Page<PatientSummary>> {
     let params = new HttpParams().set('status', q.status).set('page', q.page).set('size', q.size);
     if (q.search.trim()) {
       params = params.set('search', q.search.trim());
@@ -35,7 +37,7 @@ export class PatientService {
     if (q.registeredTo) {
       params = params.set('registeredTo', q.registeredTo);
     }
-    return this.http.get<Page<PatientSummary>>(BASE, { params });
+    return this.http.get<Page<PatientSummary>>(BASE, { params, context: quiet ? new HttpContext().set(QUIET, true) : undefined });
   }
 
   get(id: string): Observable<Patient> {

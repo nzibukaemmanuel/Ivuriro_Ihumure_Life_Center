@@ -25,7 +25,9 @@
         </button>
       </li>
     } @empty {
-      @if (!loading()) {
+      @if (loading()) {
+        <li class="none"><app-loading label="Loading messages…" /></li>
+      } @else {
         <li class="none">{{ folder() === 'inbox' ? 'Your inbox is empty.' : 'You have not sent any messages.' }}</li>
       }
     }

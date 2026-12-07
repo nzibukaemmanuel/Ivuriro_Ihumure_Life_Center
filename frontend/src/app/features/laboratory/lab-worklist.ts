@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { Loading } from '../../shared/ui/loading';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
@@ -15,7 +16,7 @@ import { LabService } from './lab.service';
 /** The laboratory's work: open orders, urgent first, and what to do with each depends on what the user may do. */
 @Component({
   selector: 'app-lab-worklist',
-  imports: [ReactiveFormsModule, DatePipe, StatusPill, RowMenu, ListFilter],
+  imports: [Loading, ReactiveFormsModule, DatePipe, StatusPill, RowMenu, ListFilter],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './lab-worklist.html',
   styleUrls: ['../patients/patients.scss', '../users/users.scss', './lab.scss'],
