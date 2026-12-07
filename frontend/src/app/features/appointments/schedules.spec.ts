@@ -92,4 +92,36 @@ describe('Schedules', () => {
     fixture.detectChanges();
     expect(el.textContent).toContain('Time off removed.');
   });
+
+  it('groups the hours by day, shows closed days, and totals the week', () => {
+    const { el } = setup(['SCHEDULE_READ', 'SCHEDULE_WRITE']);
+    expect(el.querySelectorAll('.day').length).toBe(7);
+    expect(el.querySelectorAll('.day.closed').length).toBe(6);
+    expect(el.textContent).toContain('1 working day · 4 hours a week');
+    expect(el.querySelector('.day:not(.closed) .total')?.textContent).toContain('4h');
+  });
+
+  it('adds the afternoon after a morning, and copies Monday to Tuesday–Friday', () => {
+    const { fixture, http, el } = setup(['SCHEDULE_READ', 'SCHEDULE_WRITE']);
+    (el.querySelector('.day:not(.closed) .add-range') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect((el.querySelector('#start-1') as HTMLInputElement).value).toBe('14:00');
+    expect((el.querySelector('#end-1') as HTMLInputElement).value).toBe('17:00');
+    const copy = [...el.querySelectorAll('button')].find((b) => b.textContent?.includes('Copy Monday')) as HTMLButtonElement;
+    copy.click();
+    fixture.detectChanges();
+    expect(el.querySelectorAll('.day.closed').length).toBe(2);
+    (el.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    const put = http.expectOne('/api/v1/providers/d1/working-hours');
+    expect(put.request.body.blocks.length).toBe(10);
+    expect(put.request.body.blocks.filter((b: { day: string }) => b.day === 'FRIDAY').length).toBe(2);
+  });
+
+  it('removes a range, leaving the day closed', () => {
+    const { fixture, el } = setup(['SCHEDULE_READ', 'SCHEDULE_WRITE']);
+    (el.querySelector('.icon-btn') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el.querySelectorAll('.day.closed').length).toBe(7);
+    expect(el.textContent).toContain('Not working any day of the week.');
+  });
 });

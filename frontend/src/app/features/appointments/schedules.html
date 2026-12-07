@@ -27,48 +27,87 @@
   @if (loading()) {
     <p class="muted">Loading schedule…</p>
   } @else if (schedule(); as s) {
-    <h2>Weekly hours</h2>
+    <div class="section-head">
+      <div>
+        <h2>Weekly hours</h2>
+        <p class="muted">{{ summary() }}</p>
+      </div>
+      @if (canEdit()) {
+        <button type="button" class="btn small" (click)="copyMondayToWeekdays()" [disabled]="!hasDay('MONDAY')">Copy Monday to Tuesday–Friday</button>
+      }
+    </div>
+
     @if (canEdit()) {
       <form (submit)="$event.preventDefault(); saveHours()" novalidate>
         @if (blocks.length === 0) { <p class="empty">No working hours: this doctor cannot be booked.</p> }
-        @for (b of blocks.controls; track $index; let i = $index) {
-          <div class="block" [formGroup]="b">
-            <div class="field">
-              <label [for]="'day-' + i">Day</label>
-              <select [id]="'day-' + i" formControlName="day">
-                @for (d of weekdays; track d) { <option [value]="d">{{ dayName(d) }}</option> }
-              </select>
+        <div class="week">
+          @for (d of weekdays; track d) {
+            <div class="day" [class.closed]="!hasDay(d)">
+              <div class="day-head">
+                <strong>{{ dayName(d) }}</strong>
+                <span class="total">{{ hasDay(d) ? dayTotal(d) : 'Closed' }}</span>
+              </div>
+              <div class="day-body">
+                @for (b of blocks.controls; track $index; let i = $index) {
+                  @if (b.controls.day.value === d) {
+                    <div class="block range" [formGroup]="b">
+                      <label class="visually-hidden" [for]="'start-' + i">{{ dayName(d) }} from</label>
+                      <input [id]="'start-' + i" type="time" formControlName="start" />
+                      <span class="to" aria-hidden="true">to</span>
+                      <label class="visually-hidden" [for]="'end-' + i">{{ dayName(d) }} to</label>
+                      <input [id]="'end-' + i" type="time" formControlName="end" />
+                      <span class="every">
+                        <label class="visually-hidden" [for]="'mins-' + i">{{ dayName(d) }} minutes per visit</label>
+                        <input [id]="'mins-' + i" class="mins" type="number" min="5" max="120" step="5" formControlName="slotMinutes" />
+                        <small>min / visit</small>
+                      </span>
+                      <button type="button" class="icon-btn" (click)="removeBlock(i)" [attr.aria-label]="'Remove ' + dayName(d) + ' hours ' + b.controls.start.value + ' to ' + b.controls.end.value">
+                        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                      </button>
+                      @if (rowErrors()[i]; as message) { <span class="err">{{ message }}</span> }
+                    </div>
+                  }
+                }
+                <button type="button" class="add-range" (click)="addBlock(d)">
+                  <span class="material-symbols-outlined" aria-hidden="true">add</span>{{ hasDay(d) ? 'Add another time' : 'Add hours' }}
+                </button>
+              </div>
             </div>
-            <div class="field"><label [for]="'start-' + i">From</label><input [id]="'start-' + i" type="time" formControlName="start" /></div>
-            <div class="field"><label [for]="'end-' + i">To</label><input [id]="'end-' + i" type="time" formControlName="end" /></div>
-            <div class="field"><label [for]="'mins-' + i">Slot (min)</label><input [id]="'mins-' + i" type="number" min="5" max="120" step="5" formControlName="slotMinutes" /></div>
-            <button type="button" class="btn small danger" (click)="removeBlock(i)" [attr.aria-label]="'Remove row ' + (i + 1)">Remove</button>
-            @if (rowErrors()[i]; as message) { <span class="err full">{{ message }}</span> }
-          </div>
-        }
+          }
+        </div>
         <div class="form-actions">
-          <button type="button" class="btn" (click)="addBlock()">Add hours</button>
           <button type="submit" class="btn primary" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save working hours' }}</button>
         </div>
       </form>
     } @else if (!hasHours()) {
       <p class="empty">No working hours set.</p>
     } @else {
-      <ul class="plain">
-        @for (b of s.workingHours; track $index) {
-          <li><strong>{{ dayName(b.day) }}</strong> {{ b.start }}–{{ b.end }} <span class="muted">· {{ b.slotMinutes }}-minute visits</span></li>
+      <div class="week">
+        @for (d of weekdays; track d) {
+          <div class="day" [class.closed]="!daysWithHours().has(d)">
+            <div class="day-head"><strong>{{ dayName(d) }}</strong></div>
+            <div class="day-body">
+              @for (b of s.workingHours; track $index) {
+                @if (b.day === d) {
+                  <div class="range readonly">{{ b.start }}–{{ b.end }} <span class="muted">· {{ b.slotMinutes }}-minute visits</span></div>
+                }
+              }
+              @if (!daysWithHours().has(d)) { <span class="muted">Closed</span> }
+            </div>
+          </div>
         }
-      </ul>
+      </div>
     }
 
-    <h2>Time off</h2>
+    <h2 class="time-off-title">Time off</h2>
     @if (s.timeOff.length === 0) {
       <p class="empty">No time off recorded.</p>
     } @else {
       <ul class="plain">
         @for (t of s.timeOff; track t.id) {
           <li>
-            {{ period(t) }} @if (t.reason) { <span class="muted">· {{ t.reason }}</span> }
+            <span class="material-symbols-outlined" aria-hidden="true">event_busy</span>
+            <span>{{ period(t) }} @if (t.reason) { <span class="muted">· {{ t.reason }}</span> }</span>
             @if (canEdit()) { <button type="button" class="btn small" (click)="removeTimeOff(t)">Remove</button> }
           </li>
         }
@@ -76,7 +115,8 @@
     }
 
     @if (canEdit()) {
-      <form class="block" [formGroup]="off" (submit)="$event.preventDefault(); addTimeOff()" novalidate>
+      <form class="block off-form" [formGroup]="off" (submit)="$event.preventDefault(); addTimeOff()" novalidate>
+        <div class="off-title">Add time off</div>
         <div class="field"><label for="off-start">From</label><input id="off-start" type="datetime-local" formControlName="startsAt" /></div>
         <div class="field"><label for="off-end">To</label><input id="off-end" type="datetime-local" formControlName="endsAt" /></div>
         <div class="field grow"><label for="off-reason">Reason (optional)</label><input id="off-reason" formControlName="reason" maxlength="200" /></div>

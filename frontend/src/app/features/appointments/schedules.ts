@@ -109,8 +109,57 @@ export class Schedules {
     });
   }
 
-  protected addBlock(): void {
-    this.blocks.push(this.row({ day: 'MONDAY', start: '08:00', end: '12:00', slotMinutes: 30 }));
+  /** Adds a time range to one day: the afternoon after a morning, the morning otherwise. */
+  protected addBlock(day: Weekday): void {
+    const afternoon = this.hasDay(day);
+    this.blocks.push(this.row({ day, start: afternoon ? '14:00' : '08:00', end: afternoon ? '17:00' : '12:00', slotMinutes: 30 }));
+    this.blocks.markAsDirty();
+  }
+
+  protected hasDay(day: Weekday): boolean {
+    return this.blocks.controls.some((b) => b.controls.day.value === day);
+  }
+
+  /** Minutes entered for a day, ignoring rows whose times are missing or back to front. */
+  private dayMinutes(day: Weekday): number {
+    let minutes = 0;
+    for (const b of this.blocks.controls) {
+      if (b.controls.day.value !== day) continue;
+      const [sh, sm] = b.controls.start.value.split(':').map(Number);
+      const [eh, em] = b.controls.end.value.split(':').map(Number);
+      const length = eh * 60 + em - (sh * 60 + sm);
+      if (Number.isFinite(length) && length > 0) minutes += length;
+    }
+    return minutes;
+  }
+
+  /** "4h 30m" for what is currently entered for a day. */
+  protected dayTotal(day: Weekday): string {
+    const minutes = this.dayMinutes(day);
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    return h > 0 ? (m > 0 ? `${h}h ${m}m` : `${h}h`) : `${m}m`;
+  }
+
+  /** Gives Tuesday to Friday the same hours as Monday, replacing what they had. */
+  protected copyMondayToWeekdays(): void {
+    const monday = this.blocks.controls.filter((b) => b.controls.day.value === 'MONDAY').map((b) => b.getRawValue());
+    const others: Weekday[] = ['TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'];
+    for (let i = this.blocks.length - 1; i >= 0; i--) {
+      if (others.includes(this.blocks.at(i).controls.day.value)) this.blocks.removeAt(i);
+    }
+    for (const day of others) monday.forEach((m) => this.blocks.push(this.row({ ...m, day })));
+    this.rowErrors.set({});
+    this.blocks.markAsDirty();
+  }
+
+  /** One line under the heading: how many days and how many hours in the week. */
+  protected summary(): string {
+    const days = WEEKDAYS.filter((d) => this.hasDay(d));
+    if (days.length === 0) return 'Not working any day of the week.';
+    const minutes = days.reduce((sum, d) => sum + this.dayMinutes(d), 0);
+    const hours = Math.round((minutes / 60) * 10) / 10;
+    return `${days.length} working day${days.length === 1 ? '' : 's'} · ${hours} hours a week`;
   }
 
   protected removeBlock(i: number): void {
@@ -216,4 +265,5 @@ export class Schedules {
   }
 
   protected readonly hasHours = computed(() => (this.schedule()?.workingHours.length ?? 0) > 0);
+  protected readonly daysWithHours = computed(() => new Set((this.schedule()?.workingHours ?? []).map((b) => b.day)));
 }
