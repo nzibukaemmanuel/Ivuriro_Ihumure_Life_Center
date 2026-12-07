@@ -36,6 +36,26 @@ Counts match exactly only if nothing was written between the backup and the dril
 5. Run `ops/least-privilege.sql` against the new database, point `DB_URL` at it, start the api, sign in, and check recent patients, visits and today's receipts.
 6. Write down what was lost: everything after the backup's time. The audit log in the restored copy ends at the same moment.
 
+## Monitoring and alerts
+The system watches itself in two ways, and you add a third from outside.
+
+**1. The System status page** (Administrator, menu: *System status*). It shows the last backup and its age, the database version, active staff, and the last 24 hours of sign-in trouble. Alerts appear at the top:
+
+| Alert | Level | What it means and what to do |
+|---|---|---|
+| No backup has ever been recorded | Urgent | The system is over 36 hours old and no backup has reported in. Open the *backup* service on Railway and read its log; check the cron schedule and `DB_*` variables. |
+| The last backup was N hours ago | Urgent | More than 30 hours: a nightly backup was missed. Same checks. A backup that fails never reports, so silence is what raises this. |
+| Not copied off-site | Attention | The backup ran but did not reach the bucket. Check `BACKUP_BUCKET`, `BACKUP_ENDPOINT` and the keys. |
+| A sign-in token was used twice | Urgent | Possible stolen session. The person was signed out everywhere. Read their entries in the Audit log and ask them to change their password. |
+| 20 or more failed sign-ins in an hour | Attention | Someone may be guessing passwords. Look at the Audit log for the account names involved. |
+| Accounts locked | Attention | Often just a forgotten password; reset it in Staff. Several at once is worth a look. |
+
+**2. The bell.** Every 15 minutes the system checks the same rules and puts each alert in every administrator's bell. The same alert is not repeated within 24 hours.
+
+**3. An outside check (set this up once, before go-live).** If the whole system is down, nothing inside it can tell you. Use a free uptime monitor (for example UptimeRobot or Better Stack) to request your public address's `/healthz` every 5 minutes and send an email or SMS to the person on call when it fails twice in a row. Also turn on Railway's own deploy-failure and crash notifications for the project.
+
+How the backup reports: after each successful backup, `ops/backup.sh` writes one row to `backup_runs` (time, size, whether the off-site copy was made). It holds no patient data. If that row cannot be written the backup still succeeds and the job prints a warning.
+
 ## Routine tasks
 - **Rotate the signing secret** (`CMS_JWT_SECRET`): change the variable and redeploy. Everyone is signed out once.
 - **Rotate the database password**: change it in Postgres and in the variable at the same time; redeploy.

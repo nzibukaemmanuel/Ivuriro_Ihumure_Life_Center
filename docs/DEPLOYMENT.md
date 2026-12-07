@@ -71,6 +71,8 @@ file (`theme-init.js`) for that reason; CI fails if an inline script appears in 
 - [ ] Bootstrap variables removed; the first administrator's password changed.
 - [ ] `cms_runtime` is in use (`select current_user` through a console, or the app fails to start if the grants are missing).
 - [ ] One backup has run on schedule, been downloaded, **and restored** with the drill. The passphrase is stored somewhere other than Railway.
+- [ ] The System status page shows the backup from last night as recent and copied off-site, with no alerts.
+- [ ] An outside uptime monitor checks `https://<domain>/healthz` every 5 minutes and messages the person on call (see RUNBOOK, Monitoring and alerts).
 - [ ] Staff accounts created with the real roles; the seed accounts from local development do not exist in production.
 - [ ] Clinic name, address and phone set for receipts.
 - [ ] Someone other than the developer knows where the runbook is.

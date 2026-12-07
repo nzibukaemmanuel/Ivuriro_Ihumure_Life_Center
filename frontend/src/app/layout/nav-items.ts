@@ -21,5 +21,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Messages', path: '/messages', icon: 'chat_bubble' },
   { label: 'Staff', path: '/users', icon: 'badge', permission: 'USER_READ' },
   { label: 'Audit log', path: '/audit', icon: 'history', permission: 'AUDIT_READ' },
+  { label: 'System status', path: '/system', icon: 'monitor_heart', permission: 'AUDIT_READ' },
   { label: 'Settings', path: '/settings', icon: 'settings' },
 ];

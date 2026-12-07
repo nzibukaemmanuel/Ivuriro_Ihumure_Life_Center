@@ -60,8 +60,21 @@ public class NotificationService {
 
     /** Adds one notification for one person. Used by the listener that turns clinic events into notifications. */
     @Transactional
-    void add(UUID userId, String kind, String title, String link) {
+    public void add(UUID userId, String kind, String title, String link) {
         jdbc.sql("insert into notifications (id, user_id, kind, title, link) values (:id, :u, :k, :t, :l)")
                 .param("id", UUID.randomUUID()).param("u", userId).param("k", kind).param("t", title).param("l", link).update();
+    }
+
+    /** Adds the notification unless the same person already has one with this title from the last {@code within}. */
+    @Transactional
+    public boolean addUnlessRecent(UUID userId, String kind, String title, String link, java.time.Duration within) {
+        boolean recent = jdbc.sql("select exists (select 1 from notifications where user_id = :u and kind = :k and title = :t"
+                        + " and created_at > now() - make_interval(secs => :s))")
+                .param("u", userId).param("k", kind).param("t", title).param("s", within.toSeconds()).query(Boolean.class).single();
+        if (recent) {
+            return false;
+        }
+        add(userId, kind, title, link);
+        return true;
     }
 }

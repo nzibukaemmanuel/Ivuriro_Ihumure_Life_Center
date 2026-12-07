@@ -19,6 +19,9 @@ services:
       CMS_BOOTSTRAP_ADMIN_EMAIL: admin@e2e.test
       CMS_BOOTSTRAP_ADMIN_PASSWORD: Blue-Giraffe-Walks-Slowly-1
       CMS_BOOTSTRAP_ADMIN_NAME: E2E Administrator
+      # The suite signs in many times a minute from one address; production keeps the default limits (10 and 30).
+      CMS_AUTH_LOGIN_RATE_PER_MINUTE: "1000"
+      CMS_AUTH_REFRESH_RATE_PER_MINUTE: "1000"
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/actuator/health | grep -q UP"]
       interval: 5s

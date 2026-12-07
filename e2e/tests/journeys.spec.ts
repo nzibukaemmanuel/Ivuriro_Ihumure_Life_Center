@@ -331,3 +331,22 @@ test('the administrator finds all of it in the audit log, each entry by the righ
   await what.selectOption({ label: 'Any action' });
   await expect(page.getByText(/Page 1 of [2-9]/)).toBeVisible();
 });
+
+test('the administrator sees the system status, and nobody else is offered it', async ({ page }) => {
+  await signIn(page, ADMIN.email, ADMIN.own);
+  await page.getByRole('link', { name: 'System status' }).click();
+  await expect(page.getByRole('heading', { name: 'System status' })).toBeVisible();
+  await expect(page.getByText('Last backup')).toBeVisible();
+  await expect(page.getByText('Database version')).toBeVisible();
+  await expect(page.getByText('Failed sign-ins')).toBeVisible();
+  // A brand new system has had no backup yet; the page says so rather than hiding it.
+  await expect(page.getByText('None recorded')).toBeVisible();
+});
+
+test('a receptionist is not offered the system status and cannot open it', async ({ page }) => {
+  await signIn(page, RECEPTION.email, RECEPTION.own);
+  await expect(page).toHaveURL(/\/dashboard/);
+  await expect(page.getByRole('link', { name: 'System status' })).toHaveCount(0);
+  await page.goto('/system');
+  await expect(page).toHaveURL(/\/dashboard/);
+});

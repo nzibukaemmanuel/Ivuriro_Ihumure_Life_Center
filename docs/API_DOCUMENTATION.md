@@ -244,6 +244,7 @@ Created automatically: a new lab order tells the active lab technicians; a verif
 |---|---|---|
 | GET /audit-logs | AUDIT_READ | Paged, read-only. Each entry carries `actorName` (the staff member's current name; null for system actions or removed accounts). Query: `actorId`, `action`, `entityType`, `entityId`, `from` (inclusive) and `to` (exclusive) as ISO-8601 instants, `page`, `size` (max 100, default 50), `sort=occurredAt,asc|desc` (default newest first). |
 | GET /audit-logs/filters | AUDIT_READ | The actions, record types and staff (`id`, `name`) that appear in the log, for the screen's filter lists. |
+| GET /system/status | AUDIT_READ | Health for the people who run the system: `schemaVersion`, `lastBackup` (`at`, `ageHours`, `sizeBytes`, `offsite`, or null), `last24Hours` counts (failed sign-ins, accounts locked, reused tokens, data exports), `activeStaff`, and `alerts` (`level` CRITICAL or WARN, `code`, `message`). Counts and times only. |
 
 Entry: `{id, occurredAt, actorId, action, entityType, entityId, ipAddress, details}`; `details` is a JSON object
 of ids and codes only. There is no endpoint to create, change or delete entries. 400: `INVALID_RANGE`, `INVALID_SORT`.

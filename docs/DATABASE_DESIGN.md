@@ -27,6 +27,7 @@ Never edit an applied migration; add a new one.
 - **V019**: permission PAYMENT_WRITE (record a payment, including instalments), held by the Accountant and the Administrator.
 - **V020**: ledger entry type REFUND (money handed back out of patient credit; needs a method and a reason). A balance below zero is credit.
 - **V021**: `price_changes`, one row per price change (old and new amount, when, by whom), add-only.
+- **V022**: `backup_runs`, one row per successful backup (time, size, whether copied off-site); written by `ops/backup.sh`, read by the System status page.
 - **V018**: `service_prices` (default UGX price per consultation, lab test and medicine, edited by the Accountant), permissions PRICE_READ (Accountant, Administrator) and PRICE_WRITE (Accountant); `billing_entries.source_ref` (unique, only on charges, marks system-raised charges so they happen once) and `credit_note_number` (only on charge reversals, from `credit_note_number_seq` by trigger; existing reversals are numbered in order).
 - **V017**: `messages.sender_hidden_at` and `recipient_hidden_at`, so each person can remove a message from their own list.
 - **V016**: grants PATIENT_WRITE to the Administrator, so they can register patients and correct details (still no allergies, alerts or consents).

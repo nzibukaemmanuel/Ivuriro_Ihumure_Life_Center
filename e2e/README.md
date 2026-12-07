@@ -31,7 +31,8 @@ Building the images takes a few minutes the first time and seconds afterwards.
 9. The pharmacist receives stock and dispenses the prescription (and cannot see Billing).
 10. The accountant issues the visit invoice from the patient's account.
 11. The receptionist books a follow-up for a later day; the queue opens on that day with the patient on it.
-12. The administrator finds every one of those actions in the Audit log, each by the right person.
+12. The administrator opens System status; a receptionist is not offered it and cannot open it.
+13. The administrator finds every one of those actions in the Audit log, each by the right person.
 
 Not covered yet: rescheduling and cancelling, refunds and reversals, the reports page, and the smaller screens of each role.
 

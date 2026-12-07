@@ -51,3 +51,12 @@ if [ -n "${BACKUP_BUCKET:-}" ]; then
     done
   fi
 fi
+
+# Tell the system a backup succeeded, so the administrator is alerted if backups ever stop. Failing to record it
+# never fails the backup itself: the backup is what matters, the alert would simply fire later.
+offsite=false; [ -n "${BACKUP_BUCKET:-}" ] && offsite=true
+if psql "$target" -v ON_ERROR_STOP=1 -q -c "insert into backup_runs (size_bytes, offsite) values ($size, $offsite)"; then
+  echo "Recorded the backup in the system"
+else
+  echo "Warning: could not record the backup in the system (the backup itself is fine)" >&2
+fi

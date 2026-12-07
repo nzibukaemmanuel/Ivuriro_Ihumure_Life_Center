@@ -1,0 +1,53 @@
+<div class="page-head">
+  <div>
+    <h1>System status</h1>
+    <p>Whether backups are running and whether anything needs your attention. Urgent items also appear in your bell.</p>
+  </div>
+  <button type="button" class="btn" (click)="load()" [disabled]="loading()">Refresh</button>
+</div>
+
+@if (error(); as message) { <p class="banner error" role="alert">{{ message }}</p> }
+
+@if (status(); as s) {
+  @if (s.alerts.length === 0) {
+    <p class="ok" role="status">Everything looks fine: backups are recent and there is nothing unusual in the last 24 hours.</p>
+  } @else {
+    <ul class="alerts" aria-label="Alerts">
+      @for (a of s.alerts; track a.code) {
+        <li class="alert" [class.critical]="a.level === 'CRITICAL'" [class.warn]="a.level === 'WARN'">
+          <strong>{{ a.level === 'CRITICAL' ? 'Urgent' : 'Attention' }}</strong>{{ a.message }}
+        </li>
+      }
+    </ul>
+  }
+
+  <section class="card">
+    <h2>Backups and system</h2>
+    <div class="tiles">
+      <div class="tile" [class.bad]="!s.lastBackup" [class.warn]="s.lastBackup && !s.lastBackup.offsite">
+        <small>Last backup</small>
+        @if (s.lastBackup; as b) {
+          <strong>{{ ago(b.ageHours) }}</strong>
+          <span>{{ b.at | date: 'd MMM y, HH:mm' : '+0300' }} · {{ size(b.sizeBytes) }} · {{ b.offsite ? 'copied off-site' : 'not copied off-site' }}</span>
+        } @else {
+          <strong>None recorded</strong>
+        }
+      </div>
+      <div class="tile"><small>Database version</small><strong>{{ s.schemaVersion }}</strong></div>
+      <div class="tile"><small>Active staff accounts</small><strong>{{ s.activeStaff }}</strong></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>The last 24 hours</h2>
+    <div class="tiles">
+      <div class="tile" [class.warn]="s.last24Hours.failedSignInsLastHour >= 20"><small>Failed sign-ins</small><strong>{{ s.last24Hours.failedSignIns }}</strong><span>{{ s.last24Hours.failedSignInsLastHour }} in the last hour</span></div>
+      <div class="tile" [class.warn]="s.last24Hours.accountsLocked > 0"><small>Accounts locked</small><strong>{{ s.last24Hours.accountsLocked }}</strong></div>
+      <div class="tile" [class.bad]="s.last24Hours.sessionReuse > 0"><small>Reused sign-in tokens</small><strong>{{ s.last24Hours.sessionReuse }}</strong></div>
+      <div class="tile"><small>Data exports</small><strong>{{ s.last24Hours.dataExports }}</strong></div>
+    </div>
+    <p class="foot">Checked {{ s.checkedAt | date: 'd MMM y, HH:mm:ss' : '+0300' }} (Uganda time). Details of each event are in the Audit log.</p>
+  </section>
+} @else if (loading()) {
+  <p class="empty">Checking the system…</p>
+}
