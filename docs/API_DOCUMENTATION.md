@@ -145,6 +145,8 @@ Manual record-keeping in whole Uganda shillings (UGX). No payment gateway and no
 | POST /billing/patients/{patientId}/payments | BILLING_WRITE or PAYMENT_WRITE | `{amountUgx, method, reference?}` with `method` CASH, MOBILE_MONEY or BANK. 201 with the entry. A bill can be paid in instalments: each payment is separate, gets its own receipt, and lowers the balance, which is the limit for the next one. |
 | GET /billing/patients/{patientId}/visits | BILLING_READ | The patient's visits, newest first: `[{id, arrivedAt, completed, invoiceNumber}]`. `invoiceNumber` is set once the visit has been invoiced. |
 | GET /billing/entries/{entryId}/credit-note | BILLING_READ | Credit note for a reversed charge: `{clinic, creditNoteNumber, issuedAt, amountUgx, reason, chargeDescription, chargeRecordedAt, invoiceNumber, patient, issuedBy}`. 409 `NOT_A_CREDIT_NOTE` for anything but a charge reversal. Audited as BILLING_DOCUMENT_VIEWED. |
+| GET /billing/cash-up?date=YYYY-MM-DD | BILLING_READ | End-of-day cash-up for one clinic day: `{date, cashUgx, mobileMoneyUgx, bankUgx, totalUgx, paymentCount, reversedUgx, takers:[{id, name, cashUgx, mobileMoneyUgx, bankUgx, totalUgx, paymentCount}], payments:[{receiptNumber, paidAt, patientNumber, patientName, method, reference, amountUgx, receivedBy, reversed}]}`. Totals leave out payments that were later reversed (their sum is `reversedUgx`). 400 without `date`. Audited as CASH_UP_VIEWED (date and count). |
+| GET /billing/patients/{patientId}/statement | BILLING_READ | Statement: `{clinic, patient, generatedAt, chargedUgx, paidUgx, balanceUgx, lines:[{at, kind, description, number, chargeUgx, creditUgx, balanceUgx}], truncated}`. Lines are in date order with the balance after each (the latest 1000 if there are more). Audited as BILLING_DOCUMENT_VIEWED. |
 | GET /billing/prices | PRICE_READ | The price list: `[{id, kind (CONSULTATION, LAB, MEDICINE), refCode, label, unitLabel, priceUgx, updatedAt, updatedBy}]`. |
 | PUT /billing/prices/{priceId} | PRICE_WRITE | `{priceUgx}` (whole UGX, 0 to 100,000,000; 0 stops the automatic charge for that item). Audited as PRICE_CHANGED (old and new amount). |
 | GET /billing/entries/{entryId}/receipt | BILLING_READ | Receipt for a payment: `{clinic, receiptNumber, paidAt, amountUgx, method, reference, patient, receivedBy, balanceAfterUgx, voided}`. Built from the ledger each time, so reprinting gives the same figures; `voided` is true if the payment was reversed. 409 `NOT_A_PAYMENT` for a charge. Audited as BILLING_DOCUMENT_VIEWED. |
@@ -231,6 +233,9 @@ Short staff-to-staff messages. Every signed-in person has them; no extra permiss
 | DELETE /messages/{id} | 204. Removes the message from *your* inbox or Sent list; the other person keeps theirs, and the row is deleted once both have removed it. 404 for anyone else. |
 
 Created automatically: a new lab order tells the active lab technicians; a verified result tells the doctor who ordered it ("abnormal" is added when the flag is not NORMAL); a new prescription tells the active pharmacists. The person who did the action is not told. Text is generic (test code, item count) and never names a patient; the link opens the visit, laboratory or pharmacy page.
+
+## Export record (`/api/v1/audit-exports`)
+| POST /audit-exports | any signed-in user | `{screen, format (csv, xlsx, pdf), rows}`; 204. Exports are made in the browser, so this only records that one happened: audited as DATA_EXPORTED with the screen, format and row count, never the contents. 400 for an unknown format or a screen name that is not lowercase letters, digits and hyphens. |
 
 ## Audit log
 | Method and path | Permission | Purpose |

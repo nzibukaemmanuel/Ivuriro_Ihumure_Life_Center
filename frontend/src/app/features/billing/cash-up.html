@@ -1,0 +1,74 @@
+<div class="page-head">
+  <div>
+    <h1>Daily cash-up</h1>
+    <p>Money taken on one day. Payments that were later reversed are listed but not counted.</p>
+  </div>
+  <span class="head-links no-print">
+    <app-export-menu [disabled]="!result()" (chosen)="exportRows($event)" />
+    <button type="button" class="btn" [disabled]="!result()" (click)="print()">Print</button>
+    <a class="btn" routerLink="/billing">Back to billing</a>
+  </span>
+</div>
+
+<div class="range no-print">
+  <label class="inline-field">Date
+    <input type="date" [value]="day()" (change)="setDay($any($event.target).value)" aria-label="Date" />
+  </label>
+</div>
+
+@if (error(); as message) { <p class="banner error" role="alert">{{ message }}</p> }
+
+@if (result(); as r) {
+  <div class="totals">
+    <div class="total clear"><small>Total taken</small><strong>{{ ugx(r.totalUgx) }}</strong><small>{{ r.paymentCount }} payment{{ r.paymentCount === 1 ? '' : 's' }}</small></div>
+    <div class="total"><small>Cash</small><strong>{{ ugx(r.cashUgx) }}</strong></div>
+    <div class="total"><small>Mobile money</small><strong>{{ ugx(r.mobileMoneyUgx) }}</strong></div>
+    <div class="total"><small>Bank</small><strong>{{ ugx(r.bankUgx) }}</strong></div>
+    @if (r.reversedUgx > 0) { <div class="total owing"><small>Reversed (not counted)</small><strong>{{ ugx(r.reversedUgx) }}</strong></div> }
+  </div>
+
+  @if (isEmpty()) {
+    <section class="card"><p class="empty">No payments were taken on this day.</p></section>
+  } @else {
+    <section class="card">
+      <h2>Who took it</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Taken by</th><th class="num">Cash</th><th class="num">Mobile money</th><th class="num">Bank</th><th class="num">Total</th><th class="num">Payments</th></tr></thead>
+          <tbody>
+            @for (t of r.takers; track $index) {
+              <tr>
+                <td>{{ t.name ?? 'Not recorded' }}</td>
+                <td class="num">{{ ugx(t.cashUgx) }}</td><td class="num">{{ ugx(t.mobileMoneyUgx) }}</td><td class="num">{{ ugx(t.bankUgx) }}</td>
+                <td class="num"><strong>{{ ugx(t.totalUgx) }}</strong></td><td class="num">{{ t.paymentCount }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 16px">
+      <h2>Every payment</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Receipt</th><th>Time</th><th>Patient</th><th>Paid by</th><th class="num">Amount</th><th>Received by</th></tr></thead>
+          <tbody>
+            @for (p of r.payments; track p.receiptNumber) {
+              <tr>
+                <td>{{ p.receiptNumber }}@if (p.reversed) { <small class="tag">reversed</small> }</td>
+                <td>{{ p.paidAt | date: 'HH:mm' }}</td>
+                <td>{{ p.patientName }} <small>{{ p.patientNumber }}</small></td>
+                <td>{{ method(p.method) }}{{ p.reference ? ' · ' + p.reference : '' }}</td>
+                <td class="num" [class.struck]="p.reversed">{{ ugx(p.amountUgx) }}</td>
+                <td>{{ p.receivedBy ?? '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+} @else if (loading()) {
+  <p class="empty">Loading…</p>
+}

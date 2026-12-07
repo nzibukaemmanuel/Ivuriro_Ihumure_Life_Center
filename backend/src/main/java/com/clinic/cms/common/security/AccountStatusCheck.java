@@ -1,5 +1,6 @@
 package com.clinic.cms.common.security;
 
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -10,4 +11,7 @@ public interface AccountStatusCheck {
 
     /** True while the account exists and is active. */
     boolean isActive(UUID userId);
+
+    /** What the account may do right now, read from its current roles (empty if it is missing or inactive). */
+    Set<String> permissionsOf(UUID userId);
 }

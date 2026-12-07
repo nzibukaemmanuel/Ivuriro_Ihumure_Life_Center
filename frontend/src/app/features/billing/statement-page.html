@@ -1,0 +1,47 @@
+<div class="toolbar no-print">
+  <button type="button" class="btn" (click)="back()">Back</button>
+  <app-export-menu [disabled]="!statement()" (chosen)="exportRows($event)" />
+  <button type="button" class="btn primary" [disabled]="!statement()" (click)="print()">Print</button>
+</div>
+@if (error(); as message) { <p class="banner error" role="alert">{{ message }}</p> }
+@if (statement(); as s) {
+  <article class="doc wide" aria-label="Statement of account">
+    <header class="doc-head">
+      <div>
+        <h1>{{ s.clinic.name }}</h1>
+        @if (s.clinic.address) { <p>{{ s.clinic.address }}</p> }
+        @if (s.clinic.phone) { <p>{{ s.clinic.phone }}</p> }
+      </div>
+      <div class="title"><strong>STATEMENT</strong><span>{{ s.generatedAt | date: 'd MMM y' }}</span></div>
+    </header>
+    <dl class="meta">
+      <div><dt>Patient</dt><dd>{{ s.patient.fullName }}</dd></div>
+      <div><dt>Patient number</dt><dd>{{ s.patient.patientNumber }}</dd></div>
+    </dl>
+    @if (s.lines.length === 0) {
+      <p class="doc-foot">Nothing has been charged to this patient yet.</p>
+    } @else {
+      @if (s.truncated) { <p class="doc-foot">Only the most recent lines are shown. Balances are still correct.</p> }
+      <table>
+        <thead><tr><th>Date</th><th>Details</th><th class="num">Charged</th><th class="num">Paid</th><th class="num">Balance</th></tr></thead>
+        <tbody>
+          @for (l of s.lines; track $index) {
+            <tr>
+              <td>{{ l.at | date: 'd MMM y' }}</td>
+              <td>{{ l.kind }}@if (l.description) { · {{ l.description }} }@if (l.number) { <small>({{ l.number }})</small> }</td>
+              <td class="num">{{ l.chargeUgx ? ugx(l.chargeUgx) : '' }}</td>
+              <td class="num">{{ l.creditUgx ? ugx(l.creditUgx) : '' }}</td>
+              <td class="num">{{ ugx(l.balanceUgx) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+    <div class="sub"><span>Total charged</span><span>{{ ugx(s.chargedUgx) }}</span></div>
+    <div class="sub"><span>Total paid</span><span>{{ ugx(s.paidUgx) }}</span></div>
+    <div class="sum"><span>{{ s.balanceUgx > 0 ? 'Balance to pay' : 'Nothing owed' }}</span><span>{{ ugx(s.balanceUgx) }}</span></div>
+    <p class="doc-foot">Printed {{ s.generatedAt | date: 'd MMM y, HH:mm' }}. Thank you.</p>
+  </article>
+} @else if (!error()) {
+  <p class="empty">Loading statement…</p>
+}

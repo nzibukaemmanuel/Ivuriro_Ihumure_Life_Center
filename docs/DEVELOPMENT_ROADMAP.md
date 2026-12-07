@@ -40,6 +40,7 @@ Country: **Uganda** (decided). Hosting: **Railway** (decided). Insurance: undeci
 - [x] Header search (patients, doctors, screens); account menu; My account page with password change; Help, Privacy (draft) and Terms (draft) pages
 - [x] Self-hosted fonts and a stricter CSP; nightly clean-up of old notifications; optional message retention
 - [x] Export to Excel (.xlsx) and PDF as well as CSV; the Administrator can record payments (instalments) alongside the Accountant
+- [x] Exports are recorded in the audit log; role changes take effect on the next request; daily cash-up and printable patient statement
 - [x] Stronger offline password policy; remove a message from your own list
 - [x] Default price list (UGX, editable by the Accountant), automatic charges for consultation, lab and medicine, credit notes for reversed charges; staff message history is kept forever by default. See DEFAULTS.md
 - [ ] Clinic to review: the default prices, and the choices recorded in DEFAULTS.md (no insurance, no payment gateway, no email/SMS)

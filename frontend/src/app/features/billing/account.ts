@@ -220,6 +220,6 @@ export class AccountPage {
   protected exportRows(format: ExportFormat): void {
     const a = this.account();
     void downloadTable(format, exportName('account-' + (a?.patient.patientNumber ?? 'patient')), ['When', 'Type', 'Description', 'Method', 'Reference', 'Receipt', 'Amount (UGX)', 'Reversed', 'Recorded by'],
-      this.shown().map((e) => [stamp(e.recordedAt), TYPE_LABELS[e.type], e.description, e.paymentMethod ? METHOD_LABELS[e.paymentMethod] : '', e.reference, e.receiptNumber, e.amountUgx, e.reversed ? 'Yes' : '', e.recordedBy]));
+      this.shown().map((e) => [stamp(e.recordedAt), TYPE_LABELS[e.type], e.description, e.paymentMethod ? METHOD_LABELS[e.paymentMethod] : '', e.reference, e.receiptNumber, e.amountUgx, e.reversed ? 'Yes' : '', e.recordedBy]), 'patient-account');
   }
 }

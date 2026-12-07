@@ -21,6 +21,13 @@ export interface Entry {
   automatic: boolean;
 }
 
+export interface CashUpTaker { id: string | null; name: string | null; cashUgx: number; mobileMoneyUgx: number; bankUgx: number; totalUgx: number; paymentCount: number }
+export interface CashUpPayment { receiptNumber: string; paidAt: string; patientNumber: string; patientName: string; method: PaymentMethod; reference: string | null; amountUgx: number; receivedBy: string | null; reversed: boolean }
+export interface CashUp { date: string; cashUgx: number; mobileMoneyUgx: number; bankUgx: number; totalUgx: number; paymentCount: number; reversedUgx: number; takers: CashUpTaker[]; payments: CashUpPayment[] }
+
+export interface StatementLine { at: string; kind: string; description: string | null; number: string | null; chargeUgx: number; creditUgx: number; balanceUgx: number }
+export interface Statement { clinic: ClinicInfo; patient: PatientRef; generatedAt: string; chargedUgx: number; paidUgx: number; balanceUgx: number; lines: StatementLine[]; truncated: boolean }
+
 export type PriceKind = 'CONSULTATION' | 'LAB' | 'MEDICINE';
 
 export interface Price {

@@ -43,6 +43,8 @@ export const routes: Routes = [
       { path: 'visits/:id', title: 'Visit', canActivate: [permissionGuard('CLINICAL_READ')], loadComponent: () => import('./features/clinical/visit-page').then((m) => m.VisitPage) },
       { path: 'reports', title: 'Reports', canActivate: [permissionGuard('REPORT_READ')], loadComponent: () => import('./features/reports/reports-page').then((m) => m.ReportsPage) },
       { path: 'billing', title: 'Billing', canActivate: [permissionGuard('BILLING_READ')], loadComponent: () => import('./features/billing/debtors').then((m) => m.DebtorsPage) },
+      { path: 'billing/cash-up', title: 'Cash-up', canActivate: [permissionGuard('BILLING_READ')], loadComponent: () => import('./features/billing/cash-up').then((m) => m.CashUpPage) },
+      { path: 'billing/statements/:patientId', title: 'Statement', canActivate: [permissionGuard('BILLING_READ')], loadComponent: () => import('./features/billing/statement-page').then((m) => m.StatementPage) },
       { path: 'billing/prices', title: 'Price list', canActivate: [permissionGuard('PRICE_READ')], loadComponent: () => import('./features/billing/price-list').then((m) => m.PriceList) },
       { path: 'billing/credit-notes/:id', title: 'Credit note', canActivate: [permissionGuard('BILLING_READ')], loadComponent: () => import('./features/billing/credit-note-page').then((m) => m.CreditNotePage) },
       { path: 'billing/receipts/:id', title: 'Receipt', canActivate: [permissionGuard('BILLING_READ')], loadComponent: () => import('./features/billing/receipt-page').then((m) => m.ReceiptPage) },

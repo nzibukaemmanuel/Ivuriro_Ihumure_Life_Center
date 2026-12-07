@@ -2,7 +2,12 @@ package com.clinic.cms.billing.api;
 
 import com.clinic.cms.billing.application.AccountView;
 import com.clinic.cms.billing.application.BillingService;
+import com.clinic.cms.billing.application.BillingSummaryService;
+import com.clinic.cms.billing.application.CashUpView;
 import com.clinic.cms.billing.application.CreditNoteView;
+import com.clinic.cms.billing.application.StatementView;
+import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
 import com.clinic.cms.billing.application.DebtorsView;
 import com.clinic.cms.billing.application.PriceService;
 import com.clinic.cms.billing.application.PriceView;
@@ -36,6 +41,7 @@ class BillingController {
 
     private final BillingService service;
     private final PriceService prices;
+    private final BillingSummaryService summaries;
 
     @GetMapping("/debtors")
     @PreAuthorize("hasAuthority('BILLING_READ')")
@@ -74,6 +80,18 @@ class BillingController {
     @PreAuthorize("hasAuthority('BILLING_READ')")
     CreditNoteView creditNote(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID entryId) {
         return service.creditNote(actor(jwt), entryId);
+    }
+
+    @GetMapping("/cash-up")
+    @PreAuthorize("hasAuthority('BILLING_READ')")
+    CashUpView cashUp(@AuthenticationPrincipal Jwt jwt, @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return summaries.cashUp(actor(jwt), date);
+    }
+
+    @GetMapping("/patients/{patientId}/statement")
+    @PreAuthorize("hasAuthority('BILLING_READ')")
+    StatementView statement(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID patientId) {
+        return summaries.statement(actor(jwt), patientId);
     }
 
     @GetMapping("/prices")

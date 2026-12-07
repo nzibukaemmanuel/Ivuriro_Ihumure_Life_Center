@@ -82,9 +82,11 @@ class JwtSecurityTests {
     }
 
     @Test
-    void tokenWithPermissionIsAllowedAndWithoutIsForbidden() throws Exception {
-        AccessToken allowed = jwtService.issueAccessToken(activeAccount(), List.of("USER_WRITE"), false);
-        AccessToken denied = jwtService.issueAccessToken(activeAccount(), List.of("USER_READ"), false);
+    void whatAPersonMayDoComesFromTheirCurrentRolesNotFromWhatTheTokenClaims() throws Exception {
+        // An administrator is allowed whatever the token says; a nurse is refused even if the token claims USER_WRITE.
+        AccessToken allowed = jwtService.issueAccessToken(activeAccount(), List.of(), false);
+        UUID nurse = AuthTestSupport.activeUser(userService, "jwt-" + UUID.randomUUID() + "@clinic.test", "NURSE").getId();
+        AccessToken denied = jwtService.issueAccessToken(nurse, List.of("USER_WRITE"), false);
 
         mvc.perform(get("/probe/user-write").header("Authorization", bearer(allowed))).andExpect(status().isOk());
         mvc.perform(get("/probe/user-write").header("Authorization", bearer(denied))).andExpect(status().isForbidden());

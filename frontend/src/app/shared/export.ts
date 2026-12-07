@@ -11,6 +11,15 @@ export const EXPORT_FORMATS: readonly { value: ExportFormat; label: string; icon
   { value: 'csv', label: 'CSV (.csv)', icon: 'csv' },
 ];
 
+/**
+ * Called whenever something is exported, so the app can tell the server (which keeps a record of who exported what
+ * and how many rows). Set once at start-up; without it exporting simply works unrecorded, as in tests.
+ */
+let exportRecorder: ((screen: string, format: ExportFormat, rows: number) => void) | null = null;
+export function setExportRecorder(fn: ((screen: string, format: ExportFormat, rows: number) => void) | null): void {
+  exportRecorder = fn;
+}
+
 /** `name-2026-12-06` (no extension), the same date stamp for every format. */
 export function exportName(base: string, now = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -36,7 +45,10 @@ function titleOf(name: string): string {
  * Saves the table in the chosen format. The PDF library is loaded only when someone asks for a PDF, so it costs
  * nothing for everyone else.
  */
-export async function downloadTable(format: ExportFormat, name: string, headers: readonly string[], rows: ExportRows): Promise<void> {
+export async function downloadTable(format: ExportFormat, name: string, headers: readonly string[], rows: ExportRows, screen?: string): Promise<void> {
+  // The record names the screen, never a person: pass `screen` when the file name contains a patient number.
+  const derived = name.replace(/-[0-9]{4}-[0-9]{2}-[0-9]{2}.*$/, '').toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 60) || 'export';
+  exportRecorder?.(screen ?? derived, format, rows.length);
   if (format === 'csv') {
     save(new Blob(['﻿', toCsv(headers, rows)], { type: 'text/csv;charset=utf-8' }), `${name}.csv`);
     return;

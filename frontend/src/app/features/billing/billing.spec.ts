@@ -5,7 +5,10 @@ import { AccountPage } from './account';
 import { Account, Debtors, Entry, VisitOption, ugx } from './billing.models';
 import { BillingService } from './billing.service';
 import { DebtorsPage } from './debtors';
+import { setExportRecorder, downloadTable } from '../../shared/export';
+import { CashUpPage } from './cash-up';
 import { CreditNotePage } from './credit-note-page';
+import { StatementPage } from './statement-page';
 import { InvoicePage } from './invoice-page';
 import { PriceList } from './price-list';
 import { ReceiptPage } from './receipt-page';
@@ -397,5 +400,77 @@ describe('AccountPage payments by the administrator', () => {
     const { el } = openAs(['BILLING_READ']);
     expect(el.textContent).not.toContain('Record a payment');
     expect(el.textContent).not.toContain('Add a charge');
+  });
+});
+
+describe('Cash-up and statement', () => {
+  const patient = { id: 'p1', patientNumber: 'IIL-000001', fullName: 'Grace Akello', archived: false };
+
+  it('asks for the chosen day and shows totals by method, by person and every payment', () => {
+    configure(['BILLING_READ']);
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(CashUpPage);
+    fixture.detectChanges();
+    const req = http.expectOne((r) => r.url === '/api/v1/billing/cash-up');
+    expect(req.request.params.get('date')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    req.flush({
+      date: '2026-12-07', cashUgx: 20000, mobileMoneyUgx: 10000, bankUgx: 5000, totalUgx: 35000, paymentCount: 3, reversedUgx: 7000,
+      takers: [{ id: 'u1', name: 'Amos Accountant', cashUgx: 20000, mobileMoneyUgx: 10000, bankUgx: 0, totalUgx: 30000, paymentCount: 2 }],
+      payments: [{ receiptNumber: 'RCT-000009', paidAt: '2026-12-07T08:00:00Z', patientNumber: 'IIL-000001', patientName: 'Grace Akello',
+        method: 'CASH', reference: null, amountUgx: 20000, receivedBy: 'Amos Accountant', reversed: false }],
+    });
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('UGX 35,000');
+    expect(text).toContain('Reversed (not counted)');
+    expect(text).toContain('Amos Accountant');
+    expect(text).toContain('RCT-000009');
+  });
+
+  it('says so when no payment was taken that day', () => {
+    configure(['BILLING_READ']);
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(CashUpPage);
+    fixture.detectChanges();
+    http.expectOne((r) => r.url === '/api/v1/billing/cash-up').flush({
+      date: '2026-12-07', cashUgx: 0, mobileMoneyUgx: 0, bankUgx: 0, totalUgx: 0, paymentCount: 0, reversedUgx: 0, takers: [], payments: [],
+    });
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('No payments were taken');
+  });
+
+  it('prints a statement with the balance after each line', () => {
+    configure(['BILLING_READ']);
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(StatementPage);
+    fixture.componentRef.setInput('patientId', 'p1');
+    fixture.detectChanges();
+    http.expectOne('/api/v1/billing/patients/p1/statement').flush({
+      clinic: { name: 'IHUMURE LIFE CENTER', address: '', phone: '' }, patient, generatedAt: '2026-12-07T08:00:00Z',
+      chargedUgx: 50000, paidUgx: 20000, balanceUgx: 30000, truncated: false,
+      lines: [
+        { at: '2026-12-01T08:00:00Z', kind: 'Charge', description: 'Consultation', number: null, chargeUgx: 50000, creditUgx: 0, balanceUgx: 50000 },
+        { at: '2026-12-02T08:00:00Z', kind: 'Payment', description: 'cash', number: 'RCT-000001', chargeUgx: 0, creditUgx: 20000, balanceUgx: 30000 },
+      ],
+    });
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('STATEMENT');
+    expect(text).toContain('Grace Akello');
+    expect(text).toContain('RCT-000001');
+    expect(text).toContain('Balance to pay');
+    expect(text).toContain('UGX 30,000');
+  });
+
+  it('records each export with the screen, format and row count and no file contents', async () => {
+    const calls: unknown[][] = [];
+    setExportRecorder((...args) => calls.push(args));
+    URL.createObjectURL = () => 'blob:test';
+    URL.revokeObjectURL = () => undefined;
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    await downloadTable('csv', 'debtors-2026-12-07', ['A'], [['x'], ['y']]);
+    await downloadTable('xlsx', 'account-IIL-000001-2026-12-07', ['A'], [['x']], 'patient-account');
+    setExportRecorder(null);
+    expect(calls).toEqual([['debtors', 'csv', 2], ['patient-account', 'xlsx', 1]]);
   });
 });

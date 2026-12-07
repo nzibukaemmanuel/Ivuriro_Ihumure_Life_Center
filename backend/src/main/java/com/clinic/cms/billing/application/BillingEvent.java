@@ -24,6 +24,9 @@ public sealed interface BillingEvent {
     /** Someone opened one patient's account (it shows a name and what they owe, so the read is recorded). */
     record AccountViewed(UUID actorId, UUID patientId) implements BillingEvent { }
 
+    /** Someone opened the end-of-day cash-up for a date. How many payments, never who or how much. */
+    record CashUpViewed(UUID actorId, String date, int paymentCount) implements BillingEvent { }
+
     /** A price on the price list was changed. */
     record PriceChanged(UUID actorId, UUID priceId, String kind, String refCode, long oldUgx, long newUgx) implements BillingEvent { }
 
