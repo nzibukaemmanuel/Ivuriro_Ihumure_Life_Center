@@ -23,7 +23,7 @@ Report and notification tests (`report/`, `notification/`): who may read reports
 Registration, booking, check-in, assessment, consultation, lab request and verification,
 prescription and dispensing, invoice and partial payment.
 
-**Built so far** (`e2e/`, Playwright with Chromium against a throwaway Docker copy of production, see `e2e/README.md`): eleven journeys across seven roles: first sign-in and forced password change, adding staff, patient registration and search, role boundaries in the menu and by address, charge and part payment, walk-in, vitals, consultation with a lab order, lab result and verification, and finding it all in the audit log. **Still to add:** booking ahead, pharmacy stock and dispensing, invoices.
+**Built so far** (`e2e/`, Playwright with Chromium against a throwaway Docker copy of production, see `e2e/README.md`): fourteen journeys across eight roles, from first sign-in to the audit trail: staff, registration, walk-in, booking ahead, vitals, consultation, lab, prescribing, stock and dispensing, charges, payment, invoice, and the role boundaries. **Still to add:** rescheduling and cancelling, refunds and reversals, reports.
 
 ## Priority risk areas
 Concurrent appointments, duplicate patients, concurrent stock deduction, unauthorized access,

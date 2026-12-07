@@ -6,6 +6,7 @@ const ACCOUNTS = { email: 'accounts@e2e.test', own: 'Brave-Lantern-Glows-Warm-4'
 const NURSE = { email: 'nurse@e2e.test', own: 'Calm-Orchard-Hums-Softly-5', name: 'Nina Nurse' };
 const DOCTOR = { email: 'doctor@e2e.test', own: 'Silver-Harbor-Waits-Late-6', name: 'Daniel Doctor' };
 const LAB = { email: 'lab@e2e.test', own: 'Warm-Meadow-Sings-Aloud-7', name: 'Leah Labtech' };
+const PHARMACY = { email: 'pharmacy@e2e.test', own: 'Gentle-Canyon-Rests-Deep-8', name: 'Paul Pharmacist' };
 const ADMIN_NAME = 'E2E Administrator';
 const PATIENT = { first: 'Winfred', last: 'Namatovu' };
 const COMPLAINT = 'Fever for three days';
@@ -47,6 +48,13 @@ async function addStaff(page: Page, who: { email: string; name: string }, job: s
 async function rowAction(page: Page, menuLabel: RegExp | string, item: string): Promise<void> {
   await page.getByRole('button', { name: menuLabel }).click();
   await page.getByRole('menuitem', { name: item }).click();
+}
+
+/** Chooses a medicine in a dropdown by the start of its name (the list's own wording can change). */
+async function chooseMedicine(page: Page, select: string, name: string): Promise<void> {
+  const value = await page.locator(`${select} option`, { hasText: name }).first().getAttribute('value');
+  expect(value, `${name} should be in ${select}`).toBeTruthy();
+  await page.locator(select).selectOption(value!);
 }
 
 /** The first sign-in of an account created in the browser: temporary password, then their own. */
@@ -136,6 +144,7 @@ test('the administrator adds a nurse, a doctor and a lab technician, and gives t
   temps[NURSE.email] = await addStaff(page, NURSE, 'Registered Nurse', 'Nursing', 'Nurse', 'CM3000000000CC');
   temps[DOCTOR.email] = await addStaff(page, DOCTOR, 'Medical Officer', 'Outpatient (OPD)', 'Doctor', 'CM4000000000DD');
   temps[LAB.email] = await addStaff(page, LAB, 'Laboratory Technician', 'Laboratory', 'Lab technician', 'CM5000000000EE');
+  temps[PHARMACY.email] = await addStaff(page, PHARMACY, 'Pharmacist', 'Pharmacy', 'Pharmacist', 'CM6000000000FF');
 
   // Seeing a walk-in needs working hours; set them all day, every day, so the test never depends on the time it runs.
   const login = await request.post('/api/v1/auth/login', { data: { email: ADMIN.email, password: ADMIN.own } });
@@ -191,6 +200,15 @@ test('the doctor writes the consultation, orders a malaria test and completes th
   await page.getByRole('button', { name: 'Order test' }).click();
   await expect(page.getByText('Malaria rapid test').first()).toBeVisible();
 
+  await chooseMedicine(page, '#rx-drug', 'Paracetamol');
+  await page.locator('#rx-dose').fill('2 tablets');
+  await page.locator('#rx-freq').fill('Three times a day');
+  await page.locator('#rx-days').fill('3');
+  await page.locator('#rx-qty').fill('18');
+  await page.getByRole('button', { name: 'Add medicine' }).click();
+  await page.getByRole('button', { name: 'Send prescription' }).click();
+  await expect(page.getByText('Prescription sent to the pharmacy.')).toBeVisible();
+
   await page.getByRole('button', { name: 'Complete note' }).click();
   await page.getByRole('button', { name: 'Yes, complete it' }).click();
   await expect(page.getByText(/The note is complete/)).toBeVisible();
@@ -209,6 +227,72 @@ test('the lab technician collects, results and verifies the test', async ({ page
   await expect(page.getByRole('row', { name: /Malaria rapid test/ })).toContainText('Negative');
 });
 
+test('the pharmacist receives stock and dispenses the prescription', async ({ page }) => {
+  await firstSignIn(page, PHARMACY);
+
+  // Nothing can be dispensed until stock is on the shelf.
+  await page.goto('/pharmacy/stock');
+  await page.getByRole('button', { name: 'Receive stock' }).click();
+  await chooseMedicine(page, '#rc-drug', 'Paracetamol');
+  await page.locator('#rc-batch').fill('PARA-E2E-001');
+  await page.locator('#rc-expiry').fill('2030-01-31');
+  await page.locator('#rc-qty').fill('500');
+  await page.getByRole('button', { name: 'Receive', exact: true }).click();
+  await expect(page.getByText(/received/i).first()).toBeVisible();
+
+  await page.getByRole('link', { name: 'Prescriptions' }).click();
+  await rowAction(page, new RegExp(`Actions for Paracetamol.*${PATIENT.last}`), 'Dispense');
+  await expect(page.getByText(new RegExp(`dispensed to ${PATIENT.first} ${PATIENT.last}`))).toBeVisible();
+  // A pharmacist cannot see money.
+  await expect(page.getByRole('link', { name: 'Billing', exact: true })).toHaveCount(0);
+});
+
+test('the accountant issues the visit invoice and sees what the visit cost', async ({ page }) => {
+  await signIn(page, ACCOUNTS.email, ACCOUNTS.own);
+  await expect(page).toHaveURL(/\/dashboard/);
+  await page.goto('/billing');
+  await page.getByPlaceholder(/Search by name, patient number/).fill(PATIENT.last);
+  await page.locator('app-patient-picker').getByRole('button', { name: new RegExp(PATIENT.last) }).click();
+  await expect(page.getByRole('heading', { name: `${PATIENT.first} ${PATIENT.last}` })).toBeVisible();
+
+  // The visit's own charges (consultation, test, medicine) carry the visit; find one and invoice the visit.
+  const menus = page.getByRole('button', { name: 'Actions for this entry' });
+  const total = await menus.count();
+  expect(total).toBeGreaterThan(1);
+  let issued = false;
+  for (let i = 0; i < total && !issued; i++) {
+    await menus.nth(i).click();
+    const issue = page.getByRole('menuitem', { name: 'Issue invoice' });
+    if (await issue.isVisible()) {
+      await issue.click();
+      issued = true;
+    } else {
+      await page.keyboard.press('Escape');
+    }
+  }
+  expect(issued, 'a charge from the visit should offer Issue invoice').toBeTruthy();
+  await expect(page).toHaveURL(/\/billing\/invoices\//);
+  await expect(page.getByText('IHUMURE LIFE CENTER').first()).toBeVisible();
+  await expect(page.getByText(`${PATIENT.first} ${PATIENT.last}`).first()).toBeVisible();
+});
+
+test('the receptionist books the patient a follow-up for a later day', async ({ page }) => {
+  await signIn(page, RECEPTION.email, RECEPTION.own);
+  await expect(page).toHaveURL(/\/dashboard/);
+  await page.goto('/appointments/new');
+  await page.getByPlaceholder(/Search by name, patient number/).fill(PATIENT.last);
+  await page.getByRole('button', { name: new RegExp(PATIENT.last) }).click();
+  await page.locator('#provider').selectOption({ label: DOCTOR.name });
+  // The last day with free times in the week shown, so the booking never collides with today's visit.
+  await page.locator('.days .chip:not([disabled])').last().click();
+  await page.locator('.slots .slot').first().click();
+  await page.getByLabel(/Reason for the visit/).fill('Review after treatment');
+  await page.getByRole('button', { name: 'Book appointment' }).click();
+  // The queue opens on the day that was booked, with the patient on it.
+  await expect(page).toHaveURL(/\/appointments\?date=\d{4}-\d{2}-\d{2}/);
+  await expect(page.getByText(PATIENT.last).first()).toBeVisible();
+});
+
 test('the administrator finds all of it in the audit log, each entry by the right person', async ({ page }) => {
   await signIn(page, ADMIN.email, ADMIN.own);
   await page.getByRole('link', { name: 'Audit log' }).click();
@@ -223,7 +307,12 @@ test('the administrator finds all of it in the audit log, each entry by the righ
     ['Consultation completed', DOCTOR.name, 1],
     ['Lab ordered', DOCTOR.name, 1],
     ['Lab result verified', LAB.name, 1],
-    ['User created', ADMIN_NAME, 5],
+    ['Prescription written', DOCTOR.name, 1],
+    ['Stock received', PHARMACY.name, 1],
+    ['Medicine dispensed', PHARMACY.name, 1],
+    ['Invoice issued', ACCOUNTS.name, 1],
+    ['Appointment booked', RECEPTION.name, 1],
+    ['User created', ADMIN_NAME, 6],
   ];
   for (const [action, person, count] of entries) {
     await what.selectOption({ label: action });
