@@ -1,13 +1,19 @@
 package com.clinic.cms.report.application;
 
 import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
 
 /**
  * Counts and money totals for a date range (clinic time, both ends included). It holds no patient details:
  * only numbers, so reading it does not expose anyone's record.
  */
 public record ReportView(LocalDate from, LocalDate to, Activity activity, Appointments appointments, Lab lab,
-                         Pharmacy pharmacy, Money money, Stock stock) {
+                         Pharmacy pharmacy, Money money, Stock stock, List<Doctor> doctors) {
+
+    /** What one clinician did in the range. Only clinicians with some activity are listed, busiest first. */
+    public record Doctor(UUID id, String name, long patientsSeen, long consultationsCompleted, long labTestsOrdered,
+                         long prescriptionsWritten) { }
 
     public record Activity(long newPatients, long visits) { }
 

@@ -24,6 +24,14 @@
         <option value="DISABLED">Deactivated</option>
       </select>
     </div>
+    <div class="field">
+      <label for="from">Added from</label>
+      <input id="from" type="date" [value]="from()" (change)="setRange('from', $any($event.target).value)" />
+    </div>
+    <div class="field">
+      <label for="to">Added to</label>
+      <input id="to" type="date" [value]="to()" (change)="setRange('to', $any($event.target).value)" />
+    </div>
   </div>
 
   @if (notice(); as message) { <p class="banner info" role="status">{{ message }}</p> }

@@ -71,9 +71,13 @@ export class ReportsPage {
     if (!r) return;
     const rows: (string | number)[][] = [];
     for (const [section, figures] of Object.entries(r)) {
-      if (typeof figures === 'object' && figures !== null) {
+      if (typeof figures === 'object' && figures !== null && !Array.isArray(figures)) {
         for (const [name, value] of Object.entries(figures as Record<string, number>)) rows.push([section, name, value]);
       }
+    }
+    for (const d of r.doctors) {
+      rows.push([`doctor: ${d.name}`, 'patients seen', d.patientsSeen], [`doctor: ${d.name}`, 'consultations completed', d.consultationsCompleted],
+        [`doctor: ${d.name}`, 'lab tests ordered', d.labTestsOrdered], [`doctor: ${d.name}`, 'prescriptions written', d.prescriptionsWritten]);
     }
     void downloadTable(format, exportName(`report-${r.from}-to-${r.to}`), ['Section', 'Figure', 'Value'], rows);
   }

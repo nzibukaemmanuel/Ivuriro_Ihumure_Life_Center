@@ -179,6 +179,10 @@ class AuditEventListener {
                     audit.record("PAYMENT_RECORDED", e.actorId(), BILLING_ENTRY, e.entryId(), null,
                             Map.of("patientId", e.patientId().toString(), "amountUgx", Long.toString(e.amountUgx()),
                                     "method", e.method().name()));
+            case BillingEvent.RefundRecorded e ->
+                    audit.record("REFUND_RECORDED", e.actorId(), BILLING_ENTRY, e.entryId(), null,
+                            Map.of("patientId", e.patientId().toString(), "amountUgx", Long.toString(e.amountUgx()),
+                                    "method", e.method().name()));
             case BillingEvent.Reversed e ->
                     audit.record("BILLING_ENTRY_REVERSED", e.actorId(), BILLING_ENTRY, e.entryId(), null,
                             Map.of("patientId", e.patientId().toString(), "reverses", e.originalId().toString(),

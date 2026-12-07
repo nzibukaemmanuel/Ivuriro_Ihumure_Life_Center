@@ -69,6 +69,7 @@ class PriceListTests {
 
     @AfterEach
     void cleanUp() {
+        jdbc.sql("delete from price_changes").update();
         jdbc.sql("update service_prices set price_ugx = 15000, updated_by = null where kind = 'CONSULTATION'").update();
         ClinicalTestSupport.clearVisits(jdbc);
         appointments.deleteAll();
@@ -129,6 +130,19 @@ class PriceListTests {
         setPrice(accountant, id, "{\"priceUgx\":18000}").andExpect(status().isOk());
         String details = jdbc.sql("select details::text from audit_log where action = 'PRICE_CHANGED' and details::text like '%18000%'").query(String.class).single();
         assertThat(details).contains("15000").contains("18000").doesNotContain("Consultation");
+    }
+
+    @Test
+    void everyChangeIsKeptAndShownNewestFirstToAnyoneWhoMayReadPrices() throws Exception {
+        String id = consultationPriceId();
+        setPrice(accountant, id, "{\"priceUgx\":20000}").andExpect(status().isOk());
+        setPrice(accountant, id, "{\"priceUgx\":25000}").andExpect(status().isOk());
+
+        read(admin, "/prices/" + id + "/history").andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].oldUgx").value(20_000)).andExpect(jsonPath("$[0].newUgx").value(25_000))
+                .andExpect(jsonPath("$[1].oldUgx").value(15_000)).andExpect(jsonPath("$[1].changedBy").exists());
+        read(nurse, "/prices/" + id + "/history").andExpect(status().isForbidden());
+        read(accountant, "/prices/" + UUID.randomUUID() + "/history").andExpect(status().isNotFound());
     }
 
     private String chargeFor(long amount) throws Exception {

@@ -31,7 +31,7 @@
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>Type</th><th>Item</th><th class="num">Price (UGX)</th><th>Last changed</th>@if (canEdit()) { <th class="action-col">Action</th> }</tr>
+          <tr><th>Type</th><th>Item</th><th class="num">Price (UGX)</th><th>Last changed</th><th class="action-col">Action</th></tr>
         </thead>
         <tbody>
           @for (p of shown(); track p.id) {
@@ -47,12 +47,32 @@
                 }
               </td>
               <td>{{ p.updatedBy ? (p.updatedAt | date: 'd MMM y') + ' · ' + p.updatedBy : 'Default' }}</td>
-              @if (canEdit()) {
-                <td class="actions">
+              <td class="actions">
+                @if (canEdit()) {
                   <button type="button" class="btn small primary" [disabled]="!changed(p) || savingId() === p.id" (click)="save(p)">Save</button>
-                </td>
-              }
+                }
+                <button type="button" class="btn small" [attr.aria-expanded]="historyOf() === p.id" (click)="toggleHistory(p)">History</button>
+              </td>
             </tr>
+            @if (historyOf() === p.id) {
+              <tr class="reason-row">
+                <td colspan="5">
+                  @if (history(); as rows) {
+                    @if (rows.length === 0) {
+                      <p class="muted">This price has not been changed since the default was set.</p>
+                    } @else {
+                      <ul class="history">
+                        @for (c of rows; track $index) {
+                          <li>{{ c.changedAt | date: 'd MMM y, HH:mm' }}: {{ ugx(c.oldUgx) }} → <strong>{{ ugx(c.newUgx) }}</strong>@if (c.changedBy) { · {{ c.changedBy }} }</li>
+                        }
+                      </ul>
+                    }
+                  } @else {
+                    <p class="muted">Loading…</p>
+                  }
+                </td>
+              </tr>
+            }
           }
         </tbody>
       </table>

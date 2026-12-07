@@ -183,6 +183,14 @@ public class UserAdminService {
             if (s.roleCode() != null && !s.roleCode().isBlank()) {
                 all.add(cb.equal(root.join("roles").get("code"), s.roleCode()));
             }
+            if (s.createdFrom() != null) {
+                all.add(cb.greaterThanOrEqualTo(root.<java.time.Instant>get("createdAt"),
+                        s.createdFrom().atStartOfDay(java.time.ZoneId.of("Africa/Kampala")).toInstant()));
+            }
+            if (s.createdTo() != null) {
+                all.add(cb.lessThan(root.<java.time.Instant>get("createdAt"),
+                        s.createdTo().plusDays(1).atStartOfDay(java.time.ZoneId.of("Africa/Kampala")).toInstant()));
+            }
             if (s.text() != null && !s.text().isBlank()) {
                 String escaped = s.text().trim().toLowerCase(Locale.ROOT)
                         .replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");

@@ -64,7 +64,7 @@ public class ReportService {
                 select coalesce(sum(case entry_type when 'CHARGE' then amount_ugx when 'CHARGE_REVERSAL' then -amount_ugx else 0 end), 0)
                   from billing_entries where recorded_at >= :s and recorded_at < :e""", start, end);
         long paid = number("""
-                select coalesce(sum(case entry_type when 'PAYMENT' then amount_ugx when 'PAYMENT_REVERSAL' then -amount_ugx else 0 end), 0)
+                select coalesce(sum(case entry_type when 'PAYMENT' then amount_ugx when 'PAYMENT_REVERSAL' then -amount_ugx when 'REFUND' then -amount_ugx else 0 end), 0)
                   from billing_entries where recorded_at >= :s and recorded_at < :e""", start, end);
         ReportView.Money money = new ReportView.Money(charged, paid, paidBy("CASH", start, end),
                 paidBy("MOBILE_MONEY", start, end), paidBy("BANK", start, end), outstanding());
@@ -73,7 +73,25 @@ public class ReportService {
                 batches("expiry_date >= current_date and expiry_date <= current_date + 30"), batches("expiry_date < current_date"));
 
         events.publishEvent(new ReportEvent.SummaryViewed(actorId, from, to));
-        return new ReportView(from, to, activity, appointments, lab, pharmacy, money, stock);
+        return new ReportView(from, to, activity, appointments, lab, pharmacy, money, stock, doctors(start, end));
+    }
+
+    /** Per clinician: visits they were the provider for, consultations they completed, tests ordered, prescriptions written. */
+    private List<ReportView.Doctor> doctors(Timestamp s, Timestamp e) {
+        return jdbc.sql("""
+                select * from (
+                  select u.id, u.full_name,
+                    (select count(*) from visits v where v.provider_id = u.id and v.arrived_at >= :s and v.arrived_at < :e) as seen,
+                    (select count(*) from consultations c where c.doctor_id = u.id and c.completed_at >= :s and c.completed_at < :e) as done,
+                    (select count(*) from lab_orders l where l.ordered_by = u.id and l.ordered_at >= :s and l.ordered_at < :e) as labs,
+                    (select count(*) from prescriptions p where p.prescribed_by = u.id and p.created_at >= :s and p.created_at < :e) as rx
+                    from users u) t
+                 where seen + done + labs + rx > 0
+                 order by seen desc, done desc, full_name
+                """).param("s", s).param("e", e)
+                .query((rs, n) -> new ReportView.Doctor(rs.getObject("id", UUID.class), rs.getString("full_name"),
+                        rs.getLong("seen"), rs.getLong("done"), rs.getLong("labs"), rs.getLong("rx")))
+                .list();
     }
 
     private long number(String sql, Timestamp s, Timestamp e) {
@@ -97,7 +115,7 @@ public class ReportService {
     private long outstanding() {
         return jdbc.sql("""
                 select coalesce(sum(case entry_type when 'CHARGE' then amount_ugx when 'CHARGE_REVERSAL' then -amount_ugx
-                                                    when 'PAYMENT' then -amount_ugx when 'PAYMENT_REVERSAL' then amount_ugx end), 0)
+                                                    when 'PAYMENT' then -amount_ugx when 'PAYMENT_REVERSAL' then amount_ugx when 'REFUND' then amount_ugx end), 0)
                   from billing_entries""").query(Long.class).single();
     }
 

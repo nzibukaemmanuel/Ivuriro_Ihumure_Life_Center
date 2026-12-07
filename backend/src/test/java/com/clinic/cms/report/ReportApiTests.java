@@ -149,12 +149,17 @@ class ReportApiTests {
                 .andExpect(jsonPath("$.money.cashUgx").value(20_000))
                 .andExpect(jsonPath("$.money.mobileMoneyUgx").value(5_000))
                 .andExpect(jsonPath("$.money.bankUgx").value(0))
-                .andExpect(jsonPath("$.money.outstandingUgx").value(25_000));
+                .andExpect(jsonPath("$.money.outstandingUgx").value(25_000))
+                .andExpect(jsonPath("$.doctors.length()").value(1))
+                .andExpect(jsonPath("$.doctors[0].id").value(docId.toString()))
+                .andExpect(jsonPath("$.doctors[0].patientsSeen").value(1))
+                .andExpect(jsonPath("$.doctors[0].prescriptionsWritten").value(0));
 
         // A range in the past sees none of today's activity, though what is owed now is still shown.
         summary(accountant, today.minusDays(10), today.minusDays(5)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.activity.visits").value(0))
                 .andExpect(jsonPath("$.activity.newPatients").value(0))
+                .andExpect(jsonPath("$.doctors.length()").value(0))
                 .andExpect(jsonPath("$.money.chargedUgx").value(0))
                 .andExpect(jsonPath("$.money.outstandingUgx").value(25_000));
     }

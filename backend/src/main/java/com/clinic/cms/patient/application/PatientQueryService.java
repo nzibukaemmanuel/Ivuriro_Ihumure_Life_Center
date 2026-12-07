@@ -62,7 +62,7 @@ public class PatientQueryService {
         Pageable stable = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
                 pageable.getSort().and(Sort.by("id")));
 
-        Page<Patient> page = patients.findAll(toSpec(words, status), stable);
+        Page<Patient> page = patients.findAll(toSpec(words, status, search.registeredFrom(), search.registeredTo()), stable);
 
         List<String> filters = new ArrayList<>();
         if (!words.isEmpty()) {
@@ -70,6 +70,9 @@ public class PatientQueryService {
         }
         if (search.status() != null) {
             filters.add("status");
+        }
+        if (search.registeredFrom() != null || search.registeredTo() != null) {
+            filters.add("registered");
         }
         events.publishEvent(new PatientEvent.Searched(actorId, filters, page.getNumberOfElements()));
         LocalDate today = today();
@@ -91,10 +94,18 @@ public class PatientQueryService {
         return List.of(parts);
     }
 
-    private static Specification<Patient> toSpec(List<String> words, PatientStatus status) {
+    private static final java.time.ZoneId CLINIC_ZONE = java.time.ZoneId.of("Africa/Kampala");
+
+    private static Specification<Patient> toSpec(List<String> words, PatientStatus status, LocalDate from, LocalDate to) {
         return (root, query, cb) -> {
             List<Predicate> all = new ArrayList<>();
             all.add(cb.equal(root.get("status"), status));
+            if (from != null) {
+                all.add(cb.greaterThanOrEqualTo(root.<java.time.Instant>get("createdAt"), from.atStartOfDay(CLINIC_ZONE).toInstant()));
+            }
+            if (to != null) {
+                all.add(cb.lessThan(root.<java.time.Instant>get("createdAt"), to.plusDays(1).atStartOfDay(CLINIC_ZONE).toInstant()));
+            }
             for (String word : words) {
                 String like = "%" + escape(word) + "%";
                 List<Predicate> any = new ArrayList<>();

@@ -25,8 +25,8 @@
     <div class="total"><small>Charged</small><strong>{{ ugx(a.chargedUgx) }}</strong></div>
     <div class="total"><small>Paid</small><strong>{{ ugx(a.paidUgx) }}</strong></div>
     <div class="total" [class.owing]="owes()" [class.clear]="!owes()">
-      <small>{{ owes() ? 'Still owes' : 'Nothing owed' }}</small>
-      <strong>{{ ugx(a.balanceUgx) }}</strong>
+      <small>{{ owes() ? 'Still owes' : credit() > 0 ? 'In credit' : 'Nothing owed' }}</small>
+      <strong>{{ ugx(owes() ? a.balanceUgx : credit()) }}</strong>
     </div>
   </div>
   @if (a.chargedUgx > 0) {
@@ -109,6 +109,40 @@
         }
       </section>
       }
+
+      @if (canWrite() && credit() > 0) {
+      <section class="card">
+        <h2>Refund credit</h2>
+        <p class="muted">This patient has paid {{ ugx(credit()) }} more than they owe. Hand money back here; it cannot be undone.</p>
+        <form class="mini-form" [formGroup]="refundForm" (ngSubmit)="recordRefund()" novalidate>
+          <div class="field">
+            <label for="r-amt">Amount refunded (UGX)</label>
+            <input id="r-amt" type="number" inputmode="numeric" min="1" step="1" formControlName="amount" />
+            <span class="hint">Up to {{ ugx(credit()) }}. <button type="button" class="btn small" (click)="refundAll()">Refund all</button></span>
+            @if (refundForm.controls.amount.touched && refundForm.controls.amount.invalid) { <span class="err">Enter a whole amount of at least 1.</span> }
+          </div>
+          <div class="field">
+            <label for="r-method">Paid back by</label>
+            <select id="r-method" formControlName="method">
+              @for (m of methods; track m.value) { <option [value]="m.value">{{ m.label }}</option> }
+            </select>
+          </div>
+          @if (refundForm.controls.method.value !== 'CASH') {
+            <div class="field">
+              <label for="r-ref">Transaction or slip number</label>
+              <input id="r-ref" formControlName="reference" maxlength="60" />
+              @if (refundForm.controls.reference.touched && !refundForm.controls.reference.value.trim()) { <span class="err">Enter the transaction or slip number.</span> }
+            </div>
+          }
+          <div class="field">
+            <label for="r-why">Why is it being refunded?</label>
+            <input id="r-why" formControlName="reason" maxlength="200" />
+            @if (refundForm.controls.reason.touched && refundForm.controls.reason.invalid) { <span class="err">A reason is required.</span> }
+          </div>
+          <div class="form-actions"><button type="submit" class="btn primary" [disabled]="working()">Record refund</button></div>
+        </form>
+      </section>
+      }
     </div>
   }
 
@@ -139,7 +173,7 @@
                 <td>{{ e.recordedAt | date: 'd MMM y, HH:mm' }}</td>
                 <td>
                   <app-status-pill [label]="typeLabel(e.type)"
-                    [tone]="e.type === 'PAYMENT' ? 'green' : e.type === 'CHARGE' ? 'orange' : 'gray'" />
+                    [tone]="e.type === 'PAYMENT' ? 'green' : e.type === 'CHARGE' || e.type === 'REFUND' ? 'orange' : 'gray'" />
                   @if (e.reversed) { <small class="tag">reversed</small> }
                 </td>
                 <td [class.struck]="e.reversed">

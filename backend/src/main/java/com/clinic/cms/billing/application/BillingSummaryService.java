@@ -91,6 +91,23 @@ public class BillingSummaryService {
             t[slot] += r.amount();
             t[3]++;
         }
+        long refunded = 0;
+        List<Row> refunds = jdbc.sql("""
+                select payment_method, amount_ugx, recorded_by from billing_entries
+                 where entry_type = 'REFUND' and recorded_at >= :s and recorded_at < :e
+                """).param("s", start).param("e", end)
+                .query((rs, n) -> new Row(null, null, null, rs.getString("payment_method"), null, rs.getLong("amount_ugx"),
+                        rs.getObject("recorded_by", UUID.class), false)).list();
+        for (Row r : refunds) {
+            int slot = "CASH".equals(r.method()) ? 0 : "MOBILE_MONEY".equals(r.method()) ? 1 : 2;
+            totals[slot] -= r.amount();
+            refunded += r.amount();
+            long[] t = byTaker.computeIfAbsent(r.by() == null ? new UUID(0, 0) : r.by(), k -> new long[4]);
+            t[slot] -= r.amount();
+            if (r.by() != null && !names.containsKey(r.by())) {
+                names.put(r.by(), staff.find(r.by()).map(StaffMember::fullName).orElse("Unknown"));
+            }
+        }
         List<CashUpView.Taker> takers = byTaker.entrySet().stream().map(e -> {
             long[] t = e.getValue();
             boolean none = e.getKey().equals(new UUID(0, 0));
@@ -99,7 +116,7 @@ public class BillingSummaryService {
         }).sorted((a, b) -> Long.compare(b.totalUgx(), a.totalUgx())).toList();
 
         events.publishEvent(new BillingEvent.CashUpViewed(actorId, date.toString(), payments.size()));
-        return new CashUpView(date, totals[0], totals[1], totals[2], totals[0] + totals[1] + totals[2], count, reversed,
+        return new CashUpView(date, totals[0], totals[1], totals[2], totals[0] + totals[1] + totals[2], count, reversed, refunded,
                 takers, payments);
     }
 
@@ -109,14 +126,14 @@ public class BillingSummaryService {
         List<StatementView.Line> all = jdbc.sql("""
                 select recorded_at, entry_type, description, payment_method, reference, receipt_number, credit_note_number, amount_ugx,
                        sum(case entry_type when 'CHARGE' then amount_ugx when 'CHARGE_REVERSAL' then -amount_ugx
-                                           when 'PAYMENT' then -amount_ugx when 'PAYMENT_REVERSAL' then amount_ugx end)
+                                           when 'PAYMENT' then -amount_ugx when 'PAYMENT_REVERSAL' then amount_ugx when 'REFUND' then amount_ugx end)
                            over (order by recorded_at, id) as balance
                   from billing_entries where patient_id = :id order by recorded_at, id
                 """).param("id", patientId)
                 .query((rs, n) -> {
                     String type = rs.getString("entry_type");
                     long amount = rs.getLong("amount_ugx");
-                    boolean raises = type.equals("CHARGE") || type.equals("PAYMENT_REVERSAL");
+                    boolean raises = type.equals("CHARGE") || type.equals("PAYMENT_REVERSAL") || type.equals("REFUND");
                     String number = rs.getString("receipt_number") != null ? rs.getString("receipt_number") : rs.getString("credit_note_number");
                     String detail = rs.getString("description");
                     if (rs.getString("payment_method") != null) {
@@ -130,7 +147,7 @@ public class BillingSummaryService {
         List<StatementView.Line> lines = truncated ? all.subList(all.size() - STATEMENT_LIMIT, all.size()) : all;
         long[] t = jdbc.sql("""
                 select coalesce(sum(case entry_type when 'CHARGE' then amount_ugx when 'CHARGE_REVERSAL' then -amount_ugx else 0 end), 0),
-                       coalesce(sum(case entry_type when 'PAYMENT' then amount_ugx when 'PAYMENT_REVERSAL' then -amount_ugx else 0 end), 0)
+                       coalesce(sum(case entry_type when 'PAYMENT' then amount_ugx when 'PAYMENT_REVERSAL' then -amount_ugx when 'REFUND' then -amount_ugx else 0 end), 0)
                   from billing_entries where patient_id = :id
                 """).param("id", patientId).query((rs, n) -> new long[] {rs.getLong(1), rs.getLong(2)}).single();
         events.publishEvent(new BillingEvent.DocumentViewed(actorId, "STATEMENT", patientId, patientId));
@@ -144,6 +161,7 @@ public class BillingSummaryService {
             case "CHARGE" -> "Charge";
             case "PAYMENT" -> "Payment";
             case "CHARGE_REVERSAL" -> "Charge cancelled";
+            case "REFUND" -> "Refund";
             default -> "Payment cancelled";
         };
     }

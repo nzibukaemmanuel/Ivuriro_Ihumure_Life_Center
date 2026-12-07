@@ -19,6 +19,12 @@ export class UserService {
     if (q.status) {
       params = params.set('status', q.status);
     }
+    if (q.createdFrom) {
+      params = params.set('createdFrom', q.createdFrom);
+    }
+    if (q.createdTo) {
+      params = params.set('createdTo', q.createdTo);
+    }
     return this.http.get<Page<UserAccount>>(USERS, { params });
   }
 

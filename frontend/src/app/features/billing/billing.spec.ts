@@ -278,6 +278,27 @@ describe('AccountPage', () => {
     expect(el.textContent).toContain('UGX 20,000');
   });
 
+  it('offers no refund while the patient owes money', () => {
+    const { el } = setup(['BILLING_READ', 'BILLING_WRITE']);
+    expect(el.textContent).not.toContain('Refund credit');
+  });
+
+  it('offers a refund when the patient is in credit, and posts it with a reason', () => {
+    const { fixture, http, el, button } = setup(['BILLING_READ', 'BILLING_WRITE'], { ...ACCOUNT, paidUgx: 60000, balanceUgx: -10000 });
+    expect(el.textContent).toContain('In credit');
+    expect(el.textContent).toContain('Refund credit');
+    const component = fixture.componentInstance as unknown as { refundForm: { patchValue: (v: object) => void } };
+    component.refundForm.patchValue({ amount: 4000, method: 'CASH', reason: 'Charge cancelled' });
+    button('Record refund')!.click();
+    const req = http.expectOne('/api/v1/billing/patients/p1/refunds');
+    expect(req.request.body).toEqual({ amountUgx: 4000, method: 'CASH', reference: null, reason: 'Charge cancelled' });
+    req.flush({ ...PAYMENT, id: 'e10', type: 'REFUND' });
+    http.expectOne('/api/v1/billing/patients/p1').flush({ ...ACCOUNT, paidUgx: 56000, balanceUgx: -6000 });
+    http.expectOne('/api/v1/billing/patients/p1/visits').flush([]);
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Refund of UGX 4,000 recorded');
+  });
+
   it('shows the server reason when a payment is refused', () => {
     const { fixture, http, el, button } = setup(['BILLING_READ', 'BILLING_WRITE']);
     const component = fixture.componentInstance as unknown as { paymentForm: { patchValue: (v: object) => void } };
@@ -356,6 +377,25 @@ describe('Price list and credit notes', () => {
     expect(el.textContent).toContain('UGX 8,000');
   });
 
+  it('opens the history of a price and lists each past change', () => {
+    configure(['PRICE_READ']);
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(PriceList);
+    fixture.detectChanges();
+    http.expectOne('/api/v1/billing/prices').flush([
+      { id: 'pr1', kind: 'LAB', refCode: 'HB', label: 'Haemoglobin', unitLabel: null, priceUgx: 9000, updatedAt: '2026-12-01T08:00:00Z', updatedBy: 'Amos' },
+    ]);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    (Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'History') as HTMLButtonElement).click();
+    http.expectOne('/api/v1/billing/prices/pr1/history').flush([
+      { oldUgx: 8000, newUgx: 9000, changedAt: '2026-12-01T08:00:00Z', changedBy: 'Amos' },
+    ]);
+    fixture.detectChanges();
+    expect(el.textContent).toContain('UGX 8,000 → UGX 9,000');
+    expect(el.textContent).toContain('Amos');
+  });
+
   it('shows a credit note with its number and the cancelled charge', () => {
     configure(['BILLING_READ']);
     const http = TestBed.inject(HttpTestingController);
@@ -414,7 +454,7 @@ describe('Cash-up and statement', () => {
     const req = http.expectOne((r) => r.url === '/api/v1/billing/cash-up');
     expect(req.request.params.get('date')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     req.flush({
-      date: '2026-12-07', cashUgx: 20000, mobileMoneyUgx: 10000, bankUgx: 5000, totalUgx: 35000, paymentCount: 3, reversedUgx: 7000,
+      date: '2026-12-07', cashUgx: 20000, mobileMoneyUgx: 10000, bankUgx: 5000, totalUgx: 35000, paymentCount: 3, reversedUgx: 7000, refundedUgx: 0,
       takers: [{ id: 'u1', name: 'Amos Accountant', cashUgx: 20000, mobileMoneyUgx: 10000, bankUgx: 0, totalUgx: 30000, paymentCount: 2 }],
       payments: [{ receiptNumber: 'RCT-000009', paidAt: '2026-12-07T08:00:00Z', patientNumber: 'IIL-000001', patientName: 'Grace Akello',
         method: 'CASH', reference: null, amountUgx: 20000, receivedBy: 'Amos Accountant', reversed: false }],
@@ -433,7 +473,7 @@ describe('Cash-up and statement', () => {
     const fixture = TestBed.createComponent(CashUpPage);
     fixture.detectChanges();
     http.expectOne((r) => r.url === '/api/v1/billing/cash-up').flush({
-      date: '2026-12-07', cashUgx: 0, mobileMoneyUgx: 0, bankUgx: 0, totalUgx: 0, paymentCount: 0, reversedUgx: 0, takers: [], payments: [],
+      date: '2026-12-07', cashUgx: 0, mobileMoneyUgx: 0, bankUgx: 0, totalUgx: 0, paymentCount: 0, reversedUgx: 0, refundedUgx: 0, takers: [], payments: [],
     });
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('No payments were taken');

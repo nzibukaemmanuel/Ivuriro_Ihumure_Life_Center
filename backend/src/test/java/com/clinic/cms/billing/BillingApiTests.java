@@ -213,13 +213,30 @@ class BillingApiTests {
     }
 
     @Test
-    void aChargeCannotBeReversedWhilePaymentsWouldBeLeftOverpaying() throws Exception {
+    void cancellingAPaidChargeLeavesCreditThatCanBeRefundedButNotBeyond() throws Exception {
         String big = charge(grace, 10_000);
         pay(grace, 8_000);
         charge(grace, 1_000);
-        // charged 11,000, paid 8,000, owed 3,000: removing the 10,000 charge would leave -7,000
-        send(accountant, "/api/v1/billing/entries/" + big + "/reverse", "{\"reason\":\"Mistake\"}")
-                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("REVERSAL_WOULD_CREDIT"));
+        // charged 11,000, paid 8,000; cancelling the 10,000 charge leaves charged 1,000 against 8,000 paid: credit 7,000
+        send(accountant, "/api/v1/billing/entries/" + big + "/reverse", "{\"reason\":\"Mistake\"}").andExpect(status().isCreated());
+        account(accountant, grace).andExpect(jsonPath("$.balanceUgx").value(-7_000));
+
+        String refunds = "/api/v1/billing/patients/" + grace.getId() + "/refunds";
+        send(accountant, refunds, "{\"amountUgx\":7001,\"method\":\"CASH\",\"reason\":\"Charge cancelled\"}")
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("REFUND_EXCEEDS_CREDIT"));
+        send(accountant, refunds, "{\"amountUgx\":3000,\"method\":\"MOBILE_MONEY\",\"reason\":\"Charge cancelled\"}")
+                .andExpect(status().isBadRequest());   // mobile money needs a transaction number
+        String refund = JsonPath.read(send(accountant, refunds,
+                "{\"amountUgx\":3000,\"method\":\"CASH\",\"reason\":\"Charge cancelled\"}")
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), "$.id");
+        account(accountant, grace).andExpect(jsonPath("$.balanceUgx").value(-4_000));
+
+        send(accountant, "/api/v1/billing/entries/" + refund + "/reverse", "{\"reason\":\"Undo\"}")
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CANNOT_REVERSE_A_REFUND"));
+        send(accountant, refunds, "{\"amountUgx\":4000,\"method\":\"CASH\",\"reason\":\"Rest\"}").andExpect(status().isCreated());
+        send(accountant, refunds, "{\"amountUgx\":1,\"method\":\"CASH\",\"reason\":\"Again\"}")
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("NO_CREDIT"));
+        send(admin, refunds, "{\"amountUgx\":1,\"method\":\"CASH\",\"reason\":\"x\"}").andExpect(status().isForbidden());
     }
 
     @Test

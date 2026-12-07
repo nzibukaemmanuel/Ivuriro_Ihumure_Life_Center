@@ -247,4 +247,17 @@ class PatientReadApiTests {
         assertThat(JsonPath.<String>read(log, "$.content[0].details.results")).isEqualTo("1");
         assertThat(log).doesNotContain("Akello");
     }
+
+    @Test
+    void patientsCanBeNarrowedToTheDaysTheyWereRegistered() throws Exception {
+        String today = LocalDate.now(java.time.ZoneId.of("Africa/Kampala")).toString();
+        String tomorrow = LocalDate.now(java.time.ZoneId.of("Africa/Kampala")).plusDays(1).toString();
+        String yesterday = LocalDate.now(java.time.ZoneId.of("Africa/Kampala")).minusDays(1).toString();
+
+        search("registeredFrom", today, "registeredTo", today).andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(2));
+        search("registeredFrom", tomorrow).andExpect(jsonPath("$.totalElements").value(0));
+        search("registeredTo", yesterday).andExpect(jsonPath("$.totalElements").value(0));
+        search("registeredFrom", "not-a-date").andExpect(status().isBadRequest());
+    }
 }

@@ -62,7 +62,7 @@ class SecurityConfig {
                                 "/api/v1/users/*/activate", "/api/v1/users/*/reset-password").hasAuthority("USER_WRITE")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/users/*").hasAuthority("USER_WRITE")
                         .requestMatchers(HttpMethod.POST, "/api/v1/billing/patients/*/charges",
-                                "/api/v1/billing/entries/*/reverse", "/api/v1/billing/visits/*/invoice").hasAuthority("BILLING_WRITE")
+                                "/api/v1/billing/patients/*/refunds", "/api/v1/billing/entries/*/reverse", "/api/v1/billing/visits/*/invoice").hasAuthority("BILLING_WRITE")
                         .requestMatchers(HttpMethod.POST, "/api/v1/billing/patients/*/payments")
                                 .hasAnyAuthority("BILLING_WRITE", "PAYMENT_WRITE")
                         .requestMatchers(HttpMethod.POST, "/api/v1/visits/*/assessments").hasAuthority("TRIAGE_WRITE")

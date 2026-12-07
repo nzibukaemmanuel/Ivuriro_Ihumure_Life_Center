@@ -40,4 +40,7 @@ export interface UserQuery {
   status: UserStatus | '';
   page: number;
   size: number;
+  /** Created on or after / on or before this day (yyyy-mm-dd). */
+  createdFrom?: string;
+  createdTo?: string;
 }

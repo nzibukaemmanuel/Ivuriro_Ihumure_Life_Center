@@ -1,6 +1,6 @@
 import { Page } from '../patients/patient.models';
 
-export type EntryType = 'CHARGE' | 'PAYMENT' | 'CHARGE_REVERSAL' | 'PAYMENT_REVERSAL';
+export type EntryType = 'CHARGE' | 'PAYMENT' | 'CHARGE_REVERSAL' | 'PAYMENT_REVERSAL' | 'REFUND';
 export type PaymentMethod = 'CASH' | 'MOBILE_MONEY' | 'BANK';
 
 export interface Entry {
@@ -23,7 +23,7 @@ export interface Entry {
 
 export interface CashUpTaker { id: string | null; name: string | null; cashUgx: number; mobileMoneyUgx: number; bankUgx: number; totalUgx: number; paymentCount: number }
 export interface CashUpPayment { receiptNumber: string; paidAt: string; patientNumber: string; patientName: string; method: PaymentMethod; reference: string | null; amountUgx: number; receivedBy: string | null; reversed: boolean }
-export interface CashUp { date: string; cashUgx: number; mobileMoneyUgx: number; bankUgx: number; totalUgx: number; paymentCount: number; reversedUgx: number; takers: CashUpTaker[]; payments: CashUpPayment[] }
+export interface CashUp { date: string; cashUgx: number; mobileMoneyUgx: number; bankUgx: number; totalUgx: number; paymentCount: number; reversedUgx: number; refundedUgx: number; takers: CashUpTaker[]; payments: CashUpPayment[] }
 
 export interface StatementLine { at: string; kind: string; description: string | null; number: string | null; chargeUgx: number; creditUgx: number; balanceUgx: number }
 export interface Statement { clinic: ClinicInfo; patient: PatientRef; generatedAt: string; chargedUgx: number; paidUgx: number; balanceUgx: number; lines: StatementLine[]; truncated: boolean }
@@ -40,6 +40,8 @@ export interface Price {
   updatedAt: string;
   updatedBy: string | null;
 }
+
+export interface PriceChange { oldUgx: number; newUgx: number; changedAt: string; changedBy: string | null }
 
 export const PRICE_KIND_LABELS: Record<PriceKind, string> = { CONSULTATION: 'Consultation', LAB: 'Lab test', MEDICINE: 'Medicine (per unit)' };
 
@@ -91,6 +93,7 @@ export const TYPE_LABELS: Record<EntryType, string> = {
   PAYMENT: 'Payment',
   CHARGE_REVERSAL: 'Charge reversed',
   PAYMENT_REVERSAL: 'Payment reversed',
+  REFUND: 'Refund',
 };
 
 /** Whole Uganda shillings, grouped for reading: 1250000 becomes "UGX 1,250,000". */

@@ -29,6 +29,12 @@ export class PatientService {
     if (q.search.trim()) {
       params = params.set('search', q.search.trim());
     }
+    if (q.registeredFrom) {
+      params = params.set('registeredFrom', q.registeredFrom);
+    }
+    if (q.registeredTo) {
+      params = params.set('registeredTo', q.registeredTo);
+    }
     return this.http.get<Page<PatientSummary>>(BASE, { params });
   }
 

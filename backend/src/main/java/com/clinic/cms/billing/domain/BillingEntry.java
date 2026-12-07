@@ -110,6 +110,12 @@ public class BillingEntry {
         return new BillingEntry(patientId, EntryType.PAYMENT, amountUgx, null, method, ref, null, actorId);
     }
 
+    /** Money handed back to the patient out of credit; {@code reason} says why. */
+    public static BillingEntry refund(UUID patientId, long amountUgx, PaymentMethod method, String reference, String reason, UUID actorId) {
+        String ref = reference == null || reference.isBlank() ? null : reference.trim();
+        return new BillingEntry(patientId, EntryType.REFUND, amountUgx, reason.trim(), method, ref, null, actorId);
+    }
+
     /** Undoes {@code original} in full: same patient, same amount, opposite effect, with the reason kept. */
     public static BillingEntry reversalOf(BillingEntry original, String reason, UUID actorId) {
         return new BillingEntry(original.patientId, original.entryType.reversalType(), original.amountUgx,

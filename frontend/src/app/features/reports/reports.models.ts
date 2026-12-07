@@ -7,4 +7,7 @@ export interface Report {
   pharmacy: { prescriptions: number; itemsDispensed: number };
   money: { chargedUgx: number; paidUgx: number; cashUgx: number; mobileMoneyUgx: number; bankUgx: number; outstandingUgx: number };
   stock: { lowStock: number; expiringWithin30Days: number; expired: number };
+  doctors: ReportDoctor[];
 }
+
+export interface ReportDoctor { id: string; name: string; patientsSeen: number; consultationsCompleted: number; labTestsOrdered: number; prescriptionsWritten: number }

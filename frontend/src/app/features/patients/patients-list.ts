@@ -25,6 +25,8 @@ export class PatientsList {
 
   protected readonly search = new FormControl('', { nonNullable: true });
   protected readonly status = signal<PatientStatus>('ACTIVE');
+  protected readonly registeredFrom = signal('');
+  protected readonly registeredTo = signal('');
   protected readonly page = signal(0);
   protected readonly result = signal<Page<PatientSummary> | null>(null);
   protected readonly loading = signal(false);
@@ -44,6 +46,12 @@ export class PatientsList {
 
   protected setStatus(value: string): void {
     this.status.set(value === 'ARCHIVED' ? 'ARCHIVED' : 'ACTIVE');
+    this.page.set(0);
+    this.load();
+  }
+
+  protected setRange(which: 'from' | 'to', value: string): void {
+    (which === 'from' ? this.registeredFrom : this.registeredTo).set(value);
     this.page.set(0);
     this.load();
   }
@@ -69,6 +77,8 @@ export class PatientsList {
       status: this.status(),
       page: this.page(),
       size: PAGE_SIZE,
+      registeredFrom: this.registeredFrom() || undefined,
+      registeredTo: this.registeredTo() || undefined,
     };
     this.loading.set(true);
     this.error.set(null);

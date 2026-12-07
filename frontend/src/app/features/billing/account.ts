@@ -53,6 +53,8 @@ export class AccountPage {
   });
   protected readonly paymentCount = computed(() => (this.account()?.entries ?? []).filter((e) => e.type === 'PAYMENT' && !e.reversed).length);
   protected readonly owes = computed(() => (this.account()?.balanceUgx ?? 0) > 0);
+  /** What the patient has paid beyond what they owe (a cancelled charge that was already paid); it can be refunded. */
+  protected readonly credit = computed(() => Math.max(0, -(this.account()?.balanceUgx ?? 0)));
 
   protected readonly methods: { value: PaymentMethod; label: string }[] = (Object.keys(METHOD_LABELS) as PaymentMethod[]).map(
     (value) => ({ value, label: METHOD_LABELS[value] }),
@@ -71,6 +73,12 @@ export class AccountPage {
     amount: new FormControl<number | null>(null, this.amountRules),
     method: new FormControl<PaymentMethod>('CASH', { nonNullable: true }),
     reference: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(60)] }),
+  });
+  protected readonly refundForm = new FormGroup({
+    amount: new FormControl<number | null>(null, this.amountRules),
+    method: new FormControl<PaymentMethod>('CASH', { nonNullable: true }),
+    reference: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(60)] }),
+    reason: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(200)] }),
   });
   protected readonly reason = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(200)] });
 
@@ -148,7 +156,7 @@ export class AccountPage {
   }
 
   protected canReverse(e: Entry): boolean {
-    return this.canWrite() && !e.reversed && e.type !== 'CHARGE_REVERSAL' && e.type !== 'PAYMENT_REVERSAL';
+    return this.canWrite() && !e.reversed && e.type !== 'CHARGE_REVERSAL' && e.type !== 'PAYMENT_REVERSAL' && e.type !== 'REFUND';
   }
 
   protected payInFull(): void {
@@ -181,6 +189,27 @@ export class AccountPage {
       this.billing.recordPayment(this.id(), amount, method, reference.trim() || null),
       `Payment of ${ugx(amount)} recorded.`,
       () => this.paymentForm.reset({ amount: null, method: 'CASH', reference: '' }),
+    );
+  }
+
+  protected refundAll(): void {
+    this.refundForm.controls.amount.setValue(this.credit() > 0 ? this.credit() : null);
+  }
+
+  protected recordRefund(): void {
+    const { amount, method, reference, reason } = this.refundForm.getRawValue();
+    if (this.refundForm.invalid || amount === null) {
+      this.refundForm.markAllAsTouched();
+      return;
+    }
+    if (method !== 'CASH' && !reference.trim()) {
+      this.refundForm.controls.reference.markAsTouched();
+      return;
+    }
+    this.run(
+      this.billing.refund(this.id(), amount, method, reference.trim() || null, reason.trim()),
+      `Refund of ${ugx(amount)} recorded.`,
+      () => this.refundForm.reset({ amount: null, method: 'CASH', reference: '', reason: '' }),
     );
   }
 

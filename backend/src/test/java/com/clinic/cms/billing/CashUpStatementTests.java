@@ -122,6 +122,20 @@ class CashUpStatementTests {
     }
 
     @Test
+    void refundsComeOffTheDaysCashAndShowOnTheStatement() throws Exception {
+        String big = charge(40_000);
+        pay(accountant, 30_000, "CASH", null);
+        send(accountant, "/entries/" + big + "/reverse", "{\"reason\":\"Entered by mistake\"}").andExpect(status().isCreated());
+        send(accountant, "/patients/" + grace.getId() + "/refunds", "{\"amountUgx\":12000,\"method\":\"CASH\",\"reason\":\"Charge cancelled\"}")
+                .andExpect(status().isCreated());
+
+        read(admin, "/cash-up?date=" + today()).andExpect(jsonPath("$.cashUgx").value(18_000))
+                .andExpect(jsonPath("$.totalUgx").value(18_000)).andExpect(jsonPath("$.refundedUgx").value(12_000));
+        read(accountant, "/patients/" + grace.getId() + "/statement").andExpect(jsonPath("$.balanceUgx").value(-18_000))
+                .andExpect(jsonPath("$.lines[3].kind").value("Refund")).andExpect(jsonPath("$.lines[3].balanceUgx").value(-18_000));
+    }
+
+    @Test
     void anotherDayIsEmptyAndTheDateIsRequiredAndOnlyBillingReadersMayLook() throws Exception {
         charge(10_000);
         pay(accountant, 4_000, "CASH", null);

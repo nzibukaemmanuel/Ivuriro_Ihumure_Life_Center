@@ -5,7 +5,9 @@ public enum EntryType {
     CHARGE,
     PAYMENT,
     CHARGE_REVERSAL,
-    PAYMENT_REVERSAL;
+    PAYMENT_REVERSAL,
+    /** Money handed back to the patient out of credit. It cannot be reversed. */
+    REFUND;
 
     public boolean isReversal() {
         return this == CHARGE_REVERSAL || this == PAYMENT_REVERSAL;

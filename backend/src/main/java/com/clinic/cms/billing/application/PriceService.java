@@ -56,9 +56,28 @@ public class PriceService {
         long before = old.orElseThrow(() -> new NotFoundException("Price not found"))[0];
         jdbc.sql("update service_prices set price_ugx = :p, updated_at = now(), updated_by = :by where id = :id")
                 .param("p", priceUgx).param("by", actorId).param("id", priceId).update();
+        jdbc.sql("insert into price_changes (price_id, old_ugx, new_ugx, changed_by) values (:id, :old, :new, :by)")
+                .param("id", priceId).param("old", before).param("new", priceUgx).param("by", actorId).update();
         PriceView view = list().stream().filter(v -> v.id().equals(priceId)).findFirst().orElseThrow();
         events.publishEvent(new BillingEvent.PriceChanged(actorId, priceId, view.kind(), view.refCode(), before, priceUgx));
         return view;
+    }
+
+    /** Past changes to one price, newest first. */
+    @Transactional
+    public List<PriceChangeView> history(UUID priceId) {
+        Integer exists = jdbc.sql("select count(*) from service_prices where id = :id").param("id", priceId).query(Integer.class).single();
+        if (exists == 0) {
+            throw new NotFoundException("Price not found");
+        }
+        Map<UUID, String> names = new java.util.HashMap<>();
+        return jdbc.sql("select old_ugx, new_ugx, changed_at, changed_by from price_changes where price_id = :id order by changed_at desc, id limit 100")
+                .param("id", priceId).query((rs, n) -> {
+                    UUID by = rs.getObject("changed_by", UUID.class);
+                    String name = by == null ? null : names.computeIfAbsent(by, id -> staff.find(id).map(StaffMember::fullName).orElse(""));
+                    return new PriceChangeView(rs.getLong("old_ugx"), rs.getLong("new_ugx"), rs.getTimestamp("changed_at").toInstant(),
+                            name == null || name.isEmpty() ? null : name);
+                }).list();
     }
 
     /** The current price, or empty when there is none or it is zero (a zero price means "do not charge automatically"). */

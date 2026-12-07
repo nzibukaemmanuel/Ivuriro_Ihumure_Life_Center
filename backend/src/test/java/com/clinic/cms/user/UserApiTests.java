@@ -282,4 +282,16 @@ class UserApiTests {
                 .andExpect(jsonPath("$[?(@.code=='ADMINISTRATOR')].permissions[0]").isNotEmpty())
                 .andExpect(jsonPath("$[?(@.code=='NURSE')].permissions[?(@=='USER_WRITE')]").isEmpty());
     }
+
+    @Test
+    void staffCanBeNarrowedToTheDaysTheirAccountWasCreated() throws Exception {
+        createUser("dated@clinic.test", "NURSE");
+        String today = java.time.LocalDate.now(java.time.ZoneId.of("Africa/Kampala")).toString();
+        String tomorrow = java.time.LocalDate.now(java.time.ZoneId.of("Africa/Kampala")).plusDays(1).toString();
+
+        mvc.perform(get("/api/v1/users").header(HttpHeaders.AUTHORIZATION, adminAuth).param("createdFrom", today).param("createdTo", today)
+                .param("search", "dated@")).andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1));
+        mvc.perform(get("/api/v1/users").header(HttpHeaders.AUTHORIZATION, adminAuth).param("createdFrom", tomorrow)
+                .param("search", "dated@")).andExpect(jsonPath("$.totalElements").value(0));
+    }
 }

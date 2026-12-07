@@ -100,6 +100,12 @@ class BillingController {
         return prices.list();
     }
 
+    @GetMapping("/prices/{priceId}/history")
+    @PreAuthorize("hasAuthority('PRICE_READ')")
+    List<com.clinic.cms.billing.application.PriceChangeView> priceHistory(@PathVariable UUID priceId) {
+        return prices.history(priceId);
+    }
+
     @PutMapping("/prices/{priceId}")
     @PreAuthorize("hasAuthority('PRICE_WRITE')")
     PriceView setPrice(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID priceId, @Valid @RequestBody PriceRequest body) {
@@ -123,6 +129,14 @@ class BillingController {
     ResponseEntity<EntryView> pay(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID patientId,
                                   @Valid @RequestBody PaymentRequest body) {
         EntryView created = service.recordPayment(actor(jwt), patientId, body.amountUgx(), body.method(), body.reference());
+        return ResponseEntity.created(URI.create("/api/v1/billing/patients/" + patientId)).body(created);
+    }
+
+    @PostMapping("/patients/{patientId}/refunds")
+    @PreAuthorize("hasAuthority('BILLING_WRITE')")
+    ResponseEntity<EntryView> refund(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID patientId,
+                                     @Valid @RequestBody RefundRequest body) {
+        EntryView created = service.refund(actor(jwt), patientId, body.amountUgx(), body.method(), body.reference(), body.reason());
         return ResponseEntity.created(URI.create("/api/v1/billing/patients/" + patientId)).body(created);
     }
 

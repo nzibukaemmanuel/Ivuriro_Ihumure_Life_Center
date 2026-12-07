@@ -38,8 +38,10 @@ class UserController {
     PageResponse<UserView> list(@RequestParam(required = false) String search,
                                 @RequestParam(required = false) UserStatus status,
                                 @RequestParam(required = false) String role,
+                                @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate createdFrom,
+                                @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate createdTo,
                                 @PageableDefault(size = 20, sort = "fullName") Pageable pageable) {
-        return PageResponse.from(service.search(new UserSearch(search, status, role), pageable));
+        return PageResponse.from(service.search(new UserSearch(search, status, role, createdFrom, createdTo), pageable));
     }
 
     @GetMapping("/{id}")

@@ -25,6 +25,7 @@
     <div class="total"><small>Mobile money</small><strong>{{ ugx(r.mobileMoneyUgx) }}</strong></div>
     <div class="total"><small>Bank</small><strong>{{ ugx(r.bankUgx) }}</strong></div>
     @if (r.reversedUgx > 0) { <div class="total owing"><small>Reversed (not counted)</small><strong>{{ ugx(r.reversedUgx) }}</strong></div> }
+    @if (r.refundedUgx > 0) { <div class="total owing"><small>Refunded (already taken off)</small><strong>{{ ugx(r.refundedUgx) }}</strong></div> }
   </div>
 
   @if (isEmpty()) {

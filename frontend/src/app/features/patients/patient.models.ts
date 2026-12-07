@@ -114,4 +114,7 @@ export interface PatientQuery {
   status: PatientStatus;
   page: number;
   size: number;
+  /** Registered on or after / on or before this day (yyyy-mm-dd). */
+  registeredFrom?: string;
+  registeredTo?: string;
 }

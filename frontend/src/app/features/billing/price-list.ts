@@ -6,7 +6,7 @@ import { ExportFormat, downloadTable, exportName } from '../../shared/export';
 import { stamp } from '../../shared/csv';
 import { EMPTY_FILTER, ListFilter, ListFilterValue, filterRows } from '../../shared/ui/list-filter';
 import { describeError } from '../patients/patient.service';
-import { PRICE_KIND_LABELS, Price, ugx } from './billing.models';
+import { PRICE_KIND_LABELS, Price, PriceChange, ugx } from './billing.models';
 import { BillingService } from './billing.service';
 
 /**
@@ -29,6 +29,9 @@ export class PriceList {
   protected readonly kind = signal<'ALL' | Price['kind']>('ALL');
   /** Prices typed but not yet saved, by price id. */
   protected readonly drafts = signal<Record<string, string>>({});
+  /** The item whose past changes are open, and what was loaded for it. */
+  protected readonly historyOf = signal<string | null>(null);
+  protected readonly history = signal<PriceChange[] | null>(null);
   protected readonly savingId = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly notice = signal<string | null>(null);
@@ -89,6 +92,22 @@ export class PriceList {
       error: (e: unknown) => {
         this.savingId.set(null);
         this.error.set(describeError(e, 'Could not save this price.'));
+      },
+    });
+  }
+
+  protected toggleHistory(p: Price): void {
+    if (this.historyOf() === p.id) {
+      this.historyOf.set(null);
+      return;
+    }
+    this.historyOf.set(p.id);
+    this.history.set(null);
+    this.billing.priceHistory(p.id).subscribe({
+      next: (rows) => this.history.set(rows),
+      error: (e: unknown) => {
+        this.historyOf.set(null);
+        this.error.set(describeError(e, 'Could not load the history.'));
       },
     });
   }

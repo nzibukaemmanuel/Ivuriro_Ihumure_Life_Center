@@ -16,6 +16,7 @@ const REPORT: Report = {
   pharmacy: { prescriptions: 6, itemsDispensed: 8 },
   money: { chargedUgx: 250000, paidUgx: 180000, cashUgx: 100000, mobileMoneyUgx: 80000, bankUgx: 0, outstandingUgx: 70000 },
   stock: { lowStock: 2, expiringWithin30Days: 1, expired: 0 },
+  doctors: [{ id: 'd1', name: 'Dr Okello', patientsSeen: 5, consultationsCompleted: 4, labTestsOrdered: 3, prescriptionsWritten: 2 }],
 };
 
 describe('ReportsPage', () => {

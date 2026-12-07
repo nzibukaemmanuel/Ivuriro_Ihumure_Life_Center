@@ -40,8 +40,10 @@ class PatientController {
     PageResponse<PatientSummary> search(@AuthenticationPrincipal Jwt jwt,
                                         @RequestParam(required = false) String search,
                                         @RequestParam(required = false) PatientStatus status,
+                                        @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate registeredFrom,
+                                        @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate registeredTo,
                                         @PageableDefault(size = 20, sort = {"lastName", "firstName"}) Pageable pageable) {
-        return PageResponse.from(queries.search(actor(jwt), new PatientSearch(search, status), pageable));
+        return PageResponse.from(queries.search(actor(jwt), new PatientSearch(search, status, registeredFrom, registeredTo), pageable));
     }
 
     @GetMapping("/{id}")

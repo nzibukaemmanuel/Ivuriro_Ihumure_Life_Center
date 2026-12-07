@@ -12,6 +12,9 @@ public sealed interface BillingEvent {
     record PaymentRecorded(UUID actorId, UUID entryId, UUID patientId, long amountUgx, PaymentMethod method)
             implements BillingEvent { }
 
+    record RefundRecorded(UUID actorId, UUID entryId, UUID patientId, long amountUgx, PaymentMethod method)
+            implements BillingEvent { }
+
     record Reversed(UUID actorId, UUID entryId, UUID originalId, UUID patientId, EntryType type, long amountUgx)
             implements BillingEvent { }
 

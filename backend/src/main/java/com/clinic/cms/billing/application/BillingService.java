@@ -95,6 +95,29 @@ public class BillingService {
         return toView(saved, false, Map.of());
     }
 
+    /** Hands back money out of the patient's credit (what they paid beyond what they owe). Never more than the credit. */
+    @Transactional
+    public EntryView refund(UUID actorId, UUID patientId, long amountUgx, PaymentMethod method, String reference, String reason) {
+        requireAmount(amountUgx);
+        requireText("reason", reason);
+        if (NEEDS_REFERENCE.contains(method) && (reference == null || reference.isBlank())) {
+            throw new FieldValidationException(List.of(new FieldViolation("reference",
+                    "Enter the transaction or slip number for a mobile money or bank refund")));
+        }
+        lockPatient(patientId);
+        long credit = -balanceOf(patientId);
+        if (credit <= 0) {
+            throw new BusinessRuleException("NO_CREDIT", "This patient has no credit to refund");
+        }
+        if (amountUgx > credit) {
+            throw new BusinessRuleException("REFUND_EXCEEDS_CREDIT",
+                    "The patient only has UGX " + credit + " in credit. Refund that amount or less");
+        }
+        BillingEntry saved = entries.saveAndFlush(BillingEntry.refund(patientId, amountUgx, method, reference, reason, actorId));
+        events.publishEvent(new BillingEvent.RefundRecorded(actorId, saved.getId(), patientId, amountUgx, method));
+        return toView(saved, false, Map.of());
+    }
+
     /** Undoes a charge or a payment in full. The original stays in the history, marked as reversed. */
     @Transactional
     public EntryView reverse(UUID actorId, UUID entryId, String reason) {
@@ -108,10 +131,11 @@ public class BillingService {
         if (entries.existsByReversesId(entryId)) {
             throw new BusinessRuleException("ALREADY_REVERSED", "This entry has already been reversed");
         }
-        if (original.getEntryType() == EntryType.CHARGE && balanceOf(original.getPatientId()) - original.getAmountUgx() < 0) {
-            throw new BusinessRuleException("REVERSAL_WOULD_CREDIT",
-                    "Payments already cover more than would remain. Reverse the payment first");
+        if (original.getEntryType() == EntryType.REFUND) {
+            throw new BusinessRuleException("CANNOT_REVERSE_A_REFUND",
+                    "A refund cannot be undone. Record a payment if the money came back");
         }
+        // Cancelling a charge that was already paid leaves the patient with credit; it can be refunded.
         BillingEntry saved = entries.saveAndFlush(BillingEntry.reversalOf(original, reason, actorId));
         events.publishEvent(new BillingEvent.Reversed(actorId, saved.getId(), entryId, original.getPatientId(),
                 saved.getEntryType(), saved.getAmountUgx()));
@@ -142,7 +166,7 @@ public class BillingService {
         PatientBrief p = patients.find(e.getPatientId()).orElseThrow(() -> new NotFoundException("Patient not found"));
         long balanceAfter = jdbc.sql("""
                 select coalesce(sum(case entry_type when 'CHARGE' then amount_ugx when 'CHARGE_REVERSAL' then -amount_ugx
-                                                    when 'PAYMENT' then -amount_ugx when 'PAYMENT_REVERSAL' then amount_ugx end), 0)
+                                                    when 'PAYMENT' then -amount_ugx when 'PAYMENT_REVERSAL' then amount_ugx when 'REFUND' then amount_ugx end), 0)
                   from billing_entries
                  where patient_id = :patient
                    and (recorded_at < :at or (recorded_at = :at and id <= :id))
@@ -267,7 +291,7 @@ public class BillingService {
         String owing = """
                 select patient_id,
                        sum(case entry_type when 'CHARGE' then amount_ugx when 'CHARGE_REVERSAL' then -amount_ugx else 0 end) as charged,
-                       sum(case entry_type when 'PAYMENT' then amount_ugx when 'PAYMENT_REVERSAL' then -amount_ugx else 0 end) as paid,
+                       sum(case entry_type when 'PAYMENT' then amount_ugx when 'PAYMENT_REVERSAL' then -amount_ugx when 'REFUND' then -amount_ugx else 0 end) as paid,
                        min(recorded_at) filter (where entry_type = 'CHARGE') as oldest_charge,
                        max(recorded_at) filter (where entry_type = 'PAYMENT') as last_payment
                   from billing_entries group by patient_id
@@ -314,7 +338,7 @@ public class BillingService {
     private long[] totals(UUID patientId) {
         return jdbc.sql("""
                 select coalesce(sum(case entry_type when 'CHARGE' then amount_ugx when 'CHARGE_REVERSAL' then -amount_ugx else 0 end), 0),
-                       coalesce(sum(case entry_type when 'PAYMENT' then amount_ugx when 'PAYMENT_REVERSAL' then -amount_ugx else 0 end), 0)
+                       coalesce(sum(case entry_type when 'PAYMENT' then amount_ugx when 'PAYMENT_REVERSAL' then -amount_ugx when 'REFUND' then -amount_ugx else 0 end), 0)
                   from billing_entries where patient_id = :id
                 """).param("id", patientId)
                 .query((rs, n) -> new long[] {rs.getLong(1), rs.getLong(2)}).single();

@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Account, CashUp, CreditNote, Statement, Debtors, Entry, Invoice, PaymentMethod, Price, Receipt, VisitOption } from './billing.models';
+import { Account, CashUp, CreditNote, Statement, Debtors, Entry, Invoice, PaymentMethod, Price, PriceChange, Receipt, VisitOption } from './billing.models';
 
 const BILLING = '/api/v1/billing';
 
@@ -57,6 +57,14 @@ export class BillingService {
 
   issueInvoice(visitId: string): Observable<Invoice> {
     return this.http.post<Invoice>(`${BILLING}/visits/${visitId}/invoice`, {});
+  }
+
+  priceHistory(priceId: string): Observable<PriceChange[]> {
+    return this.http.get<PriceChange[]>(`${BILLING}/prices/${priceId}/history`);
+  }
+
+  refund(patientId: string, amountUgx: number, method: PaymentMethod, reference: string | null, reason: string): Observable<Entry> {
+    return this.http.post<Entry>(`${BILLING}/patients/${patientId}/refunds`, { amountUgx, method, reference, reason });
   }
 
   recordPayment(patientId: string, amountUgx: number, method: PaymentMethod, reference: string | null): Observable<Entry> {

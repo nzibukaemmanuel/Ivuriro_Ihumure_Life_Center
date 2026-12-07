@@ -28,6 +28,8 @@ export class UsersList {
 
   protected readonly search = new FormControl('', { nonNullable: true });
   protected readonly status = signal<UserStatus | ''>('');
+  protected readonly from = signal('');
+  protected readonly to = signal('');
   protected readonly page = signal(0);
   protected readonly result = signal<Page<UserAccount> | null>(null);
   protected readonly roles = signal<Role[]>([]);
@@ -54,7 +56,7 @@ export class UsersList {
   protected load(): void {
     this.loading.set(true);
     this.error.set(null);
-    this.users.list({ search: this.search.value, status: this.status(), page: this.page(), size: PAGE_SIZE }).subscribe({
+    this.users.list({ search: this.search.value, status: this.status(), page: this.page(), size: PAGE_SIZE, createdFrom: this.from() || undefined, createdTo: this.to() || undefined }).subscribe({
       next: (p) => {
         this.result.set(p);
         this.loading.set(false);
@@ -68,6 +70,12 @@ export class UsersList {
 
   protected setStatus(value: string): void {
     this.status.set(value as UserStatus | '');
+    this.page.set(0);
+    this.load();
+  }
+
+  protected setRange(which: 'from' | 'to', value: string): void {
+    (which === 'from' ? this.from : this.to).set(value);
     this.page.set(0);
     this.load();
   }
