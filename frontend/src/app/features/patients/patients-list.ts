@@ -1,4 +1,5 @@
 import { PAGE_SIZE } from '../../core/paging';
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -14,7 +15,7 @@ import { PatientService, describeError } from './patient.service';
 
 @Component({
   selector: 'app-patients-list',
-  imports: [ReactiveFormsModule, RouterLink, Avatar, StatusPill, RowMenu],
+  imports: [ReactiveFormsModule, DatePipe, RouterLink, Avatar, StatusPill, RowMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './patients-list.html',
   styleUrls: ['./patients.scss', './patients-list.scss'],

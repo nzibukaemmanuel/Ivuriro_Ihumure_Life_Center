@@ -19,7 +19,7 @@ export function configure(permissions: string[]): void {
 
 export const SUMMARY: PatientSummary = {
   id: 'p1', patientNumber: 'IIL-000001', firstName: 'Grace', lastName: 'Akello', sex: 'FEMALE',
-  dateOfBirth: '1990-05-17', ageYears: 36, phone: '+256700123456', district: 'Gulu', status: 'ACTIVE',
+  dateOfBirth: '1990-05-17', ageYears: 36, phone: '+256700123456', district: 'Gulu', status: 'ACTIVE', registeredAt: '2026-12-01T08:00:00Z',
 };
 
 export const PATIENT: Patient = {

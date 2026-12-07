@@ -25,6 +25,8 @@ export interface PatientSummary {
   phone: string | null;
   district: string | null;
   status: PatientStatus;
+  /** When the patient was registered. */
+  registeredAt?: string;
 }
 
 /** The editable fields, as the form and the API both use them. */

@@ -66,7 +66,7 @@ Rules (409): `STAFF_NATIONAL_ID_TAKEN`, `STAFF_LICENSE_TAKEN`, `SELF_DEACTIVATIO
 |---|---|---|
 | POST /patients | PATIENT_WRITE | Register a patient. 201 with `Location`. |
 | PUT /patients/{id} | PATIENT_WRITE | Replace the details. Body must carry the `version` last seen. |
-| GET /patients | PATIENT_READ | Search and list (paged). Query: `search`, `status` (ACTIVE default, or ARCHIVED), `registeredFrom` and `registeredTo` (yyyy-MM-dd, clinic time, both ends included), `page`, `size` (max 100, default 20), `sort` (lastName, firstName, patientNumber, createdAt, dateOfBirth; default lastName then firstName). |
+| GET /patients | PATIENT_READ | Search and list (paged). Query: `search`, `status` (ACTIVE default, or ARCHIVED), `registeredFrom` and `registeredTo` (yyyy-MM-dd, clinic time, both ends included), `page`, `size` (max 100, default 20), `sort` (lastName, firstName, patientNumber, createdAt, dateOfBirth; default lastName then firstName). Each row includes `registeredAt`. |
 | GET /patients/{id} | PATIENT_READ | Full record. Archived patients can be opened. |
 | POST /patients/{id}/archive | PATIENT_ARCHIVE | Archive with a required `reason` (up to 300 characters, kept on the record, for example "Duplicate of IIL-000012"). 409 `PATIENT_ALREADY_ARCHIVED`. |
 | POST /patients/{id}/restore | PATIENT_ARCHIVE | Bring an archived patient back. 409 `PATIENT_NOT_ARCHIVED`. |

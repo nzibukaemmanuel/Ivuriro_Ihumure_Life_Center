@@ -154,6 +154,7 @@ class PatientReadApiTests {
         search().andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(2))
                 .andExpect(jsonPath("$.content[0].lastName").value("Akello"))
+                .andExpect(jsonPath("$.content[0].registeredAt").isNotEmpty())
                 .andExpect(jsonPath("$.content[1].lastName").value("Mugisha"));
     }
 

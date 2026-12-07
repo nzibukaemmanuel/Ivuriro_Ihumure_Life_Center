@@ -28,6 +28,7 @@ describe('PatientsList', () => {
     expect(rows[0].textContent).toContain('Grace Akello');
     expect(rows[0].textContent).toContain('IIL-000001');
     expect(rows[0].textContent).toContain('36 yrs');
+    expect(rows[0].textContent).toContain('1 Dec 2026');
     expect(rows[1].textContent).toContain('—'); // missing phone
     expect(el.querySelector('a.who')?.getAttribute('href')).toBe('/patients/p1');
     expect(el.textContent).toContain('Showing 1–2 of 2');
