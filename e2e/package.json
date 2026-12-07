@@ -1,0 +1,15 @@
+{
+  "name": "clinic-e2e",
+  "private": true,
+  "description": "Browser end-to-end tests: real browser, real API, real database, throwaway data.",
+  "scripts": {
+    "stack:up": "docker compose -p clinic-e2e up -d --build --wait",
+    "stack:down": "docker compose -p clinic-e2e down -v",
+    "test": "playwright test",
+    "all": "npm run stack:down && npm run stack:up && playwright test; npm run stack:down"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@types/node": "^22.0.0"
+  }
+}
