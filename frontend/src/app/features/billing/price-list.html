@@ -21,7 +21,17 @@
         @for (k of kinds; track k[0]) { <option [value]="k[0]">{{ k[1] }}</option> }
       </select>
     </label>
+    <label class="inline-field">
+      <input type="checkbox" [checked]="onlyUnconfirmed()" (change)="onlyUnconfirmed.set($any($event.target).checked)" />
+      Starting defaults only
+    </label>
   </div>
+  @if (!loading() && unconfirmed() > 0) {
+    <p class="banner" role="status">
+      {{ unconfirmed() }} of {{ prices().length }} prices are still the starting default, not the clinic's real price.
+      @if (canEdit()) { Type the real price and press Save. If the default is already right, press Confirm. }
+    </p>
+  }
   <app-list-filter [exportable]="true" (exported)="exportRows($event)" placeholder="Item name or code" [dates]="true" dateLabel="Last changed" (changed)="filter.set($event)" />
   @if (loading()) {
     <p class="empty">Loading…</p>
@@ -49,7 +59,7 @@
               <td>{{ p.updatedBy ? (p.updatedAt | date: 'd MMM y') + ' · ' + p.updatedBy : 'Default' }}</td>
               <td class="actions">
                 @if (canEdit()) {
-                  <button type="button" class="btn small primary" [disabled]="!changed(p) || savingId() === p.id" (click)="save(p)">Save</button>
+                  <button type="button" class="btn small primary" [disabled]="!changed(p) || savingId() === p.id" (click)="save(p)">{{ saveLabel(p) }}</button>
                 }
                 <button type="button" class="btn small" [attr.aria-expanded]="historyOf() === p.id" (click)="toggleHistory(p)">History</button>
               </td>

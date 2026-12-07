@@ -363,6 +363,31 @@ describe('Price list and credit notes', () => {
     expect(el.textContent).toContain('now UGX 20,000');
   });
 
+  it('counts the starting defaults, lets the accountant confirm one as it stands, and can show only those', () => {
+    configure(['PRICE_READ', 'PRICE_WRITE']);
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(PriceList);
+    fixture.detectChanges();
+    const row = { id: 'pr1', kind: 'LAB', refCode: 'HB', label: 'Haemoglobin', unitLabel: null, priceUgx: 8000, updatedAt: '2026-12-01T08:00:00Z', updatedBy: null };
+    const set = { id: 'pr2', kind: 'LAB', refCode: 'RBS', label: 'Random blood sugar', unitLabel: null, priceUgx: 6000, updatedAt: '2026-12-02T08:00:00Z', updatedBy: 'Amos' };
+    http.expectOne('/api/v1/billing/prices').flush([row, set]);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('1 of 2 prices are still the starting default');
+    const box = el.querySelector('input[type=checkbox]') as HTMLInputElement;
+    box.checked = true;
+    box.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Haemoglobin');
+    expect(el.textContent).not.toContain('Random blood sugar');
+    (Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Confirm') as HTMLButtonElement).click();
+    const req = http.expectOne('/api/v1/billing/prices/pr1');
+    expect(req.request.body).toEqual({ priceUgx: 8000 });
+    req.flush({ ...row, updatedBy: 'Amos' });
+    fixture.detectChanges();
+    expect(el.textContent).not.toContain('still the starting default');
+  });
+
   it('shows prices read-only to someone who may not change them and refuses a non-number', () => {
     configure(['PRICE_READ']);
     const http = TestBed.inject(HttpTestingController);

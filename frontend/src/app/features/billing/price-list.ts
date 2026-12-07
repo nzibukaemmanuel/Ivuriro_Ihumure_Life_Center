@@ -41,9 +41,15 @@ export class PriceList {
   protected readonly kinds = Object.entries(PRICE_KIND_LABELS) as [Price['kind'], string][];
   protected readonly kindLabel = (k: Price['kind']) => PRICE_KIND_LABELS[k];
 
+  /** Only the prices nobody has set yet (still the starting default). */
+  protected readonly onlyUnconfirmed = signal(false);
+  /** How many prices still carry the starting default and so need the clinic's real figure. */
+  protected readonly unconfirmed = computed(() => this.prices().filter((p) => !p.updatedBy).length);
+
   protected readonly shown = computed(() => {
     const k = this.kind();
-    const rows = this.prices().filter((p) => k === 'ALL' || p.kind === k);
+    const open = this.onlyUnconfirmed();
+    const rows = this.prices().filter((p) => (k === 'ALL' || p.kind === k) && (!open || !p.updatedBy));
     return filterRows(rows, this.filter(), (p) => `${p.label} ${p.refCode} ${PRICE_KIND_LABELS[p.kind]}`, (p) => p.updatedAt);
   });
 
@@ -68,8 +74,13 @@ export class PriceList {
     this.drafts.update((d) => ({ ...d, [p.id]: value }));
   }
 
+  /** A price can be saved when it was edited, or confirmed as it stands when it is still the starting default. */
   protected changed(p: Price): boolean {
-    return this.draftOf(p).trim() !== String(p.priceUgx);
+    return this.draftOf(p).trim() !== String(p.priceUgx) || !p.updatedBy;
+  }
+
+  protected saveLabel(p: Price): string {
+    return this.draftOf(p).trim() === String(p.priceUgx) && !p.updatedBy ? 'Confirm' : 'Save';
   }
 
   protected save(p: Price): void {
