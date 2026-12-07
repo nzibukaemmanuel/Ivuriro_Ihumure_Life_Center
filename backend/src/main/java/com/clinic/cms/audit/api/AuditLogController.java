@@ -1,6 +1,7 @@
 package com.clinic.cms.audit.api;
 
 import com.clinic.cms.audit.application.AuditFilter;
+import com.clinic.cms.audit.application.AuditFilterOptions;
 import com.clinic.cms.audit.application.AuditLogView;
 import com.clinic.cms.audit.application.AuditQueryService;
 import com.clinic.cms.common.api.PageResponse;
@@ -40,5 +41,11 @@ class AuditLogController {
             @PageableDefault(size = 50, sort = "occurredAt", direction = Sort.Direction.DESC) Pageable pageable) {
         AuditFilter filter = new AuditFilter(actorId, action, entityType, entityId, from, to);
         return PageResponse.from(service.search(filter, pageable, UUID.fromString(jwt.getSubject())));
+    }
+
+    @GetMapping("/filters")
+    @PreAuthorize("hasAuthority('AUDIT_READ')")
+    AuditFilterOptions filters() {
+        return service.options();
     }
 }

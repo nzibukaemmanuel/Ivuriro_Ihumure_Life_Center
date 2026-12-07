@@ -42,6 +42,7 @@ export const routes: Routes = [
       { path: 'visits', title: 'Clinic queue', canActivate: [permissionGuard('CLINICAL_READ')], loadComponent: () => import('./features/clinical/visits-queue').then((m) => m.VisitsQueue) },
       { path: 'visits/:id', title: 'Visit', canActivate: [permissionGuard('CLINICAL_READ')], loadComponent: () => import('./features/clinical/visit-page').then((m) => m.VisitPage) },
       { path: 'reports', title: 'Reports', canActivate: [permissionGuard('REPORT_READ')], loadComponent: () => import('./features/reports/reports-page').then((m) => m.ReportsPage) },
+      { path: 'audit', title: 'Audit log', canActivate: [permissionGuard('AUDIT_READ')], loadComponent: () => import('./features/audit/audit-page').then((m) => m.AuditPage) },
       { path: 'billing', title: 'Billing', canActivate: [permissionGuard('BILLING_READ')], loadComponent: () => import('./features/billing/debtors').then((m) => m.DebtorsPage) },
       { path: 'billing/cash-up', title: 'Cash-up', canActivate: [permissionGuard('BILLING_READ')], loadComponent: () => import('./features/billing/cash-up').then((m) => m.CashUpPage) },
       { path: 'billing/statements/:patientId', title: 'Statement', canActivate: [permissionGuard('BILLING_READ')], loadComponent: () => import('./features/billing/statement-page').then((m) => m.StatementPage) },

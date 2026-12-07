@@ -1,6 +1,7 @@
 package com.clinic.cms.audit.infrastructure;
 
 import com.clinic.cms.audit.application.AuditFilter;
+import com.clinic.cms.audit.application.AuditFilterOptions;
 import com.clinic.cms.audit.application.AuditLogView;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -25,43 +26,56 @@ public class AuditLogReader {
 
     private final JdbcClient jdbc;
 
+    /** The actions, entity types and staff that appear in the log, for the screen's filter lists. */
+    public AuditFilterOptions options() {
+        List<String> actions = jdbc.sql("select distinct action from audit_log order by action").query(String.class).list();
+        List<String> types = jdbc.sql("select distinct entity_type from audit_log where entity_type is not null order by entity_type")
+                .query(String.class).list();
+        List<AuditFilterOptions.Actor> actors = jdbc.sql("""
+                select u.id, u.full_name from users u
+                where u.id in (select distinct actor_id from audit_log where actor_id is not null)
+                order by u.full_name""")
+                .query((rs, i) -> new AuditFilterOptions.Actor(rs.getObject("id", UUID.class), rs.getString("full_name"))).list();
+        return new AuditFilterOptions(actions, types, actors);
+    }
+
     public Page<AuditLogView> find(AuditFilter f, Pageable pageable, boolean newestFirst) {
         StringBuilder where = new StringBuilder(" where 1 = 1");
         Map<String, Object> params = new HashMap<>();
         if (f.actorId() != null) {
-            where.append(" and actor_id = :actorId");
+            where.append(" and a.actor_id = :actorId");
             params.put("actorId", f.actorId());
         }
         if (f.action() != null && !f.action().isBlank()) {
-            where.append(" and action = :action");
+            where.append(" and a.action = :action");
             params.put("action", f.action().trim());
         }
         if (f.entityType() != null && !f.entityType().isBlank()) {
-            where.append(" and entity_type = :entityType");
+            where.append(" and a.entity_type = :entityType");
             params.put("entityType", f.entityType().trim());
         }
         if (f.entityId() != null) {
-            where.append(" and entity_id = :entityId");
+            where.append(" and a.entity_id = :entityId");
             params.put("entityId", f.entityId());
         }
         if (f.from() != null) {
-            where.append(" and occurred_at >= :from");
+            where.append(" and a.occurred_at >= :from");
             params.put("from", OffsetDateTime.ofInstant(f.from(), ZoneOffset.UTC));
         }
         if (f.to() != null) {
-            where.append(" and occurred_at < :to");
+            where.append(" and a.occurred_at < :to");
             params.put("to", OffsetDateTime.ofInstant(f.to(), ZoneOffset.UTC));
         }
 
-        Long total = jdbc.sql("select count(*) from audit_log" + where)
+        Long total = jdbc.sql("select count(*) from audit_log a" + where)
                 .params(params).query(Long.class).single();
 
         String dir = newestFirst ? "desc" : "asc";
         List<AuditLogView> rows = jdbc.sql("""
-                select id, occurred_at, actor_id, action, entity_type, entity_id, ip_address,
-                       cast(details as text) as details
-                from audit_log""" + where + " order by occurred_at " + dir + ", id " + dir
-                + " limit :limit offset :offset")
+                select a.id, a.occurred_at, a.actor_id, u.full_name as actor_name, a.action, a.entity_type, a.entity_id,
+                       a.ip_address, cast(a.details as text) as details
+                from audit_log a left join users u on u.id = a.actor_id""" + where
+                + " order by a.occurred_at " + dir + ", a.id " + dir + " limit :limit offset :offset")
                 .params(params)
                 .param("limit", pageable.getPageSize())
                 .param("offset", pageable.getOffset())
@@ -69,6 +83,7 @@ public class AuditLogReader {
                         rs.getObject("id", UUID.class),
                         rs.getObject("occurred_at", OffsetDateTime.class).toInstant(),
                         rs.getObject("actor_id", UUID.class),
+                        rs.getString("actor_name"),
                         rs.getString("action"),
                         rs.getString("entity_type"),
                         rs.getObject("entity_id", UUID.class),

@@ -99,6 +99,23 @@ class AuditApiTests {
         audit().andExpect(status().isOk());
     }
 
+    @Test
+    void entriesCarryTheActorsNameAndTheFilterListsShowWhatCanBeFiltered() throws Exception {
+        String newId = createUserViaApi("named@clinic.test");
+
+        audit("entityId", newId).andExpect(jsonPath("$.content[0].actorName").value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.emptyOrNullString())));
+        mvc.perform(get("/api/v1/audit-logs/filters").header(HttpHeaders.AUTHORIZATION, adminAuth))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.actions").value(org.hamcrest.Matchers.hasItem("USER_CREATED")))
+                .andExpect(jsonPath("$.entityTypes").value(org.hamcrest.Matchers.hasItem("USER")))
+                .andExpect(jsonPath("$.actors[?(@.id=='" + adminId + "')]").isNotEmpty());
+
+        activeUser(userService, "nosy@clinic.test", "NURSE");
+        String nurse = bearer(mvc, "nosy@clinic.test", PASSWORD);
+        mvc.perform(get("/api/v1/audit-logs/filters").header(HttpHeaders.AUTHORIZATION, nurse)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/audit-logs/filters")).andExpect(status().isUnauthorized());
+    }
+
     // ---- what gets recorded ----
 
     @Test

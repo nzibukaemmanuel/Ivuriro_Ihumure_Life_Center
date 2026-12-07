@@ -20,6 +20,11 @@ public class AuditQueryService {
     private final AuditLogReader reader;
     private final AuditService audit;
 
+    @Transactional(readOnly = true)
+    public AuditFilterOptions options() {
+        return reader.options();
+    }
+
     @Transactional
     public Page<AuditLogView> search(AuditFilter filter, Pageable pageable, UUID viewerId) {
         if (filter.from() != null && filter.to() != null && !filter.from().isBefore(filter.to())) {
