@@ -26,15 +26,18 @@ Building the images takes a few minutes the first time and seconds afterwards.
 5. The administrator adds a nurse, a doctor and a lab technician and gives the doctor working hours (through the
    API, all day every day, so a walk-in never depends on the time the tests run).
 6. The receptionist adds the patient as a walk-in; the nurse takes vitals (and cannot start a consultation).
-7. The doctor writes the consultation, picks a diagnosis, orders a malaria test, prescribes paracetamol and completes the note.
+7. The doctor writes the consultation, picks a diagnosis, orders a malaria test, prescribes paracetamol and completes the note, typing his own fee (UGX 45,000) for this patient.
 8. The lab technician records that the specimen was collected, enters the result and verifies it.
 9. The pharmacist receives stock and dispenses the prescription (and cannot see Billing).
 10. The accountant issues the visit invoice from the patient's account.
 11. The receptionist books a follow-up for a later day; the queue opens on that day with the patient on it.
-12. The administrator opens System status; a receptionist is not offered it and cannot open it.
-13. The administrator finds every one of those actions in the Audit log, each by the right person.
+12. The receptionist moves the follow-up to another time, then cancels it with a reason.
+13. The accountant sees the doctor's fee on the account (not a price-list amount), takes another instalment and reverses a wrong one.
+14. The administrator opens Reports and sees the collected money and the cancelled appointment.
+15. The administrator opens System status; a receptionist is not offered it and cannot open it.
+16. The administrator finds every one of those actions in the Audit log, each by the right person.
 
-Not covered yet: rescheduling and cancelling, refunds and reversals, the reports page, and the smaller screens of each role.
+Not covered yet: refunds of credit (an overpaid account), and the smaller screens of each role.
 
 ## Notes
 - Account passwords must not contain any part of the email name (a security rule), so the test passwords do not.

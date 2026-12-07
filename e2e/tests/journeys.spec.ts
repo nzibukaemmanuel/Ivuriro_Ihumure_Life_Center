@@ -12,6 +12,8 @@ const PATIENT = { first: 'Winfred', last: 'Namatovu' };
 const COMPLAINT = 'Fever for three days';
 
 const temps: Record<string, string> = {};
+/** The day the follow-up was booked for (yyyy-mm-dd), handed from one journey to the next. */
+let followUpDay = '';
 
 async function signIn(page: Page, email: string, password: string): Promise<void> {
   await page.goto('/login');
@@ -210,6 +212,8 @@ test('the doctor writes the consultation, orders a malaria test and completes th
   await expect(page.getByText('Prescription sent to the pharmacy.')).toBeVisible();
 
   await page.getByRole('button', { name: 'Complete note' }).click();
+  // No fixed price for this visit: the doctor decides what this patient is charged.
+  await page.getByLabel('Fee for this patient (UGX)').fill('45000');
   await page.getByRole('button', { name: 'Yes, complete it' }).click();
   await expect(page.getByText(/The note is complete/)).toBeVisible();
 });
@@ -263,6 +267,8 @@ test('the accountant issues the visit invoice and sees what the visit cost', asy
   for (let i = 0; i < total && !issued; i++) {
     await menus.nth(i).click();
     const issue = page.getByRole('menuitem', { name: 'Issue invoice' });
+    // Give the menu a moment to open before deciding this charge has no such item.
+    await page.getByRole('menuitem').first().waitFor({ state: 'visible', timeout: 2000 }).catch(() => undefined);
     if (await issue.isVisible()) {
       await issue.click();
       issued = true;
@@ -291,6 +297,71 @@ test('the receptionist books the patient a follow-up for a later day', async ({ 
   // The queue opens on the day that was booked, with the patient on it.
   await expect(page).toHaveURL(/\/appointments\?date=\d{4}-\d{2}-\d{2}/);
   await expect(page.getByText(PATIENT.last).first()).toBeVisible();
+  followUpDay = new URL(page.url()).searchParams.get('date') ?? '';
+});
+
+test('the receptionist moves the follow-up to another time, then cancels it with a reason', async ({ page }) => {
+  await signIn(page, RECEPTION.email, RECEPTION.own);
+  await expect(page).toHaveURL(/\/dashboard/);
+  await page.goto(`/appointments?date=${followUpDay}`);
+  const menu = `Actions for ${PATIENT.first} ${PATIENT.last}`;
+  await rowAction(page, menu, 'Reschedule');
+  await expect(page.getByRole('heading', { name: 'Reschedule appointment' })).toBeVisible();
+  await page.locator('.days .chip:not([disabled])').last().click();
+  await page.locator('.slots .slot').nth(1).click();
+  await page.getByRole('button', { name: 'Move appointment' }).click();
+  await expect(page).toHaveURL(/\/appointments\?date=\d{4}-\d{2}-\d{2}/);
+  followUpDay = new URL(page.url()).searchParams.get('date') ?? followUpDay;
+  await expect(page.getByText(PATIENT.last).first()).toBeVisible();
+
+  await rowAction(page, menu, 'Cancel appointment');
+  await page.getByLabel(/Why is this appointment being cancelled/).fill('Patient travelled');
+  await page.getByRole('button', { name: 'Cancel appointment' }).click();
+  await expect(page.getByRole('row', { name: new RegExp(PATIENT.last) })).toContainText('Cancelled');
+});
+
+test('the accountant sees the doctor\'s fee on the account, takes another instalment and reverses a wrong one', async ({ page }) => {
+  await signIn(page, ACCOUNTS.email, ACCOUNTS.own);
+  await expect(page).toHaveURL(/\/dashboard/);
+  await page.goto('/billing');
+  await page.getByPlaceholder(/Search by name, patient number/).fill(PATIENT.last);
+  await page.locator('app-patient-picker').getByRole('button', { name: new RegExp(PATIENT.last) }).click();
+  await expect(page.getByRole('heading', { name: `${PATIENT.first} ${PATIENT.last}` })).toBeVisible();
+
+  // The doctor's own fee for this patient is on the account, as set, and not the price-list amount.
+  await expect(page.getByRole('row', { name: /Consultation fee/ })).toContainText('45,000');
+
+  await page.getByLabel('Amount received (UGX)').fill('5000');
+  await page.getByRole('button', { name: 'Record payment' }).click();
+  await expect(page.getByText('Payment of UGX 5,000 recorded.')).toBeVisible();
+
+  // That instalment was keyed in wrongly: reverse it, with a reason, and the account returns to what it was.
+  const wrong = page.getByRole('row', { name: /Payment/ }).filter({ hasText: '5,000' }).first();
+  const reverse = page.getByRole('menuitem', { name: 'Reverse entry' });
+  // The account refreshes itself after a payment, which can close a menu opened a moment too soon: open it again.
+  await expect(async () => {
+    await page.keyboard.press('Escape');
+    await wrong.getByRole('button', { name: 'Actions for this entry' }).click();
+    await expect(reverse).toBeVisible({ timeout: 2000 });
+  }).toPass();
+  await reverse.click();
+  await page.getByLabel('Why is this being reversed?').fill('Keyed in twice');
+  await page.getByRole('button', { name: 'Reverse this entry' }).click();
+  await expect(page.getByText('Payment of UGX 5,000 reversed.')).toBeVisible();
+  await expect(page.getByRole('row', { name: /Payment reversed/ }).first()).toBeVisible();
+});
+
+test('the administrator opens the reports and sees the money and the cancelled appointment', async ({ page }) => {
+  await signIn(page, ADMIN.email, ADMIN.own);
+  await page.getByRole('link', { name: /^description Reports$/ }).click();
+  await expect(page.getByRole('heading', { name: 'Reports', exact: true })).toBeVisible();
+  // The follow-up was booked for a later day, so the period has to reach it.
+  await page.locator('#r-to').fill(followUpDay);
+  await page.getByRole('button', { name: 'Show report' }).click();
+  const money = page.locator('.total').filter({ hasText: 'Collected' });
+  await expect(money).toContainText('UGX 10,000');
+  await expect(page.locator('.total').filter({ hasText: 'Cancelled' })).toContainText('1');
+  await expect(page.locator('.total').filter({ hasText: 'New patients' })).toContainText('1');
 });
 
 test('the administrator finds all of it in the audit log, each entry by the right person', async ({ page }) => {
@@ -302,7 +373,7 @@ test('the administrator finds all of it in the audit log, each entry by the righ
   const entries: [string, string, number][] = [
     ['Patient registered', RECEPTION.name, 1],
     ['Charge added', ACCOUNTS.name, 0] /* 0: also charged automatically from the price list */,
-    ['Payment recorded', ACCOUNTS.name, 1],
+    ['Payment recorded', ACCOUNTS.name, 2] /* the first part payment and the later instalment that was reversed */,
     ['Walk in added', RECEPTION.name, 1],
     ['Consultation completed', DOCTOR.name, 1],
     ['Lab ordered', DOCTOR.name, 1],
