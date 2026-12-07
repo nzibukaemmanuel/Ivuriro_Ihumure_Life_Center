@@ -3,8 +3,14 @@ import { Page, expect, test } from '@playwright/test';
 const ADMIN = { email: 'admin@e2e.test', temp: 'Blue-Giraffe-Walks-Slowly-1', own: 'Green-Mango-Falls-Early-2' };
 const RECEPTION = { email: 'reception@e2e.test', own: 'Quiet-River-Turns-Left-3', name: 'Rhoda Receptionist' };
 const ACCOUNTS = { email: 'accounts@e2e.test', own: 'Brave-Lantern-Glows-Warm-4', name: 'Allan Accountant' };
+const NURSE = { email: 'nurse@e2e.test', own: 'Calm-Orchard-Hums-Softly-5', name: 'Nina Nurse' };
+const DOCTOR = { email: 'doctor@e2e.test', own: 'Silver-Harbor-Waits-Late-6', name: 'Daniel Doctor' };
+const LAB = { email: 'lab@e2e.test', own: 'Warm-Meadow-Sings-Aloud-7', name: 'Leah Labtech' };
 const ADMIN_NAME = 'E2E Administrator';
-const PATIENT ={ first: 'Winfred', last: 'Namatovu' };
+const PATIENT = { first: 'Winfred', last: 'Namatovu' };
+const COMPLAINT = 'Fever for three days';
+
+const temps: Record<string, string> = {};
 
 async function signIn(page: Page, email: string, password: string): Promise<void> {
   await page.goto('/login');
@@ -31,15 +37,27 @@ async function addStaff(page: Page, who: { email: string; name: string }, job: s
   await page.getByLabel('National ID').fill(nin);
   const temp = await page.locator('#temporaryPassword').inputValue();
   expect(temp.length).toBeGreaterThanOrEqual(12);
-  await page.getByLabel(role, { exact: false }).check();
+  await page.locator('fieldset.roles').getByLabel(role).check();
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByText(`Account created for ${who.email}.`)).toBeVisible();
   return temp;
 }
 
+/** Opens a row's action menu and chooses an item. */
+async function rowAction(page: Page, menuLabel: RegExp | string, item: string): Promise<void> {
+  await page.getByRole('button', { name: menuLabel }).click();
+  await page.getByRole('menuitem', { name: item }).click();
+}
+
+/** The first sign-in of an account created in the browser: temporary password, then their own. */
+async function firstSignIn(page: Page, who: { email: string; own: string }): Promise<void> {
+  await signIn(page, who.email, temps[who.email]);
+  await chooseOwnPassword(page, temps[who.email], who.own);
+  await expect(page).toHaveURL(/\/dashboard/);
+}
+
 test.describe.configure({ mode: 'serial' });
 
-const temps: Record<string, string> = {};
 
 test('the administrator signs in for the first time and must choose their own password', async ({ page }) => {
   await signIn(page, ADMIN.email, ADMIN.temp);
@@ -58,17 +76,16 @@ test('a wrong password is refused and the old temporary one no longer works', as
 test('the administrator adds a receptionist and an accountant', async ({ page }) => {
   await signIn(page, ADMIN.email, ADMIN.own);
   await expect(page).toHaveURL(/\/dashboard/);
-  temps.reception = await addStaff(page, RECEPTION, 'Receptionist', 'Records and Front Desk', 'Receptionist', 'CM1000000000AA');
-  temps.accounts = await addStaff(page, ACCOUNTS, 'Accounts Officer', 'Finance and Billing', 'Accountant', 'CM2000000000BB');
-  await page.goto('/users');
+  temps[RECEPTION.email] = await addStaff(page, RECEPTION, 'Receptionist', 'Records and Front Desk', 'Receptionist', 'CM1000000000AA');
+  temps[ACCOUNTS.email] = await addStaff(page, ACCOUNTS, 'Accounts Officer', 'Finance and Billing', 'Accountant', 'CM2000000000BB');
   await page.goto('/users');
   await expect(page.getByText(RECEPTION.name)).toBeVisible();
   await expect(page.getByText(ACCOUNTS.name)).toBeVisible();
 });
 
 test('the receptionist registers a patient and finds them again, but cannot see money or the audit log', async ({ page }) => {
-  await signIn(page, RECEPTION.email, temps.reception);
-  await chooseOwnPassword(page, temps.reception, RECEPTION.own);
+  await signIn(page, RECEPTION.email, temps[RECEPTION.email]);
+  await chooseOwnPassword(page, temps[RECEPTION.email], RECEPTION.own);
   await expect(page).toHaveURL(/\/dashboard/);
 
   await page.goto('/patients/new');
@@ -93,8 +110,8 @@ test('the receptionist registers a patient and finds them again, but cannot see 
 });
 
 test('the accountant charges the patient, takes a part payment and sees what is still owed', async ({ page }) => {
-  await signIn(page, ACCOUNTS.email, temps.accounts);
-  await chooseOwnPassword(page, temps.accounts, ACCOUNTS.own);
+  await signIn(page, ACCOUNTS.email, temps[ACCOUNTS.email]);
+  await chooseOwnPassword(page, temps[ACCOUNTS.email], ACCOUNTS.own);
   await expect(page).toHaveURL(/\/dashboard/);
 
   await page.goto('/billing');
@@ -113,24 +130,115 @@ test('the accountant charges the patient, takes a part payment and sees what is 
   await expect(page.getByText('Still owes').locator('xpath=..')).toContainText('UGX 20,000');
 });
 
-test('the administrator finds all of it in the audit log, and can narrow it down', async ({ page }) => {
+test('the administrator adds a nurse, a doctor and a lab technician, and gives the doctor working hours', async ({ page, request }) => {
+  await signIn(page, ADMIN.email, ADMIN.own);
+  await expect(page).toHaveURL(/\/dashboard/);
+  temps[NURSE.email] = await addStaff(page, NURSE, 'Registered Nurse', 'Nursing', 'Nurse', 'CM3000000000CC');
+  temps[DOCTOR.email] = await addStaff(page, DOCTOR, 'Medical Officer', 'Outpatient (OPD)', 'Doctor', 'CM4000000000DD');
+  temps[LAB.email] = await addStaff(page, LAB, 'Laboratory Technician', 'Laboratory', 'Lab technician', 'CM5000000000EE');
+
+  // Seeing a walk-in needs working hours; set them all day, every day, so the test never depends on the time it runs.
+  const login = await request.post('/api/v1/auth/login', { data: { email: ADMIN.email, password: ADMIN.own } });
+  const auth = { Authorization: `Bearer ${(await login.json()).accessToken}` };
+  const found = await (await request.get('/api/v1/users?search=Daniel', { headers: auth })).json();
+  const days = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
+  const hours = await request.put(`/api/v1/providers/${found.content[0].id}/working-hours`, {
+    headers: auth, data: { blocks: days.map((day) => ({ day, start: '00:00', end: '23:30', slotMinutes: 30 })) },
+  });
+  expect(hours.ok(), await hours.text()).toBeTruthy();
+});
+
+test('the receptionist adds the patient as a walk-in', async ({ page }) => {
+  await signIn(page, RECEPTION.email, RECEPTION.own);
+  await expect(page).toHaveURL(/\/dashboard/);
+  await page.goto('/appointments/walk-in');
+  await page.getByPlaceholder(/Search by name, patient number/).fill(PATIENT.last);
+  await page.getByRole('button', { name: new RegExp(PATIENT.last) }).click();
+  await page.locator('#provider').selectOption({ label: DOCTOR.name });
+  await page.getByLabel(/Reason for the visit/).fill(COMPLAINT);
+  await page.getByRole('button', { name: 'Add walk-in' }).click();
+  await expect(page).toHaveURL(/\/appointments/);
+  await expect(page.getByText(PATIENT.last).first()).toBeVisible();
+});
+
+test('the nurse takes the patient\'s vitals and sends them to the doctor', async ({ page }) => {
+  await firstSignIn(page, NURSE);
+  await page.goto('/visits');
+  await rowAction(page, `Actions for ${PATIENT.first} ${PATIENT.last}`, 'Take vitals');
+  await expect(page.getByRole('heading', { name: `${PATIENT.first} ${PATIENT.last}` })).toBeVisible();
+  await page.getByLabel('Temperature').fill('38.6');
+  await page.getByLabel('Pulse').fill('92');
+  await page.getByLabel('Weight').fill('61');
+  await page.getByLabel('Why has the patient come?').fill(COMPLAINT);
+  await page.getByRole('button', { name: 'Save vitals' }).click();
+  await expect(page.getByText('38.6').first()).toBeVisible();
+  // A nurse cannot start the doctor's consultation.
+  await expect(page.getByRole('button', { name: 'Start consultation' })).toHaveCount(0);
+});
+
+test('the doctor writes the consultation, orders a malaria test and completes the note', async ({ page }) => {
+  await firstSignIn(page, DOCTOR);
+  await page.goto('/visits');
+  await rowAction(page, `Actions for ${PATIENT.first} ${PATIENT.last}`, 'See patient');
+  await page.getByRole('button', { name: 'Start consultation' }).click();
+  await page.getByLabel(/^History/).fill('Fever and headache for three days.');
+  await page.getByLabel('Examination findings').fill('Temperature 38.6, no neck stiffness.');
+  await page.getByLabel(/Search common diagnoses/).fill('malaria');
+  await page.getByRole('list', { name: 'Matching diagnoses' }).getByRole('button').first().click();
+  await page.getByLabel(/^Plan/).fill('Treat for malaria if the test is positive; review in two days.');
+
+  await page.getByLabel('Test', { exact: true }).selectOption({ label: 'Malaria rapid test (blood)' });
+  await page.getByRole('button', { name: 'Order test' }).click();
+  await expect(page.getByText('Malaria rapid test').first()).toBeVisible();
+
+  await page.getByRole('button', { name: 'Complete note' }).click();
+  await page.getByRole('button', { name: 'Yes, complete it' }).click();
+  await expect(page.getByText(/The note is complete/)).toBeVisible();
+});
+
+test('the lab technician collects, results and verifies the test', async ({ page }) => {
+  await firstSignIn(page, LAB);
+  await page.goto('/laboratory');
+  const menu = `Actions for Malaria rapid test, ${PATIENT.first} ${PATIENT.last}`;
+  await rowAction(page, menu, 'Specimen collected');
+  await rowAction(page, menu, 'Enter result');
+  await page.getByLabel(/^Result/).fill('Negative');
+  await page.getByRole('button', { name: 'Save result' }).click();
+  await rowAction(page, menu, 'Verify result');
+  await page.getByRole('button', { name: 'Recently verified' }).click();
+  await expect(page.getByRole('row', { name: /Malaria rapid test/ })).toContainText('Negative');
+});
+
+test('the administrator finds all of it in the audit log, each entry by the right person', async ({ page }) => {
   await signIn(page, ADMIN.email, ADMIN.own);
   await page.getByRole('link', { name: 'Audit log' }).click();
   await expect(page.getByRole('heading', { name: 'Audit log' })).toBeVisible();
-  // The newest entries are the day's work, newest first.
-  for (const what of ['Patient registered', 'Charge added', 'Payment recorded']) {
-    await expect(page.getByRole('cell', { name: what, exact: true }).first()).toBeVisible();
+
+  const what = page.getByLabel('What');
+  const entries: [string, string, number][] = [
+    ['Patient registered', RECEPTION.name, 1],
+    ['Charge added', ACCOUNTS.name, 0] /* 0: also charged automatically from the price list */,
+    ['Payment recorded', ACCOUNTS.name, 1],
+    ['Walk in added', RECEPTION.name, 1],
+    ['Consultation completed', DOCTOR.name, 1],
+    ['Lab ordered', DOCTOR.name, 1],
+    ['Lab result verified', LAB.name, 1],
+    ['User created', ADMIN_NAME, 5],
+  ];
+  for (const [action, person, count] of entries) {
+    await what.selectOption({ label: action });
+    const kind = page.getByRole('cell', { name: action, exact: true });
+    const who = page.getByRole('cell', { name: person, exact: true });
+    if (count === 0) {
+      await expect(kind.first()).toBeVisible();
+      await expect(who.first()).toBeVisible();
+    } else {
+      await expect(kind).toHaveCount(count);
+      await expect(who).toHaveCount(count);
+    }
   }
-  await expect(page.getByRole('cell', { name: RECEPTION.name }).first()).toBeVisible();
 
-  // Narrowing by action hides everything else, and each entry names the person who did it.
-  await page.getByLabel('What').selectOption({ label: 'Payment recorded' });
-  await expect(page.getByRole('cell', { name: 'Patient registered' })).toHaveCount(0);
-  await expect(page.getByRole('cell', { name: 'Payment recorded', exact: true })).toHaveCount(1);
-  await expect(page.getByRole('cell', { name: ACCOUNTS.name })).toHaveCount(1);
-
-  // Older entries are still there: the two accounts the administrator created.
-  await page.getByLabel('What').selectOption({ label: 'User created' });
-  await expect(page.getByRole('cell', { name: 'User created', exact: true })).toHaveCount(2);
-  await expect(page.getByRole('cell', { name: ADMIN_NAME })).toHaveCount(2);
+  // Cleared, the log is longer than one page and holds every kind of entry.
+  await what.selectOption({ label: 'Any action' });
+  await expect(page.getByText(/Page 1 of [2-9]/)).toBeVisible();
 });

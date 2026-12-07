@@ -23,7 +23,14 @@ Building the images takes a few minutes the first time and seconds afterwards.
 3. The receptionist registers a patient and finds them again; Billing, Reports, Staff and the Audit log are
    hidden from the menu and their addresses send the receptionist back to the dashboard.
 4. The accountant charges the patient, takes a part payment and sees the balance still owed.
-5. The administrator finds all of that in the Audit log, with the person's name on each entry, and narrows it by action.
+5. The administrator adds a nurse, a doctor and a lab technician and gives the doctor working hours (through the
+   API, all day every day, so a walk-in never depends on the time the tests run).
+6. The receptionist adds the patient as a walk-in; the nurse takes vitals (and cannot start a consultation).
+7. The doctor writes the consultation, picks a diagnosis, orders a malaria test and completes the note.
+8. The lab technician records that the specimen was collected, enters the result and verifies it.
+9. The administrator finds every one of those actions in the Audit log, each by the right person.
+
+Not covered yet: booking ahead, medicine stock and dispensing, invoices, and the other roles' smaller screens.
 
 ## Notes
 - Account passwords must not contain any part of the email name (a security rule), so the test passwords do not.
