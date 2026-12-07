@@ -40,7 +40,7 @@ Country: **Uganda** (decided). Hosting: **Railway** (decided). Insurance: undeci
 - [x] Header search (patients, doctors, screens); account menu; My account page with password change; Help, Privacy (draft) and Terms (draft) pages
 - [x] Self-hosted fonts and a stricter CSP; nightly clean-up of old notifications; optional message retention
 - [x] Stronger offline password policy; remove a message from your own list
-- [x] Default price list (UGX, editable by the Accountant), automatic charges for consultation, lab and medicine, credit notes for reversed charges; message retention default 730 days. See DEFAULTS.md
+- [x] Default price list (UGX, editable by the Accountant), automatic charges for consultation, lab and medicine, credit notes for reversed charges; staff message history is kept forever by default. See DEFAULTS.md
 - [ ] Clinic to review: the default prices, and the choices recorded in DEFAULTS.md (no insurance, no payment gateway, no email/SMS)
 - [ ] Needs the clinic or a lawyer: legal basis for hosting abroad, data-controller registration, retention periods, final Privacy and Terms wording
 - [ ] Automated browser end-to-end tests, load test, monitoring and alerts, user guide and staff training

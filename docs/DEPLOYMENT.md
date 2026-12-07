@@ -36,7 +36,7 @@ address, there is no cross-site traffic, and the refresh cookie stays on a singl
    | `CMS_BOOTSTRAP_ADMIN_EMAIL` / `_PASSWORD` / `_NAME` | first administrator; used only while there are no users, and the password must be changed at first sign-in. Remove these variables after the first run. |
    | `clinic.name`, `clinic.address`, `clinic.phone` | printed on receipts and invoices (as `CLINIC_NAME`, `CLINIC_ADDRESS`, `CLINIC_PHONE`) |
 
-   Optional: `CMS_RETENTION_NOTIFICATIONS_DAYS` (default 90) and `CMS_RETENTION_MESSAGES_DAYS` (default 730 days; 0 keeps staff messages forever) and `CMS_AUTO_CHARGES` (default true; false stops charging visits automatically from the price list).
+   Optional: `CMS_RETENTION_NOTIFICATIONS_DAYS` (default 90) and `CMS_RETENTION_MESSAGES_DAYS` (default 0 = keep message history forever; a number removes older messages) and `CMS_AUTO_CHARGES` (default true; false stops charging visits automatically from the price list).
 
    The image already sets `SPRING_PROFILES_ACTIVE=prod`. Do not give this service a public domain. Health check path: `/actuator/health`.
 4. **web service** (root directory `frontend`). Variable `BACKEND_URL=http://<api private name>.railway.internal:8080`.

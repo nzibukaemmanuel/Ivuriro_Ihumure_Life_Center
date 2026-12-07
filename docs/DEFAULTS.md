@@ -13,7 +13,7 @@ These are starting choices, so the system works end to end on day one. Each can 
 | Insurance | Not supported: every patient is self-pay | Separate piece of work once insurers and their rules are known |
 | Email and SMS | Not used. Staff are told in the app (notifications and messages). Forgotten passwords are reset by the Administrator | Needs a provider chosen, and its keys, before it can be built |
 | Notification retention | Read after 90 days, never-opened after 180 days are removed | `CMS_RETENTION_NOTIFICATIONS_DAYS` |
-| Staff message retention | 730 days (2 years), then removed | `CMS_RETENTION_MESSAGES_DAYS` (0 keeps them forever) |
+| Staff message history | Kept forever (a person removing a message only hides it from their own list) | `CMS_RETENTION_MESSAGES_DAYS` (a number of days removes older messages) |
 | Medical records, billing ledger, audit log | Kept; never deleted by the system | Retention periods for these are a legal decision for the clinic |
 | Hosting and backups | Railway, encrypted nightly backups, restore drill documented in RUNBOOK.md | DEPLOYMENT.md |
 
