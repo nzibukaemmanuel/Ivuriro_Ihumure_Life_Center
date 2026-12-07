@@ -1,7 +1,7 @@
 <div class="page-head">
   <div>
     <h1>Audit log</h1>
-    <p>A permanent record of who did what and when. Entries cannot be edited or deleted by anyone.</p>
+    <p>A permanent record of what each person did in the system, and when. Entries cannot be edited or deleted by anyone.</p>
   </div>
   <app-export-menu [disabled]="!result()?.content?.length" (chosen)="exportRows($event)" />
 </div>
@@ -16,17 +16,10 @@
       </select>
     </div>
     <div class="field">
-      <label for="action">What</label>
+      <label for="action">What they did</label>
       <select id="action" [value]="action()" (change)="set('action', $any($event.target).value)">
         <option value="">Any action</option>
         @for (a of options().actions; track a) { <option [value]="a">{{ label(a) }}</option> }
-      </select>
-    </div>
-    <div class="field">
-      <label for="type">Record type</label>
-      <select id="type" [value]="entityType()" (change)="set('entityType', $any($event.target).value)">
-        <option value="">Any record</option>
-        @for (t of options().entityTypes; track t) { <option [value]="t">{{ label(t) }}</option> }
       </select>
     </div>
     <div class="field">
@@ -50,7 +43,7 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>When</th><th>Who</th><th>What</th><th>Record</th><th>IP address</th><th>Details</th></tr>
+            <tr><th>When</th><th>Who</th><th>What they did</th><th>Details</th></tr>
           </thead>
           <tbody>
             @for (e of r.content; track e.id) {
@@ -58,13 +51,6 @@
                 <td class="nowrap">{{ e.occurredAt | date: 'd MMM y, HH:mm:ss' : '+0300' }}</td>
                 <td>{{ who(e) }}</td>
                 <td><strong>{{ label(e.action) }}</strong></td>
-                <td>
-                  @if (e.entityType) {
-                    {{ label(e.entityType) }}
-                    @if (e.entityId) { <span class="mono muted"> {{ e.entityId.slice(0, 8) }}</span> }
-                  } @else { <span class="muted">—</span> }
-                </td>
-                <td class="mono">{{ e.ipAddress ?? '—' }}</td>
                 <td>
                   @if (pairs(e.details).length) {
                     <button type="button" class="link" [attr.aria-expanded]="open() === e.id" (click)="toggle(e.id)">
@@ -75,7 +61,7 @@
               </tr>
               @if (open() === e.id) {
                 <tr class="detail-row">
-                  <td colspan="6">
+                  <td colspan="4">
                     <div class="chips">
                       @for (p of pairs(e.details); track p) { <span class="chip">{{ p }}</span> }
                     </div>

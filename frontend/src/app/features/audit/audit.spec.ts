@@ -22,8 +22,10 @@ const FAILED: AuditEntry = {
 
 describe('audit helpers', () => {
   it('turns codes into readable words', () => {
-    expect(actionLabel('PATIENT_REGISTERED')).toBe('Patient registered');
-    expect(detailPairs({ rows: '12', screen: 'reports' })).toEqual(['rows: 12', 'screen: reports']);
+    expect(actionLabel('PATIENT_REGISTERED')).toBe('Registered a new patient');
+    expect(actionLabel('REPORT_VIEWED')).toBe('Opened the Reports page');
+    expect(actionLabel('SOMETHING_NEW')).toBe('Something new');
+    expect(detailPairs({ rows: '12', patientNumber: 'P-0001', patientId: '11111111-2222-3333-4444-555555555555' })).toEqual(['Rows: 12', 'Patient number: P-0001']);
     expect(detailPairs(null)).toEqual([]);
   });
 });
@@ -79,19 +81,22 @@ describe('AuditPage', () => {
     flush();
     const rows = el.querySelectorAll('tbody tr');
     expect(rows[0].textContent).toContain('Rita Reception');
-    expect(rows[0].textContent).toContain('Patient registered');
-    expect(rows[0].textContent).toContain('11111111');
+    expect(rows[0].textContent).toContain('Registered a new patient');
+    expect(rows[0].textContent).not.toContain('PATIENT');
+    expect(rows[0].textContent).not.toContain('11111111');
+    expect(rows[0].textContent).not.toContain('10.0.0.5');
     expect(rows[1].textContent).toContain('System');
-    expect(el.querySelector('select#action')?.textContent).toContain('Login failed');
+    expect(el.querySelector('select#action')?.textContent).toContain('Failed to sign in');
+    expect(el.textContent).not.toContain('IP address');
   });
 
   it('shows the recorded details only when asked', () => {
     const { flush, el, fixture } = setup();
     flush();
-    expect(el.textContent).not.toContain('patientNumber: P-0001');
+    expect(el.textContent).not.toContain('Patient number: P-0001');
     (el.querySelector('button.link') as HTMLButtonElement).click();
     fixture.detectChanges();
-    expect(el.textContent).toContain('patientNumber: P-0001');
+    expect(el.textContent).toContain('Patient number: P-0001');
   });
 
   it('reloads from the first page when a filter changes', () => {

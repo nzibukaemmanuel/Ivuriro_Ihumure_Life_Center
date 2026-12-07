@@ -369,21 +369,21 @@ test('the administrator finds all of it in the audit log, each entry by the righ
   await page.getByRole('link', { name: 'Audit log' }).click();
   await expect(page.getByRole('heading', { name: 'Audit log' })).toBeVisible();
 
-  const what = page.getByLabel('What');
+  const what = page.getByLabel('What they did');
   const entries: [string, string, number][] = [
-    ['Patient registered', RECEPTION.name, 1],
-    ['Charge added', ACCOUNTS.name, 0] /* 0: also charged automatically from the price list */,
-    ['Payment recorded', ACCOUNTS.name, 2] /* the first part payment and the later instalment that was reversed */,
-    ['Walk in added', RECEPTION.name, 1],
-    ['Consultation completed', DOCTOR.name, 1],
-    ['Lab ordered', DOCTOR.name, 1],
-    ['Lab result verified', LAB.name, 1],
-    ['Prescription written', DOCTOR.name, 1],
-    ['Stock received', PHARMACY.name, 1],
-    ['Medicine dispensed', PHARMACY.name, 1],
-    ['Invoice issued', ACCOUNTS.name, 1],
-    ['Appointment booked', RECEPTION.name, 1],
-    ['User created', ADMIN_NAME, 6],
+    ['Registered a new patient', RECEPTION.name, 1],
+    ["Added a charge to a patient's account", ACCOUNTS.name, 0] /* 0: also charged automatically from the price list */,
+    ['Recorded a payment', ACCOUNTS.name, 2] /* the first part payment and the later instalment that was reversed */,
+    ['Added a walk-in patient', RECEPTION.name, 1],
+    ['Completed a consultation note', DOCTOR.name, 1],
+    ['Ordered a lab test', DOCTOR.name, 1],
+    ['Verified a lab result', LAB.name, 1],
+    ['Wrote a prescription', DOCTOR.name, 1],
+    ['Received stock into the pharmacy', PHARMACY.name, 1],
+    ['Dispensed a medicine', PHARMACY.name, 1],
+    ['Issued a visit invoice', ACCOUNTS.name, 1],
+    ['Booked an appointment', RECEPTION.name, 1],
+    ['Added a staff account', ADMIN_NAME, 6],
   ];
   for (const [action, person, count] of entries) {
     await what.selectOption({ label: action });
@@ -400,7 +400,7 @@ test('the administrator finds all of it in the audit log, each entry by the righ
 
   // Cleared, the log is longer than one page and holds every kind of entry.
   await what.selectOption({ label: 'Any action' });
-  await expect(page.getByText(/Page 1 of [2-9]/)).toBeVisible();
+  await expect(page.getByText(/Page 1 of ([2-9]|\d{2,})/)).toBeVisible();
 });
 
 test('the administrator sees the system status, and nobody else is offered it', async ({ page }) => {

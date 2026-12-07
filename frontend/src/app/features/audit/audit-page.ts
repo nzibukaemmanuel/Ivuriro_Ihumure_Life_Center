@@ -120,9 +120,9 @@ protected setSize(n: number): void {
     this.audit.list(this.query(0, EXPORT_ROWS)).subscribe({
       next: (p) => {
         const rows = p.content.map((e) => [
-          this.when(e), this.who(e), actionLabel(e.action), e.entityType ?? '', e.entityId ?? '', e.ipAddress ?? '', detailPairs(e.details).join('; '),
+          this.when(e), this.who(e), actionLabel(e.action), detailPairs(e.details).join('; '),
         ]);
-        void downloadTable(format, exportName('audit-log'), ['When', 'Who', 'What', 'Record type', 'Record', 'IP address', 'Details'], rows);
+        void downloadTable(format, exportName('audit-log'), ['When', 'Who', 'What they did', 'Details'], rows);
       },
       error: (e: unknown) => this.error.set(describeError(e, 'Could not export the audit log.')),
     });
