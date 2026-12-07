@@ -73,6 +73,12 @@ describe('PatientService', () => {
       expect(describeError(err(400, { violations: [{ field: 'a', message: 'One.' }, { field: 'b', message: 'Two.' }] }))).toBe('One. Two.');
     });
 
+    it('explains a bare "Not Found" instead of showing it, but keeps specific not-found messages', () => {
+      expect(describeError(err(404, { message: 'Not Found' }))).toContain('Refresh the page');
+      expect(describeError(err(404))).toContain('Refresh the page');
+      expect(describeError(err(404, { message: 'Patient not found' }))).toBe('Patient not found');
+    });
+
     it('never shows raw server errors, only friendly text', () => {
       expect(describeError(err(500, { message: 'NullPointerException at com.clinic' }))).toBe('Something went wrong. Please try again.');
       expect(describeError(err(0))).toContain('Cannot reach the server');

@@ -107,6 +107,10 @@ export function describeError(e: unknown, fallback = 'Something went wrong. Plea
     if (e.status === 403) return 'You do not have permission to do this.';
     const body = e.error as { message?: string; violations?: { field: string; message: string }[] } | null;
     if (body?.violations?.length) return body.violations.map((v) => v.message).join(' ');
+    // A bare "Not Found" means the server does not know this address at all, usually because it is mid-update.
+    if (e.status === 404 && (!body?.message || body.message === 'Not Found')) {
+      return 'This page could not load because the server does not have it yet. Refresh the page; if it keeps happening, tell your administrator.';
+    }
     if (e.status >= 400 && e.status < 500 && typeof body?.message === 'string') return body.message;
   }
   return fallback;
