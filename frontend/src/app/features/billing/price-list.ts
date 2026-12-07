@@ -2,7 +2,8 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
-import { csvName, downloadCsv, stamp } from '../../shared/csv';
+import { ExportFormat, downloadTable, exportName } from '../../shared/export';
+import { stamp } from '../../shared/csv';
 import { EMPTY_FILTER, ListFilter, ListFilterValue, filterRows } from '../../shared/ui/list-filter';
 import { describeError } from '../patients/patient.service';
 import { PRICE_KIND_LABELS, Price, ugx } from './billing.models';
@@ -92,8 +93,8 @@ export class PriceList {
     });
   }
 
-  protected exportCsv(): void {
-    downloadCsv(csvName('price-list'), ['Type', 'Code', 'Item', 'Unit', 'Price (UGX)', 'Last changed'],
+  protected exportRows(format: ExportFormat): void {
+    void downloadTable(format, exportName('price-list'), ['Type', 'Code', 'Item', 'Unit', 'Price (UGX)', 'Last changed'],
       this.shown().map((p) => [PRICE_KIND_LABELS[p.kind], p.refCode, p.label, p.unitLabel, p.priceUgx, stamp(p.updatedAt)]));
   }
 }

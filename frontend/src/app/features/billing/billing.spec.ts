@@ -372,3 +372,30 @@ describe('Price list and credit notes', () => {
     expect(text).toContain('UGX 12,000');
   });
 });
+
+describe('AccountPage payments by the administrator', () => {
+  function openAs(permissions: string[]) {
+    configure(permissions);
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(AccountPage);
+    fixture.componentRef.setInput('id', 'p1');
+    fixture.detectChanges();
+    http.expectOne('/api/v1/billing/patients/p1').flush(ACCOUNT);
+    http.expectOne('/api/v1/billing/patients/p1/visits').flush([]);
+    fixture.detectChanges();
+    return { fixture, http, el: fixture.nativeElement as HTMLElement };
+  }
+
+  it('lets the administrator record a part payment but not add a charge, and shows how much is paid', () => {
+    const { el } = openAs(['BILLING_READ', 'PAYMENT_WRITE']);
+    expect(el.textContent).toContain('Record a payment');
+    expect(el.textContent).not.toContain('Add a charge');
+    expect(el.textContent).toContain('40% paid in 1 payment');
+  });
+
+  it('shows neither form to someone who can only read', () => {
+    const { el } = openAs(['BILLING_READ']);
+    expect(el.textContent).not.toContain('Record a payment');
+    expect(el.textContent).not.toContain('Add a charge');
+  });
+});

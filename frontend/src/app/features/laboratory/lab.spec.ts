@@ -233,10 +233,24 @@ describe('Lab worklist export', () => {
     q.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     (el.querySelector('button.export') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const choose = (label: string) => (Array.from(el.querySelectorAll('[role=menuitem]')).find((i) => i.textContent?.includes(label)) as HTMLButtonElement).click();
+    choose('CSV');
+    await vi.waitFor(() => expect(saved).not.toBeNull());
 
     const text = await (saved as unknown as Blob).text();
     expect(text).toContain('Patient number,Patient,Test');
     expect(text).toContain('Samuel Ssekandi');
     expect(text).not.toContain('Grace Akello');
+
+    // The same filtered rows go into an Excel file.
+    saved = null;
+    (el.querySelector('button.export') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    choose('Excel');
+    await vi.waitFor(() => expect(saved).not.toBeNull());
+    expect((saved as unknown as Blob).type).toContain('spreadsheetml.sheet');
+    const bytes = new Uint8Array(await (saved as unknown as Blob).arrayBuffer());
+    expect(String.fromCharCode(...bytes.subarray(0, 2))).toBe('PK');
   });
 });

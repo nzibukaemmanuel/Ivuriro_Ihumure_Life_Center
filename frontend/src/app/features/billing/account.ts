@@ -4,7 +4,8 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
-import { csvName, downloadCsv, stamp } from '../../shared/csv';
+import { ExportFormat, downloadTable, exportName } from '../../shared/export';
+import { stamp } from '../../shared/csv';
 import { EMPTY_FILTER, ListFilter, ListFilterValue, filterRows } from '../../shared/ui/list-filter';
 import { RowMenu, RowMenuItem } from '../../shared/ui/row-menu';
 import { StatusPill } from '../../shared/ui/status-pill';
@@ -44,6 +45,13 @@ export class AccountPage {
   protected readonly reversing = signal<string | null>(null);
 
   protected readonly canWrite = computed(() => this.auth.hasPermission('BILLING_WRITE'));
+  /** The Accountant and the Administrator may take payments, including each instalment of a bill. */
+  protected readonly canPay = computed(() => this.canWrite() || this.auth.hasPermission('PAYMENT_WRITE'));
+  protected readonly paidPercent = computed(() => {
+    const a = this.account();
+    return a && a.chargedUgx > 0 ? Math.min(100, Math.round((a.paidUgx / a.chargedUgx) * 100)) : 0;
+  });
+  protected readonly paymentCount = computed(() => (this.account()?.entries ?? []).filter((e) => e.type === 'PAYMENT' && !e.reversed).length);
   protected readonly owes = computed(() => (this.account()?.balanceUgx ?? 0) > 0);
 
   protected readonly methods: { value: PaymentMethod; label: string }[] = (Object.keys(METHOD_LABELS) as PaymentMethod[]).map(
@@ -209,9 +217,9 @@ export class AccountPage {
     });
   }
   /** Saves the history now on screen (after any search, type or dates) as a spreadsheet. */
-  protected exportCsv(): void {
+  protected exportRows(format: ExportFormat): void {
     const a = this.account();
-    downloadCsv(csvName('account-' + (a?.patient.patientNumber ?? 'patient')), ['When', 'Type', 'Description', 'Method', 'Reference', 'Receipt', 'Amount (UGX)', 'Reversed', 'Recorded by'],
+    void downloadTable(format, exportName('account-' + (a?.patient.patientNumber ?? 'patient')), ['When', 'Type', 'Description', 'Method', 'Reference', 'Receipt', 'Amount (UGX)', 'Reversed', 'Recorded by'],
       this.shown().map((e) => [stamp(e.recordedAt), TYPE_LABELS[e.type], e.description, e.paymentMethod ? METHOD_LABELS[e.paymentMethod] : '', e.reference, e.receiptNumber, e.amountUgx, e.reversed ? 'Yes' : '', e.recordedBy]));
   }
 }

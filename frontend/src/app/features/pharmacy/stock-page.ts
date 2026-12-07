@@ -4,7 +4,8 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
-import { csvName, downloadCsv, stamp } from '../../shared/csv';
+import { ExportFormat, downloadTable, exportName } from '../../shared/export';
+import { stamp } from '../../shared/csv';
 import { EMPTY_FILTER, ListFilter, ListFilterValue, filterRows } from '../../shared/ui/list-filter';
 import { RowMenu, RowMenuItem } from '../../shared/ui/row-menu';
 import { StatusPill } from '../../shared/ui/status-pill';
@@ -148,8 +149,8 @@ export class StockPage {
     });
   }
   /** Saves the rows now on screen (after any search, view or dates) as a spreadsheet. */
-  protected exportCsv(): void {
-    downloadCsv(csvName('stock'), ['Code', 'Medicine', 'Form', 'Strength', 'On hand', 'Expired', 'Reorder level', 'Next expiry'],
+  protected exportRows(format: ExportFormat): void {
+    void downloadTable(format, exportName('stock'), ['Code', 'Medicine', 'Form', 'Strength', 'On hand', 'Expired', 'Reorder level', 'Next expiry'],
       this.shown().map((d) => [d.code, d.name, d.form, d.strength, d.onHand, d.expired, d.reorderLevel, d.nextExpiry]));
   }
 }

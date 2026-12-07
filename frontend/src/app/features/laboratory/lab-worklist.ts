@@ -3,7 +3,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
-import { csvName, downloadCsv, stamp } from '../../shared/csv';
+import { ExportFormat, downloadTable, exportName } from '../../shared/export';
+import { stamp } from '../../shared/csv';
 import { EMPTY_FILTER, ListFilter, ListFilterValue, filterRows } from '../../shared/ui/list-filter';
 import { RowMenu, RowMenuItem } from '../../shared/ui/row-menu';
 import { StatusPill } from '../../shared/ui/status-pill';
@@ -130,8 +131,8 @@ export class LabWorklist {
     });
   }
   /** Saves the rows now on screen (after any search or dates) as a spreadsheet. */
-  protected exportCsv(): void {
-    downloadCsv(csvName('lab-orders'), ['Ordered', 'Patient number', 'Patient', 'Test', 'Priority', 'Status', 'Result', 'Ordered by'],
+  protected exportRows(format: ExportFormat): void {
+    void downloadTable(format, exportName('lab-orders'), ['Ordered', 'Patient number', 'Patient', 'Test', 'Priority', 'Status', 'Result', 'Ordered by'],
       this.shown().map((o) => [stamp(o.orderedAt), o.patient.patientNumber, o.patient.fullName, o.test.name, o.priority, LAB_STATUS_LABELS[o.status], resultText(o), o.orderedBy]));
   }
 }

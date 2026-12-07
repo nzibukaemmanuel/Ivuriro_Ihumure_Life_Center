@@ -257,14 +257,23 @@ class BillingApiTests {
     }
 
     @Test
-    void theAdministratorCanLookButNotChange() throws Exception {
+    void theAdministratorCanLookAndTakePaymentsButNotAddOrReverseCharges() throws Exception {
         charge(grace, 10_000);
         account(admin, grace).andExpect(status().isOk());
         mvc.perform(get("/api/v1/billing/debtors").header(HttpHeaders.AUTHORIZATION, admin)).andExpect(status().isOk());
         send(admin, "/api/v1/billing/patients/" + grace.getId() + "/charges", "{\"description\":\"X\",\"amountUgx\":5}")
                 .andExpect(status().isForbidden());
-        send(admin, "/api/v1/billing/patients/" + grace.getId() + "/payments", "{\"amountUgx\":5,\"method\":\"CASH\"}")
-                .andExpect(status().isForbidden());
+        send(admin, "/api/v1/billing/patients/" + grace.getId() + "/payments", "{\"amountUgx\":4000,\"method\":\"CASH\"}")
+                .andExpect(status().isCreated());
+        send(admin, "/api/v1/billing/patients/" + grace.getId() + "/payments", "{\"amountUgx\":3000,\"method\":\"CASH\"}")
+                .andExpect(status().isCreated());
+        account(admin, grace).andExpect(jsonPath("$.chargedUgx").value(10_000)).andExpect(jsonPath("$.paidUgx").value(7_000))
+                .andExpect(jsonPath("$.balanceUgx").value(3_000));
+        // The balance is the limit: the last instalment cannot be more than what is still owed.
+        send(admin, "/api/v1/billing/patients/" + grace.getId() + "/payments", "{\"amountUgx\":3001,\"method\":\"CASH\"}")
+                .andExpect(status().isConflict());
+        String firstPayment = jdbc.sql("select id from billing_entries where entry_type = 'PAYMENT' order by recorded_at limit 1").query(String.class).single();
+        send(admin, "/api/v1/billing/entries/" + firstPayment + "/reverse", "{\"reason\":\"Wrong\"}").andExpect(status().isForbidden());
     }
 
     @Test

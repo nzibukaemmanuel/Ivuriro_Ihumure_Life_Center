@@ -29,7 +29,7 @@
 <section class="card" style="margin-top: 16px">
   <h2>Patients who owe</h2>
   @if (result(); as r) {
-    <app-list-filter [exportable]="true" (exported)="exportCsv()" placeholder="Patient name or number" [dates]="true" dateLabel="Owing since" (changed)="filter.set($event)" />
+    <app-list-filter [exportable]="true" (exported)="exportRows($event)" placeholder="Patient name or number" [dates]="true" dateLabel="Owing since" (changed)="filter.set($event)" />
     @if (r.content.length > 0 && shown().length === 0) { <p class="empty">Nobody matches your search or dates.</p> }
     @if (r.content.length === 0) {
       <p class="empty">Nobody owes anything right now.</p>

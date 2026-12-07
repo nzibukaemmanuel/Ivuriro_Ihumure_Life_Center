@@ -66,11 +66,12 @@ class BillingAuthorizationMatrixTests {
         String b = "/api/v1/billing";
         Set<String> readers = Set.of(ADMIN, ACCOUNTANT);
         Set<String> writers = Set.of(ACCOUNTANT);
+        Set<String> payers = Set.of(ACCOUNTANT, ADMIN);
         return new Endpoint[] {
             new Endpoint(HttpMethod.GET, b + "/debtors", readers),
             new Endpoint(HttpMethod.GET, b + "/patients/" + any, readers),
             new Endpoint(HttpMethod.POST, b + "/patients/" + any + "/charges", writers),
-            new Endpoint(HttpMethod.POST, b + "/patients/" + any + "/payments", writers),
+            new Endpoint(HttpMethod.POST, b + "/patients/" + any + "/payments", payers),
             new Endpoint(HttpMethod.POST, b + "/entries/" + any + "/reverse", writers),
             new Endpoint(HttpMethod.GET, b + "/patients/" + any + "/visits", readers),
             new Endpoint(HttpMethod.GET, b + "/entries/" + any + "/receipt", readers),

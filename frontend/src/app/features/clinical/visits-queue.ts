@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { clinicTime } from '../../core/clinic-time';
 import { AuthService } from '../../core/auth/auth.service';
-import { csvName, downloadCsv, stamp } from '../../shared/csv';
+import { ExportFormat, downloadTable, exportName } from '../../shared/export';
+import { stamp } from '../../shared/csv';
 import { EMPTY_FILTER, ListFilter, ListFilterValue, filterRows } from '../../shared/ui/list-filter';
 import { RowMenu, RowMenuItem } from '../../shared/ui/row-menu';
 import { StatusPill, PillTone } from '../../shared/ui/status-pill';
@@ -80,8 +81,8 @@ export class VisitsQueue {
     return v.status === 'READY_FOR_DOCTOR' ? 'See patient' : 'Open';
   }
   /** Saves the rows now on screen (after any search) as a spreadsheet. */
-  protected exportCsv(): void {
-    downloadCsv(csvName('clinic-queue'), ['Arrived', 'Patient number', 'Patient', 'Reason', 'Priority', 'Status', 'Doctor'],
+  protected exportRows(format: ExportFormat): void {
+    void downloadTable(format, exportName('clinic-queue'), ['Arrived', 'Patient number', 'Patient', 'Reason', 'Priority', 'Status', 'Doctor'],
       this.shown().map((v) => [stamp(v.arrivedAt), v.patient.patientNumber, v.patient.fullName, v.chiefComplaint, this.priorityLabel(v.priority), this.statusLabel(v.status), v.provider.fullName]));
   }
 }

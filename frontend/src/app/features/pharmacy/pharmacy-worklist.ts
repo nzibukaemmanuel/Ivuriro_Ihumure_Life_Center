@@ -2,7 +2,8 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
-import { csvName, downloadCsv, stamp } from '../../shared/csv';
+import { ExportFormat, downloadTable, exportName } from '../../shared/export';
+import { stamp } from '../../shared/csv';
 import { EMPTY_FILTER, ListFilter, ListFilterValue, filterRows } from '../../shared/ui/list-filter';
 import { RowMenu, RowMenuItem } from '../../shared/ui/row-menu';
 import { StatusPill } from '../../shared/ui/status-pill';
@@ -108,8 +109,8 @@ export class PharmacyWorklist {
     });
   }
   /** Saves the rows now on screen (after any search or dates) as a spreadsheet. */
-  protected exportCsv(): void {
-    downloadCsv(csvName('pharmacy'), ['Prescribed', 'Patient number', 'Patient', 'Medicine', 'Quantity', 'Status', 'Prescribed by'],
+  protected exportRows(format: ExportFormat): void {
+    void downloadTable(format, exportName('pharmacy'), ['Prescribed', 'Patient number', 'Patient', 'Medicine', 'Quantity', 'Status', 'Prescribed by'],
       this.shown().map((l) => [stamp(l.rx.createdAt), l.rx.patient.patientNumber, l.rx.patient.fullName, drugLabel(l.item.drug), l.item.quantity, ITEM_STATUS_LABELS[l.item.status], l.rx.prescribedBy]));
   }
 }

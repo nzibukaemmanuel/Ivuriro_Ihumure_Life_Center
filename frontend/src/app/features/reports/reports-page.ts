@@ -1,7 +1,8 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { csvName, downloadCsv } from '../../shared/csv';
+import { ExportFormat, downloadTable, exportName } from '../../shared/export';
+import { ExportMenu } from '../../shared/ui/export-menu';
 import { ugx } from '../billing/billing.models';
 import { describeError } from '../patients/patient.service';
 import { Report } from './reports.models';
@@ -14,7 +15,7 @@ function isoDay(d: Date): string {
 /** Counts and money totals for a date range. Numbers only: nothing here identifies a patient. */
 @Component({
   selector: 'app-reports-page',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, ExportMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './reports-page.html',
   styleUrls: ['../patients/patients.scss', '../users/users.scss', '../billing/billing.scss', './reports.scss'],
@@ -64,8 +65,8 @@ export class ReportsPage {
     window.print();
   }
 
-  /** Saves every figure in the report as a spreadsheet: one row per figure. */
-  protected exportCsv(): void {
+  /** Saves every figure in the report as Excel, PDF or CSV: one row per figure. */
+  protected exportRows(format: ExportFormat): void {
     const r = this.report();
     if (!r) return;
     const rows: (string | number)[][] = [];
@@ -74,6 +75,6 @@ export class ReportsPage {
         for (const [name, value] of Object.entries(figures as Record<string, number>)) rows.push([section, name, value]);
       }
     }
-    downloadCsv(csvName(`report-${r.from}-to-${r.to}`), ['Section', 'Figure', 'Value'], rows);
+    void downloadTable(format, exportName(`report-${r.from}-to-${r.to}`), ['Section', 'Figure', 'Value'], rows);
   }
 }

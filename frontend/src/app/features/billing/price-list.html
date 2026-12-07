@@ -22,7 +22,7 @@
       </select>
     </label>
   </div>
-  <app-list-filter [exportable]="true" (exported)="exportCsv()" placeholder="Item name or code" [dates]="true" dateLabel="Last changed" (changed)="filter.set($event)" />
+  <app-list-filter [exportable]="true" (exported)="exportRows($event)" placeholder="Item name or code" [dates]="true" dateLabel="Last changed" (changed)="filter.set($event)" />
   @if (loading()) {
     <p class="empty">Loading…</p>
   } @else if (shown().length === 0) {

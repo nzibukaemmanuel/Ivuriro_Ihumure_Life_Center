@@ -26,9 +26,16 @@
       <strong>{{ ugx(a.balanceUgx) }}</strong>
     </div>
   </div>
+  @if (a.chargedUgx > 0) {
+    <div class="progress" role="img" [attr.aria-label]="paidPercent() + ' percent paid'">
+      <div class="bar"><span [style.width.%]="paidPercent()"></span></div>
+      <small>{{ paidPercent() }}% paid in {{ paymentCount() }} payment{{ paymentCount() === 1 ? '' : 's' }}</small>
+    </div>
+  }
 
-  @if (canWrite()) {
+  @if (canWrite() || canPay()) {
     <div class="grid">
+      @if (canWrite()) {
       <section class="card">
         <h2>Add a charge</h2>
         <form class="mini-form" [formGroup]="chargeForm" (ngSubmit)="addCharge()" novalidate>
@@ -59,7 +66,9 @@
           <div class="form-actions"><button type="submit" class="btn primary" [disabled]="working()">Add charge</button></div>
         </form>
       </section>
+      }
 
+      @if (canPay()) {
       <section class="card">
         <h2>Record a payment</h2>
         @if (!owes()) {
@@ -70,7 +79,7 @@
               <label for="p-amt">Amount received (UGX)</label>
               <input id="p-amt" type="number" inputmode="numeric" min="1" step="1" formControlName="amount" />
               <span class="hint">
-                Cannot be more than {{ ugx(a.balanceUgx) }}.
+                A part payment is fine: the balance goes down and the patient can pay the rest later. Cannot be more than {{ ugx(a.balanceUgx) }}.
                 <button type="button" class="btn small" (click)="payInFull()">Pay in full</button>
               </span>
               @if (paymentForm.controls.amount.touched && paymentForm.controls.amount.invalid) {
@@ -96,6 +105,7 @@
           </form>
         }
       </section>
+      }
     </div>
   }
 
@@ -104,7 +114,7 @@
     @if (a.entries.length === 0) {
       <p class="empty">Nothing has been charged to this patient yet.</p>
     } @else {
-      <app-list-filter [exportable]="true" (exported)="exportCsv()" placeholder="Description, reference, receipt or who recorded it" [dates]="true" dateLabel="Date" (changed)="filter.set($event)">
+      <app-list-filter [exportable]="true" (exported)="exportRows($event)" placeholder="Description, reference, receipt or who recorded it" [dates]="true" dateLabel="Date" (changed)="filter.set($event)">
         <div class="field">
           <label for="entry-type">Type</label>
           <select id="entry-type" [value]="entryType()" (change)="entryType.set($any($event.target).value)">

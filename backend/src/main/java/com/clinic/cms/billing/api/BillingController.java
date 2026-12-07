@@ -101,7 +101,7 @@ class BillingController {
     }
 
     @PostMapping("/patients/{patientId}/payments")
-    @PreAuthorize("hasAuthority('BILLING_WRITE')")
+    @PreAuthorize("hasAnyAuthority('BILLING_WRITE', 'PAYMENT_WRITE')")
     ResponseEntity<EntryView> pay(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID patientId,
                                   @Valid @RequestBody PaymentRequest body) {
         EntryView created = service.recordPayment(actor(jwt), patientId, body.amountUgx(), body.method(), body.reference());

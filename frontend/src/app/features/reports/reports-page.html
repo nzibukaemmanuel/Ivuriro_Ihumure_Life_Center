@@ -4,7 +4,7 @@
     <p>Counts and totals for a period. These figures contain no patient details.</p>
   </div>
   <div class="head-actions no-print">
-    <button type="button" class="btn" [disabled]="!report()" (click)="exportCsv()">Export CSV</button>
+    <app-export-menu [disabled]="!report()" (chosen)="exportRows($event)" />
     <button type="button" class="btn" [disabled]="!report()" (click)="print()">Print</button>
   </div>
 </div>
