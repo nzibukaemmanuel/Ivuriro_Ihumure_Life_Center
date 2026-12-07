@@ -22,6 +22,8 @@ REVOKE ALL ON flyway_schema_history FROM cms_runtime;
 -- Records that must only ever grow.
 REVOKE UPDATE, DELETE, TRUNCATE ON audit_log FROM cms_runtime;
 REVOKE UPDATE, DELETE, TRUNCATE ON patient_consents FROM cms_runtime;
+REVOKE UPDATE, DELETE, TRUNCATE ON billing_entries FROM cms_runtime;
+REVOKE UPDATE, DELETE, TRUNCATE ON price_changes FROM cms_runtime;
 
 -- Tables and sequences created by future migrations get the same rights automatically.
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO cms_runtime;

@@ -21,16 +21,21 @@ address, there is no cross-site traffic, and the refresh cookie stays on a singl
 
 ## First deployment, step by step
 1. **Create the project** and add the PostgreSQL service. Note its private host, port, database name, user and password.
-2. **Create the two database users.** Connect as the database owner and run
-   `psql "<owner URL>" -v runtime_password='<long random>' -f ops/least-privilege.sql`.
-   The running application will use `cms_runtime`, which can read and write rows, add to the audit log but never change
-   or delete it, and cannot alter the schema. The owner is used only to run migrations.
+2. **Create the two database users, after the first start.** The lock-down script protects tables that only exist once the
+   migrations have run, so it cannot be the very first step:
+   1. Deploy the **api** (step 3) once with `DB_USER`/`DB_PASSWORD` set to the database **owner**. It runs the migrations and starts.
+   2. Connect as the owner and run `psql "<owner URL>" -v runtime_password='<long random>' -f ops/least-privilege.sql`.
+   3. Change the api's variables: `DB_USER=cms_runtime` and its password, and add `DB_MIGRATION_USER`/`DB_MIGRATION_PASSWORD` = the owner. Redeploy.
+
+   The running application then uses `cms_runtime`, which can read and write rows, add to the audit log, the payments ledger and
+   the price history but never change or delete them, and cannot alter the schema. The owner is used only to run migrations.
+   A migration that adds an add-only table needs its line added to the script, which is safe to run again.
 3. **api service** (root directory `backend`). Variables:
 
    | Variable | Value |
    |---|---|
    | `DB_URL` | `jdbc:postgresql://<private host>:<port>/<database>` |
-   | `DB_USER` / `DB_PASSWORD` | `cms_runtime` and its password |
+   | `DB_USER` / `DB_PASSWORD` | `cms_runtime` and its password (the owner for the very first start only, see step 2) |
    | `DB_MIGRATION_USER` / `DB_MIGRATION_PASSWORD` | the owner and its password |
    | `CMS_JWT_SECRET` | `openssl rand -base64 48` (32+ characters; changing it signs everyone out) |
    | `CMS_BOOTSTRAP_ADMIN_EMAIL` / `_PASSWORD` / `_NAME` | first administrator; used only while there are no users, and the password must be changed at first sign-in. Remove these variables after the first run. |
