@@ -15,7 +15,8 @@ public sealed interface ClinicalEvent {
 
     record ConsultationSaved(UUID actorId, UUID consultationId, UUID visitId) implements ClinicalEvent { }
 
-    record ConsultationCompleted(UUID actorId, UUID consultationId, UUID visitId, int diagnosisCount)
+    /** feeUgx is the doctor's own fee for the visit: null means use the price list, 0 means no charge. */
+    record ConsultationCompleted(UUID actorId, UUID consultationId, UUID visitId, int diagnosisCount, Long feeUgx)
             implements ClinicalEvent { }
 
     record ConsultationViewed(UUID actorId, UUID visitId) implements ClinicalEvent { }

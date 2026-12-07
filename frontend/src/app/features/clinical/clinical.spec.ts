@@ -208,6 +208,25 @@ describe('ConsultationPanel', () => {
     expect(el.textContent).toContain('Add an addendum');
   });
 
+  it('sends the fee the doctor typed for this patient, and refuses a fee that is not a number', () => {
+    const { fixture, http, button, el } = setup(['CLINICAL_READ', 'CONSULT_WRITE'], 'doc1', { ...VISIT, status: 'IN_CONSULTATION' }, NOTE);
+    fixture.detectChanges();
+    button('Complete note')!.click();
+    fixture.detectChanges();
+    const fee = el.querySelector('#c-fee') as HTMLInputElement;
+    fee.value = '3o000';
+    fee.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(el.textContent).toContain('whole number of shillings');
+    expect(button('Yes, complete it')!.disabled).toBe(true);
+    fee.value = '30000';
+    fee.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    button('Yes, complete it')!.click();
+    http.expectOne((r) => r.method === 'PUT').flush({ ...NOTE, version: 5 });
+    expect(http.expectOne('/api/v1/visits/v1/consultation/complete').request.body).toEqual({ version: 5, feeUgx: 30000 });
+  });
+
   it('shows the server reason when completing is refused', () => {
     const { fixture, http, button, el } = setup(['CLINICAL_READ', 'CONSULT_WRITE'], 'doc1', { ...VISIT, status: 'IN_CONSULTATION' }, NOTE);
     button('Complete note')!.click();

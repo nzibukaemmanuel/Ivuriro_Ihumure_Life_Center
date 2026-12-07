@@ -6,6 +6,7 @@ These are starting choices, so the system works end to end on day one. Each can 
 |---|---|---|
 | Currency | Uganda shillings (UGX), whole numbers only | Fixed in the system |
 | Prices | Consultation 15,000; lab tests 5,000 to 15,000; medicines priced per unit (tablet, bottle...) | Billing > Price list (Accountant). Changes are audited. Prices nobody has set yet are flagged "starting default" with a count at the top; Save a real price, or Confirm to accept the default as it stands |
+| Doctor's own fee | When completing a note the doctor may type the fee for that patient (UGX). It replaces the price-list consultation price for that visit; empty uses the price list, 0 means no charge. The Accountant then records what is actually paid, in instalments if needed | Fee box in the "Complete note" step |
 | Automatic charges | On: finishing a consultation, verifying a lab result and dispensing a medicine each add a charge to the visit | Set an item's price to 0 to stop charging for it, or set `CMS_AUTO_CHARGES=false` to switch all of it off |
 | Invoiced visits | Once a visit has an invoice nothing more is charged to it automatically | Fixed (invoices are frozen) |
 | Wrong charge | Reversed by the Accountant with a reason; this produces a numbered credit note (CN-000001) | Billing > patient account > Reverse entry, then Print credit note |

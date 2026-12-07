@@ -85,7 +85,7 @@ public class ConsultationService {
     }
 
     @Transactional
-    public ConsultationView complete(UUID actorId, UUID visitId, long expectedVersion) {
+    public ConsultationView complete(UUID actorId, UUID visitId, long expectedVersion, Long feeUgx) {
         Visit visit = ownVisit(actorId, visitId);
         Consultation c = consultation(visitId);
         requireVersion(c, expectedVersion);
@@ -107,7 +107,7 @@ public class ConsultationService {
         visit.finish();
         visits.saveAndFlush(visit);
         appointments.markCompleted(actorId, visit.getAppointmentId());
-        events.publishEvent(new ClinicalEvent.ConsultationCompleted(actorId, saved.getId(), visitId, c.getDiagnoses().size()));
+        events.publishEvent(new ClinicalEvent.ConsultationCompleted(actorId, saved.getId(), visitId, c.getDiagnoses().size(), feeUgx));
         return view(saved, visit);
     }
 

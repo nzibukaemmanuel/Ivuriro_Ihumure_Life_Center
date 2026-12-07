@@ -49,6 +49,8 @@ export class ConsultationPanel {
     plan: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(4000)] }),
     diagnoses: new FormArray<FormGroup<DiagnosisControls>>([]),
   });
+  /** What the doctor charges this patient, typed when completing the note. Empty means use the price list. */
+  protected readonly fee = new FormControl('', { nonNullable: true, validators: [Validators.pattern(/^\d{0,9}$/)] });
   protected readonly codeSearch = new FormControl('', { nonNullable: true });
   protected readonly addendum = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(2000)] });
 
@@ -112,14 +114,16 @@ export class ConsultationPanel {
 
   protected complete(): void {
     const c = this.note();
-    if (!c) return;
+    if (!c || this.fee.invalid) return;
+    const typed = this.fee.value.trim();
+    const feeUgx = typed === '' ? undefined : Number(typed);
     this.working.set(true);
     this.error.set(null);
     this.notice.set(null);
     this.confirming.set(false);
     // Save what is on the screen first, so nothing typed is lost, then lock the note.
     this.clinical.saveConsultation(this.visit().id, this.draft(c)).pipe(
-      switchMap((saved) => this.clinical.completeConsultation(this.visit().id, saved.version)),
+      switchMap((saved) => this.clinical.completeConsultation(this.visit().id, saved.version, feeUgx)),
     ).subscribe({
       next: (done) => this.finished(done, 'The note is complete. It can no longer be edited; add an addendum if something changes.'),
       error: (e: unknown) => this.failed(e),

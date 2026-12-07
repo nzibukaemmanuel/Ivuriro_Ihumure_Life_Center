@@ -52,7 +52,7 @@ class ConsultationController {
     @PreAuthorize("hasAuthority('CONSULT_WRITE')")
     ConsultationView complete(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID visitId,
                               @Valid @RequestBody CompleteConsultationRequest body) {
-        return service.complete(actor(jwt), visitId, body.version());
+        return service.complete(actor(jwt), visitId, body.version(), body.feeUgx());
     }
 
     @PostMapping("/visits/{visitId}/consultation/addenda")

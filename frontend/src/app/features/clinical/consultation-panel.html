@@ -26,7 +26,12 @@
       @if (confirming()) {
         <div class="confirm" role="alert">
           <span>Complete this note? It can no longer be edited afterwards, only added to.</span>
-          <button type="button" class="btn small primary" [disabled]="working()" (click)="complete()">Yes, complete it</button>
+          <label class="fee-field" for="c-fee">Fee for this patient (UGX)
+            <input id="c-fee" inputmode="numeric" [formControl]="fee" placeholder="Price list" autocomplete="off" />
+          </label>
+          <small class="muted">The Accountant is shown this amount and records what the patient pays, in instalments if needed. Leave it empty to use the price list; type 0 for no charge.</small>
+          @if (fee.invalid) { <small class="field-error" role="alert">Enter the fee as a whole number of shillings, for example 30000.</small> }
+          <button type="button" class="btn small primary" [disabled]="working() || fee.invalid" (click)="complete()">Yes, complete it</button>
           <button type="button" class="btn small" (click)="confirming.set(false)">Keep editing</button>
         </div>
       }

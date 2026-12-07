@@ -35,6 +35,11 @@ class AutoChargeListener {
 
     @EventListener
     void on(ClinicalEvent.ConsultationCompleted e) {
+        if (e.feeUgx() != null) {
+            // The doctor set this patient's fee, so it replaces the price list; 0 means the visit is not charged.
+            charge(e.visitId(), e.feeUgx(), "Consultation fee", "CONSULT:" + e.consultationId());
+            return;
+        }
         prices.find("CONSULTATION", "GENERAL")
                 .ifPresent(p -> charge(e.visitId(), p.priceUgx(), p.label(), "CONSULT:" + e.consultationId()));
     }

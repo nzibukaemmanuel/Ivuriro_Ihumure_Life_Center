@@ -38,8 +38,10 @@ export class ClinicalService {
     return this.http.put<Consultation>(`${VISITS}/${visitId}/consultation`, draft);
   }
 
-  completeConsultation(visitId: string, version: number): Observable<Consultation> {
-    return this.http.post<Consultation>(`${VISITS}/${visitId}/consultation/complete`, { version });
+  /** feeUgx is what the doctor charges this patient; leave it out to use the price list, 0 for no charge. */
+  completeConsultation(visitId: string, version: number, feeUgx?: number): Observable<Consultation> {
+    return this.http.post<Consultation>(`${VISITS}/${visitId}/consultation/complete`,
+      feeUgx === undefined ? { version } : { version, feeUgx });
   }
 
   addAddendum(visitId: string, text: string): Observable<Consultation> {

@@ -239,6 +239,22 @@ class ConsultationApiTests {
     }
 
     @Test
+    void theDoctorsOwnFeeReplacesThePriceListAndZeroMeansNoCharge() throws Exception {
+        long v = save(start(), MALARIA);
+        call("POST", doc, "/consultation/complete", "{\"version\":" + v + ",\"feeUgx\":-5}").andExpect(status().isBadRequest());
+        call("POST", doc, "/consultation/complete", "{\"version\":" + v + ",\"feeUgx\":45000}").andExpect(status().isOk());
+        assertThat(jdbc.sql("select amount_ugx from billing_entries where entry_type = 'CHARGE' and source_ref like 'CONSULT:%'")
+                .query(Long.class).single()).isEqualTo(45_000L);
+    }
+
+    @Test
+    void aFeeOfZeroLeavesTheVisitUncharged() throws Exception {
+        long v = save(start(), MALARIA);
+        call("POST", doc, "/consultation/complete", "{\"version\":" + v + ",\"feeUgx\":0}").andExpect(status().isOk());
+        assertThat(jdbc.sql("select count(*) from billing_entries").query(Long.class).single()).isZero();
+    }
+
+    @Test
     void theDatabaseRefusesChangesToACompletedNote() throws Exception {
         long v = save(start(), MALARIA);
         call("POST", doc, "/consultation/complete", "{\"version\":" + v + "}").andExpect(status().isOk());
