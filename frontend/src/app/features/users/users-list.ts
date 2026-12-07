@@ -1,4 +1,5 @@
 import { PAGE_SIZE } from '../../core/paging';
+import { PageSizeSelect } from '../../shared/ui/page-size';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -17,7 +18,7 @@ import { UserService, generatePassword } from './user.service';
 /** Staff accounts: find, edit roles, deactivate or re-activate, and issue a new temporary password. */
 @Component({
   selector: 'app-users-list',
-  imports: [ReactiveFormsModule, DatePipe, StatusPill, RowMenu, RouterLink],
+  imports: [ReactiveFormsModule, DatePipe, StatusPill, RowMenu, RouterLink, PageSizeSelect],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './users-list.html',
   styleUrls: ['../patients/patients.scss', './users.scss'],
@@ -31,6 +32,7 @@ export class UsersList {
   protected readonly from = signal('');
   protected readonly to = signal('');
   protected readonly page = signal(0);
+  protected readonly size = signal(PAGE_SIZE);
   protected readonly result = signal<Page<UserAccount> | null>(null);
   protected readonly roles = signal<Role[]>([]);
   protected readonly loading = signal(false);
@@ -56,7 +58,7 @@ export class UsersList {
   protected load(): void {
     this.loading.set(true);
     this.error.set(null);
-    this.users.list({ search: this.search.value, status: this.status(), page: this.page(), size: PAGE_SIZE, createdFrom: this.from() || undefined, createdTo: this.to() || undefined }).subscribe({
+    this.users.list({ search: this.search.value, status: this.status(), page: this.page(), size: this.size(), createdFrom: this.from() || undefined, createdTo: this.to() || undefined }).subscribe({
       next: (p) => {
         this.result.set(p);
         this.loading.set(false);
@@ -76,6 +78,12 @@ export class UsersList {
 
   protected setRange(which: 'from' | 'to', value: string): void {
     (which === 'from' ? this.from : this.to).set(value);
+    this.page.set(0);
+    this.load();
+  }
+
+protected setSize(n: number): void {
+    this.size.set(n);
     this.page.set(0);
     this.load();
   }

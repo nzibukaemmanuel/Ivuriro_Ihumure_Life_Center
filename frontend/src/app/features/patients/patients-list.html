@@ -68,6 +68,7 @@
       </div>
       <div class="pager">
         <span class="muted">Showing {{ from() }}–{{ to() }} of {{ r.totalElements }}</span>
+        <app-page-size [value]="size()" (chosen)="setSize($event)" />
         <span>
           <button type="button" class="btn small" [disabled]="loading() || r.page === 0" (click)="go(-1)">Previous</button>
           <button type="button" class="btn small" [disabled]="loading() || r.page + 1 >= r.totalPages" (click)="go(1)">Next</button>

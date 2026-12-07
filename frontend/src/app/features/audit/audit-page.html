@@ -87,7 +87,8 @@
         </table>
       </div>
       <div class="pager">
-        <span>Page {{ r.page + 1 }} of {{ r.totalPages }} · {{ r.totalElements }} entries</span>
+        <span class="pager-info">Page {{ r.page + 1 }} of {{ r.totalPages }} · {{ r.totalElements }} entries</span>
+        <app-page-size [value]="size()" (chosen)="setSize($event)" />
         <span>
           <button type="button" class="btn small" [disabled]="r.page === 0" (click)="go(-1)">Previous</button>
           <button type="button" class="btn small" [disabled]="r.page + 1 >= r.totalPages" (click)="go(1)">Next</button>

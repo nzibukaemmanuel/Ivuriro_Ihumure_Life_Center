@@ -1,5 +1,6 @@
 import { AuthService } from '../../core/auth/auth.service';
 import { PAGE_SIZE } from '../../core/paging';
+import { PageSizeSelect } from '../../shared/ui/page-size';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -17,7 +18,7 @@ import { BillingService } from './billing.service';
 /** Who owes the clinic money, largest debt first, plus a way to open any patient's account. */
 @Component({
   selector: 'app-debtors',
-  imports: [RouterLink, DatePipe, PatientPicker, RowMenu, ListFilter],
+  imports: [RouterLink, DatePipe, PatientPicker, RowMenu, ListFilter, PageSizeSelect],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './debtors.html',
   styleUrls: ['../patients/patients.scss', '../users/users.scss', './billing.scss'],
@@ -28,6 +29,7 @@ export class DebtorsPage {
   private readonly auth = inject(AuthService);
 
   protected readonly page = signal(0);
+  protected readonly size = signal(PAGE_SIZE);
   protected readonly result = signal<Debtors | null>(null);
   protected readonly filter = signal<ListFilterValue>(EMPTY_FILTER);
   protected readonly shown = computed(() =>
@@ -44,7 +46,7 @@ export class DebtorsPage {
   protected load(): void {
     this.loading.set(true);
     this.error.set(null);
-    this.billing.debtors(this.page(), PAGE_SIZE).subscribe({
+    this.billing.debtors(this.page(), this.size()).subscribe({
       next: (r) => {
         this.result.set(r);
         this.loading.set(false);
@@ -54,6 +56,12 @@ export class DebtorsPage {
         this.error.set(describeError(e, 'Could not load the list of patients who owe.'));
       },
     });
+  }
+
+protected setSize(n: number): void {
+    this.size.set(n);
+    this.page.set(0);
+    this.load();
   }
 
   protected go(delta: number): void {

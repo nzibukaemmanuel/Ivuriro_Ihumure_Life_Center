@@ -1,4 +1,6 @@
 import { DatePipe } from '@angular/common';
+import { PAGE_SIZE } from '../../core/paging';
+import { PageSizeSelect } from '../../shared/ui/page-size';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { addDays, clinicDate, clinicTime, todayInClinic } from '../../core/clinic-time';
 import { ExportFormat, downloadTable, exportName } from '../../shared/export';
@@ -8,13 +10,12 @@ import { describeError } from '../patients/patient.service';
 import { AuditEntry, AuditFilterOptions, AuditQuery } from './audit.models';
 import { AuditService, actionLabel, detailPairs } from './audit.service';
 
-const PAGE = 25;
 const EXPORT_ROWS = 100;
 
 /** The record of what happened in the system: who did what, to what, when and from where. Read-only. */
 @Component({
   selector: 'app-audit-page',
-  imports: [DatePipe, ExportMenu],
+  imports: [DatePipe, ExportMenu, PageSizeSelect],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './audit-page.html',
   styleUrls: ['../patients/patients.scss', '../users/users.scss', './audit.scss'],
@@ -29,6 +30,7 @@ export class AuditPage {
   protected readonly from = signal(addDays(todayInClinic(), -6));
   protected readonly to = signal(todayInClinic());
   protected readonly page = signal(0);
+  protected readonly size = signal(PAGE_SIZE);
   protected readonly result = signal<Page<AuditEntry> | null>(null);
   protected readonly options = signal<AuditFilterOptions>({ actions: [], entityTypes: [], actors: [] });
   protected readonly loading = signal(false);
@@ -62,7 +64,7 @@ export class AuditPage {
     }
     this.loading.set(true);
     this.error.set(null);
-    this.audit.list(this.query(this.page(), PAGE)).subscribe({
+    this.audit.list(this.query(this.page(), this.size())).subscribe({
       next: (p) => {
         this.result.set(p);
         this.loading.set(false);
@@ -86,6 +88,12 @@ export class AuditPage {
     this.entityType.set('');
     this.from.set('');
     this.to.set('');
+    this.page.set(0);
+    this.load();
+  }
+
+protected setSize(n: number): void {
+    this.size.set(n);
     this.page.set(0);
     this.load();
   }

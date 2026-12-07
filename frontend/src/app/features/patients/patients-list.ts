@@ -1,4 +1,5 @@
 import { PAGE_SIZE } from '../../core/paging';
+import { PageSizeSelect } from '../../shared/ui/page-size';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -15,7 +16,7 @@ import { PatientService, describeError } from './patient.service';
 
 @Component({
   selector: 'app-patients-list',
-  imports: [ReactiveFormsModule, DatePipe, RouterLink, Avatar, StatusPill, RowMenu],
+  imports: [ReactiveFormsModule, DatePipe, RouterLink, Avatar, StatusPill, RowMenu, PageSizeSelect],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './patients-list.html',
   styleUrls: ['./patients.scss', './patients-list.scss'],
@@ -29,6 +30,7 @@ export class PatientsList {
   protected readonly registeredFrom = signal('');
   protected readonly registeredTo = signal('');
   protected readonly page = signal(0);
+  protected readonly size = signal(PAGE_SIZE);
   protected readonly result = signal<Page<PatientSummary> | null>(null);
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -57,6 +59,12 @@ export class PatientsList {
     this.load();
   }
 
+protected setSize(n: number): void {
+    this.size.set(n);
+    this.page.set(0);
+    this.load();
+  }
+
   protected go(delta: number): void {
     this.page.update((p) => p + delta);
     this.load();
@@ -77,7 +85,7 @@ export class PatientsList {
       search: this.search.value,
       status: this.status(),
       page: this.page(),
-      size: PAGE_SIZE,
+      size: this.size(),
       registeredFrom: this.registeredFrom() || undefined,
       registeredTo: this.registeredTo() || undefined,
     };

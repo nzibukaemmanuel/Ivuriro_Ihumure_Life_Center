@@ -57,6 +57,22 @@ describe('AuditPage', () => {
     return { fixture, http, el, first, rows, flush: () => { first.flush(page(rows)); fixture.detectChanges(); } };
   }
 
+  it('shows 10 rows to begin with, and a different number per page when asked, from the first page again', () => {
+    const { fixture, http, el, first, flush } = setup();
+    expect(first.request.params.get('size')).toBe('10');
+    flush();
+    const choice = el.querySelector('app-page-size select') as HTMLSelectElement;
+    expect([...choice.options].map((o) => o.value)).toEqual(['10', '25', '50', '100']);
+    choice.value = '50';
+    choice.dispatchEvent(new Event('change'));
+    const again = http.expectOne((r) => r.url === '/api/v1/audit-logs');
+    expect(again.request.params.get('size')).toBe('50');
+    expect(again.request.params.get('page')).toBe('0');
+    again.flush(page([REGISTERED]));
+    fixture.detectChanges();
+    expect((el.querySelector('app-page-size select') as HTMLSelectElement).value).toBe('50');
+  });
+
   it('starts on the last seven days and shows who did what, with the system and removed accounts named', () => {
     const { first, flush, el } = setup();
     expect(first.request.params.get('from')).toBe(new Date(`${addDays(todayInClinic(), -6)}T00:00:00+03:00`).toISOString());
