@@ -18,7 +18,7 @@ import { scalePoints, smoothPath } from './chart-path';
 })
 export class Sparkline {
   readonly values = input.required<readonly number[]>();
-  readonly color = input('#2f6fed');
+  readonly color = input('var(--c-primary)');
 
   protected readonly path = computed(() => {
     const v = this.values();

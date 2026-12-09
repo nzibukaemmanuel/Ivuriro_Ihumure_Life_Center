@@ -6,7 +6,8 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "contrast": "node scripts/contrast-check.mjs"
   },
   "private": true,
   "packageManager": "npm@12.0.2",

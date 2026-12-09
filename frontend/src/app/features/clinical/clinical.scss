@@ -18,12 +18,12 @@
 .confirm { padding: 10px 14px; border-radius: 8px; background: var(--c-warn-bg); color: var(--c-warn-text); font-size: 13px; margin-bottom: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .addendum { padding: 10px 0; border-top: 1px solid var(--c-border); font-size: 13px; small { display: block; color: var(--c-text-2); } }
 @media (max-width: 640px) { .dx-row { grid-template-columns: 1fr 1fr; } }
-.totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; margin-bottom: 16px; }
 .total { padding: 14px 16px; border: 1px solid var(--c-border); border-radius: 10px; background: var(--c-surface);
   small { display: block; font-size: 12px; font-weight: 600; color: var(--c-text-2); }
   strong { font-size: 20px; letter-spacing: -0.01em; }
-  &.owing strong { color: #b45309; }
-  &.clear strong { color: #15803d; }
+  &.owing strong { color: var(--c-amber); }
+  &.clear strong { color: var(--c-green); }
 }
 .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 16px; }

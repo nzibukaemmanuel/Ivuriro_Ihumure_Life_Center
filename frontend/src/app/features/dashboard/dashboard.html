@@ -5,7 +5,7 @@
   </div>
   <div class="date-box" aria-label="Today's date">
     <span>{{ today | date: 'MMMM d, y' }}</span>
-    <span class="material-symbols-outlined">calendar_today</span>
+    <span class="material-symbols-outlined" aria-hidden="true">calendar_today</span>
   </div>
 </header>
 
@@ -16,9 +16,9 @@
 <section class="stats" aria-label="Key figures">
   @for (s of stats(); track s.label) {
     <article class="card stat">
-      <a class="stat-top" [routerLink]="s.link" [attr.aria-label]="s.label + ': ' + s.value">
+      <a class="stat-top" [routerLink]="s.link">
         <span class="stat-icon" [style.background]="s.soft" [style.color]="s.color">
-          <span class="material-symbols-outlined">{{ s.icon }}</span>
+          <span class="material-symbols-outlined" aria-hidden="true">{{ s.icon }}</span>
         </span>
         <div>
           <h2>{{ s.label }}</h2>
@@ -87,13 +87,13 @@
         <li>
           <a [routerLink]="q.link">
             <span class="tile" [style.background]="q.soft" [style.color]="q.color">
-              <span class="material-symbols-outlined">{{ q.icon }}</span>
+              <span class="material-symbols-outlined" aria-hidden="true">{{ q.icon }}</span>
             </span>
             <span class="text">
               <strong>{{ q.title }}</strong>
               <span>{{ q.hint }}</span>
             </span>
-            <span class="material-symbols-outlined chev">chevron_right</span>
+            <span class="material-symbols-outlined chev" aria-hidden="true">chevron_right</span>
           </a>
         </li>
       }
@@ -108,7 +108,7 @@
         <h2 id="h-patients">Patients</h2>
         <a routerLink="/patients">View all</a>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap" tabindex="0">
         <table>
           <thead>
             <tr><th>Name</th><th>Number</th><th>Age</th><th>Sex</th><th>Phone</th></tr>
@@ -164,7 +164,7 @@
       @for (a of activity(); track a.id) {
         <li [class.unread]="!a.read">
           <span class="act-icon" style="background: #e8f0fe; color: #2f6fed">
-            <span class="material-symbols-outlined">{{ a.kind === 'LAB_RESULT' ? 'science' : a.kind === 'PRESCRIPTION' ? 'sell' : 'assignment' }}</span>
+            <span class="material-symbols-outlined" aria-hidden="true">{{ a.kind === 'LAB_RESULT' ? 'science' : a.kind === 'PRESCRIPTION' ? 'sell' : 'assignment' }}</span>
           </span>
           <span class="text">
             <strong>

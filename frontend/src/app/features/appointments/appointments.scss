@@ -20,9 +20,9 @@ a.who:hover strong { color: var(--c-primary); }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
 .chip {
   display: inline-flex; gap: 6px; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px;
-  border: 1px solid var(--c-border); background: var(--c-surface); font-size: 12px; cursor: pointer; color: var(--c-text);
+  border: 1px solid var(--c-border-strong); background: var(--c-surface); font-size: 12px; cursor: pointer; color: var(--c-text);
   strong { font-weight: 700; }
-  &.on { background: var(--c-primary-soft); border-color: var(--c-primary); color: #1d4ed8; }
+  &.on { background: var(--c-primary-soft); border-color: var(--c-primary); color: var(--c-primary-text); }
   &:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
 }
 

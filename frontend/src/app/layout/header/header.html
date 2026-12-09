@@ -1,5 +1,5 @@
 <button type="button" class="icon-btn menu" aria-label="Toggle navigation" (click)="menuToggle.emit()">
-  <span class="material-symbols-outlined">menu</span>
+  <span class="material-symbols-outlined" aria-hidden="true">menu</span>
 </button>
 
 <app-header-search />
@@ -8,7 +8,7 @@
   <div class="bell">
     <button type="button" class="icon-btn" [attr.aria-label]="'Notifications, ' + unreadNotifications() + ' unread'"
       [attr.aria-expanded]="panelOpen()" (click)="togglePanel()">
-      <span class="material-symbols-outlined">notifications</span>
+      <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
       @if (unreadNotifications() > 0) {
         <span class="dot">{{ unreadNotifications() }}</span>
       }
@@ -40,27 +40,27 @@
   </div>
   <button type="button" class="icon-btn theme-toggle" [attr.aria-label]="theme.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
     [attr.aria-pressed]="theme.theme() === 'dark'" (click)="theme.toggle()">
-    <span class="material-symbols-outlined">{{ theme.theme() === 'dark' ? 'light_mode' : 'dark_mode' }}</span>
+    <span class="material-symbols-outlined" aria-hidden="true">{{ theme.theme() === 'dark' ? 'light_mode' : 'dark_mode' }}</span>
   </button>
   <button type="button" class="icon-btn messages" [attr.aria-label]="'Messages, ' + unreadMessages() + ' unread'" (click)="openMessages.emit()">
-    <span class="material-symbols-outlined">mail</span>
+    <span class="material-symbols-outlined" aria-hidden="true">mail</span>
     @if (unreadMessages() > 0) {
       <span class="dot">{{ unreadMessages() }}</span>
     }
   </button>
 
   <button type="button" class="icon-btn" aria-label="Sign out" (click)="signOut.emit()">
-    <span class="material-symbols-outlined">logout</span>
+    <span class="material-symbols-outlined" aria-hidden="true">logout</span>
   </button>
 
   <div class="account">
-    <button type="button" class="user" aria-label="Account menu" aria-haspopup="menu" [attr.aria-expanded]="accountOpen()" (click)="accountOpen.set(!accountOpen())">
+    <button type="button" class="user" aria-haspopup="menu" [attr.aria-expanded]="accountOpen()" (click)="accountOpen.set(!accountOpen())">
       <span class="who">
         <strong>{{ user().name }}</strong>
         <span>{{ user().role }}</span>
       </span>
-      <app-avatar [name]="user().name" [size]="38" />
-      <span class="material-symbols-outlined chevron">expand_more</span>
+      <app-avatar [name]="user().name" [size]="38" aria-hidden="true" />
+      <span class="material-symbols-outlined chevron" aria-hidden="true">expand_more</span>
     </button>
     @if (accountOpen()) {
       <div class="menu" role="menu" aria-label="Account">

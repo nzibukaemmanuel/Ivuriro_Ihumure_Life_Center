@@ -1,4 +1,4 @@
-<form class="search" role="search" (submit)="$event.preventDefault(); submit()">
+<form class="search" role="search" aria-label="Search the whole system" (submit)="$event.preventDefault(); submit()">
   <input type="search" placeholder="Search patients, doctors, pages..." aria-label="Search patients, doctors and pages"
     autocomplete="off" [formControl]="query" (focus)="open.set(query.value.trim().length >= 2)" />
   <span class="material-symbols-outlined" aria-hidden="true">search</span>

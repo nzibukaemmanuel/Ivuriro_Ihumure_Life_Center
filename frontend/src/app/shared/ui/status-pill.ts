@@ -12,10 +12,10 @@ export type PillTone = 'green' | 'blue' | 'orange' | 'gray';
       display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 11px;
       font-weight: 500; line-height: 1.4; white-space: nowrap;
     }
-    :host(.green)  { background: #e6f6ec; color: #15803d; }
-    :host(.blue)   { background: #e8f0fe; color: #2f6fed; }
-    :host(.orange) { background: #fff3e0; color: #c26a00; }
-    :host(.gray)   { background: #eef0f4; color: #5b6578; }
+    :host(.green)  { background: var(--pill-green-bg); color: var(--pill-green-fg); }
+    :host(.blue)   { background: var(--pill-blue-bg); color: var(--pill-blue-fg); }
+    :host(.orange) { background: var(--pill-orange-bg); color: var(--pill-orange-fg); }
+    :host(.gray)   { background: var(--pill-gray-bg); color: var(--pill-gray-fg); }
   `,
 })
 export class StatusPill {

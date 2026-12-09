@@ -9,6 +9,7 @@
     "all": "npm run stack:down && npm run stack:up && playwright test; npm run stack:down"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.55.0",
     "@types/node": "^22.0.0"
   }

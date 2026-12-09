@@ -71,7 +71,7 @@
       <p class="empty">No medicines have been prescribed for this visit.</p>
     } @else {
       @for (rx of list; track rx.id) {
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0">
           <table>
             <caption class="block">
               {{ rx.createdAt | date: 'd MMM, HH:mm' }} · {{ rx.prescribedBy }}

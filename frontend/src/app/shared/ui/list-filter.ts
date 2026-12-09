@@ -50,7 +50,7 @@ export function filterRows<T>(rows: readonly T[], f: ListFilterValue, text: (row
   imports: [ExportMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="bar" role="search">
+    <div class="bar" role="search" aria-label="Filter this list">
       <div class="field grow">
         <label [for]="id + '-q'">Search</label>
         <input [id]="id + '-q'" type="search" [placeholder]="placeholder()" autocomplete="off" [value]="text()"
@@ -80,9 +80,9 @@ export function filterRows<T>(rows: readonly T[], f: ListFilterValue, text: (row
     .field { display: flex; flex-direction: column; gap: 4px; }
     .field.grow { flex: 1 1 240px; }
     label { font-size: 12px; font-weight: 600; color: var(--c-text-2); }
-    input { padding: 9px 11px; border: 1px solid var(--c-border); border-radius: 8px; font: inherit; background: var(--c-surface); color: var(--c-text); }
+    input { padding: 9px 11px; border: 1px solid var(--c-border-strong); border-radius: 8px; font: inherit; background: var(--c-surface); color: var(--c-text); }
     input:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 1px; }
-    .clear { padding: 9px 12px; border: 1px solid var(--c-border); border-radius: 8px; background: var(--c-surface); color: var(--c-text); cursor: pointer; font: inherit; }
+    .clear { padding: 9px 12px; border: 1px solid var(--c-border-strong); border-radius: 8px; background: var(--c-surface); color: var(--c-text); cursor: pointer; font: inherit; }
     .clear:hover { background: var(--c-hover); }
   `,
 })

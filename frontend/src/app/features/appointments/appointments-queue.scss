@@ -1,6 +1,6 @@
 .day-nav {
   display: flex; gap: 6px; align-items: center;
-  input { height: 38px; padding: 0 10px; border: 1px solid var(--c-border); border-radius: 8px; font-size: 13px; }
+  input { height: 38px; padding: 0 10px; border: 1px solid var(--c-border-strong); border-radius: 8px; font-size: 13px; }
 }
 .reason { max-width: 240px; color: var(--c-text-2); }
 .actions { text-align: right; white-space: nowrap; .btn + .btn { margin-left: 6px; } }

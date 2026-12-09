@@ -14,7 +14,7 @@ $sidebar-width: 224px;
   padding: 8px 12px;
   border-radius: 6px;
   background: var(--c-primary);
-  color: #fff;
+  color: var(--c-on-primary);
 
   &:focus { left: 8px; }
 }

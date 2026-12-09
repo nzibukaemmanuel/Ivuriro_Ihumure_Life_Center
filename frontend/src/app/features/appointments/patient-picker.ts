@@ -46,17 +46,17 @@ const MAX_RESULTS = 8;
     :host { display: block; }
     .field { display: grid; gap: 4px; }
     label { font-size: 12px; font-weight: 600; color: var(--c-text-2); }
-    input { height: 38px; padding: 0 10px; border: 1px solid var(--c-border); border-radius: 8px; font-size: 13px; }
+    input { height: 38px; padding: 0 10px; border: 1px solid var(--c-border-strong); border-radius: 8px; font-size: 13px; }
     input:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 1px; }
-    .err { color: #b91c1c; font-size: 12px; margin: 6px 0 0; }
+    .err { color: var(--c-red); font-size: 12px; margin: 6px 0 0; }
     .hint { color: var(--c-text-2); font-size: 12px; margin: 6px 0 0; }
     .results { list-style: none; margin: 8px 0 0; padding: 0; border: 1px solid var(--c-border); border-radius: 8px; overflow: hidden; }
     .results li + li { border-top: 1px solid var(--c-border); }
     .results button {
-      display: grid; width: 100%; text-align: left; gap: 2px; padding: 9px 12px; border: 0; background: #fff;
+      display: grid; width: 100%; text-align: left; gap: 2px; padding: 9px 12px; border: 0; background: var(--c-surface); color: var(--c-text);
       font: inherit; font-size: 13px; cursor: pointer;
     }
-    .results button:hover { background: #f8fafd; }
+    .results button:hover { background: var(--c-hover); }
     .results button:focus-visible { outline: 2px solid var(--c-primary); outline-offset: -2px; }
     small { color: var(--c-text-2); font-size: 12px; }
   `,

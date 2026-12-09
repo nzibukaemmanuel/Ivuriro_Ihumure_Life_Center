@@ -76,28 +76,28 @@ export class Dashboard implements OnInit {
     const cards: StatCardModel[] = [];
     const patients = this.patientPage();
     if (this.can('PATIENT_READ')) {
-      cards.push({ label: 'Patients', value: patients ? String(patients.totalElements) : '…', hint: 'Active records', icon: 'group', color: '#2f6fed', soft: '#e8f0fe', link: '/patients' });
+      cards.push({ label: 'Patients', value: patients ? String(patients.totalElements) : '…', hint: 'Active records', icon: 'group', color: 'var(--tone-blue)', soft: 'var(--tone-blue-soft)', link: '/patients' });
     }
     if (this.can('APPOINTMENT_READ')) {
       const q = this.queue();
       const open = q ? q.entries.filter((a) => a.status !== 'CANCELLED' && a.status !== 'NO_SHOW').length : null;
-      cards.push({ label: 'Appointments today', value: open === null ? '…' : String(open), hint: q ? `${q.counts.COMPLETED ?? 0} completed` : '', icon: 'calendar_month', color: '#16a34a', soft: '#e6f6ec', link: '/appointments' });
+      cards.push({ label: 'Appointments today', value: open === null ? '…' : String(open), hint: q ? `${q.counts.COMPLETED ?? 0} completed` : '', icon: 'calendar_month', color: 'var(--tone-green)', soft: 'var(--tone-green-soft)', link: '/appointments' });
     }
     if (this.can('CLINICAL_READ')) {
       const v = this.visits();
       const waiting = v ? v.filter((x) => x.status !== 'COMPLETED').length : null;
-      cards.push({ label: 'In the clinic now', value: waiting === null ? '…' : String(waiting), hint: 'Visits not yet finished', icon: 'stethoscope', color: '#0ea5e9', soft: '#e0f2fe', link: '/visits' });
+      cards.push({ label: 'In the clinic now', value: waiting === null ? '…' : String(waiting), hint: 'Visits not yet finished', icon: 'stethoscope', color: 'var(--tone-sky)', soft: 'var(--tone-sky-soft)', link: '/visits' });
     }
     if (this.can('SCHEDULE_READ')) {
       const p = this.providers();
-      cards.push({ label: 'Doctors', value: p ? String(p.length) : '…', hint: 'On the schedule', icon: 'person', color: '#8b5cf6', soft: '#f1eafe', link: '/doctors' });
+      cards.push({ label: 'Doctors', value: p ? String(p.length) : '…', hint: 'On the schedule', icon: 'person', color: 'var(--tone-violet)', soft: 'var(--tone-violet-soft)', link: '/doctors' });
     }
     const r = this.report();
     if (this.can('REPORT_READ')) {
-      cards.push({ label: 'Owed to the clinic', value: r ? ugx(r.money.outstandingUgx) : '…', hint: 'Unpaid balances right now', icon: 'paid', color: '#f59e0b', soft: '#fff3e0', link: '/billing' });
+      cards.push({ label: 'Owed to the clinic', value: r ? ugx(r.money.outstandingUgx) : '…', hint: 'Unpaid balances right now', icon: 'paid', color: 'var(--tone-amber)', soft: 'var(--tone-amber-soft)', link: '/billing' });
     }
     if (cards.length < 4) {
-      cards.push({ label: 'Unread notifications', value: String(this.notifications.unread()), hint: 'Waiting for you', icon: 'notifications', color: '#f59e0b', soft: '#fff3e0', link: '/dashboard' });
+      cards.push({ label: 'Unread notifications', value: String(this.notifications.unread()), hint: 'Waiting for you', icon: 'notifications', color: 'var(--tone-amber)', soft: 'var(--tone-amber-soft)', link: '/dashboard' });
     }
     return cards.slice(0, 4);
   });

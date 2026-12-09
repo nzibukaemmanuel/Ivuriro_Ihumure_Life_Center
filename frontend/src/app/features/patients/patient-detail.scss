@@ -10,8 +10,8 @@
 .archive {
   display: grid; gap: 8px;
   label { font-weight: 600; }
-  input { height: 38px; padding: 0 10px; border: 1px solid var(--c-border); border-radius: 8px; font-size: 13px; }
-  .err { color: #b91c1c; font-size: 12px; }
+  input { height: 38px; padding: 0 10px; border: 1px solid var(--c-border-strong); border-radius: 8px; font-size: 13px; }
+  .err { color: var(--c-red); font-size: 12px; }
   .row { display: flex; gap: 8px; }
 }
 

@@ -3,14 +3,14 @@
   small { display: block; color: var(--c-text-2); font-size: 12px; }
   strong { display: block; font-size: 18px; margin-top: 2px; }
   span { display: block; color: var(--c-text-2); font-size: 12px; margin-top: 2px; }
-  &.bad { border-color: #d92d20; strong { color: #b42318; } }
-  &.warn { border-color: #f79009; strong { color: #b54708; } }
+  &.bad { border-color: var(--c-red); strong { color: var(--c-red); } }
+  &.warn { border-color: var(--c-amber); strong { color: var(--c-amber); } }
 }
 .alerts { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
 .alert { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--c-border); background: var(--c-surface);
-  &.critical { border-color: #d92d20; background: #fef3f2; color: #7a271a; }
-  &.warn { border-color: #f79009; background: #fffaeb; color: #93370d; }
+  &.critical { border-color: var(--c-red); background: var(--c-error-bg); color: var(--c-error-text); }
+  &.warn { border-color: var(--c-amber); background: var(--c-warn-bg); color: var(--c-warn-text); }
   strong { margin-right: 6px; }
 }
-.ok { padding: 12px 14px; border-radius: 8px; background: #ecfdf3; border: 1px solid #12b76a; color: #05603a; margin-bottom: 16px; }
+.ok { padding: 12px 14px; border-radius: 8px; background: var(--c-ok-bg); border: 1px solid var(--c-green); color: var(--c-ok-text); margin-bottom: 16px; }
 .foot { color: var(--c-text-2); font-size: 12px; }

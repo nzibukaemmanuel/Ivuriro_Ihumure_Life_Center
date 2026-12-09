@@ -18,13 +18,13 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
   `,
   styles: `
     .wrap { position: relative; display: flex; }
-    input { flex: 1; min-width: 0; padding: 11px 44px 11px 12px; border: 1px solid var(--c-border, #cbd5e1); border-radius: 10px; font: inherit;
+    input { flex: 1; min-width: 0; padding: 11px 44px 11px 12px; border: 1px solid var(--c-border-strong, #7a869c); border-radius: 10px; font: inherit;
       background: var(--c-surface, #fff); color: var(--c-text, inherit); }
-    input:focus-visible { outline: 2px solid var(--c-primary, #2563eb); outline-offset: 1px; }
+    input:focus-visible { outline: 2px solid var(--c-primary-text, #1d4fd8); outline-offset: 1px; }
     .toggle { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 36px; height: 36px;
       border: 0; border-radius: 8px; background: transparent; color: var(--c-text-2, #64748b); cursor: pointer; }
     .toggle:hover { background: var(--c-hover, #f1f5f9); }
-    .toggle:focus-visible { outline: 2px solid var(--c-primary, #2563eb); outline-offset: 1px; }
+    .toggle:focus-visible { outline: 2px solid var(--c-primary-text, #1d4fd8); outline-offset: 1px; }
     .material-symbols-outlined { font-size: 20px; }
   `,
 })

@@ -14,24 +14,46 @@ html {
   );
 }
 
-/* Design tokens shared by every component. */
+/* Design tokens shared by every component. Every text colour below keeps at least 4.5:1 against every surface
+   it is used on (WCAG AA), in both themes; `npm run contrast` re-checks the pairs. Never write a colour in a component. */
 :root {
   --c-bg: #f4f6fb;
   --c-surface: #ffffff;
   --c-border: #e8ecf3;
+  /* Borders of inputs and buttons must be seen, not just felt: 3:1 against what is behind them. */
+  --c-border-strong: #7a869c;
   --c-text: #1f2a44;
-  --c-text-2: #6b7790;
-  --c-text-3: #9aa4b8;
-  --c-primary: #2f6fed;
+  --c-text-2: #4a566e;
+  --c-text-3: #586279;
+  /* The fill of a main button, with the text colour that sits on it; and the same blue as text or a link. */
+  --c-primary: #2559c4;
+  --c-primary-hover: #1e4aa8;
+  --c-on-primary: #ffffff;
+  --c-primary-text: #1d4fd8;
   --c-primary-soft: #e8f0fe;
-  --c-green: #16a34a;
-  --c-red: #ef4444;
+  --c-green: #146c35;
+  --c-red: #b91c1c;
+  --c-amber: #92400e;
   --c-hover: #f8fafd;
   --c-unread: #eef4ff;
   --c-error-bg: #fdecec;
   --c-error-text: #991b1b;
   --c-warn-bg: #fff3e0;
   --c-warn-text: #92400e;
+  --c-ok-bg: #e6f6ec;
+  --c-ok-text: #146c35;
+  /* Small status labels: background and text. */
+  --pill-green-bg: #e6f6ec; --pill-green-fg: #146c35;
+  --pill-blue-bg: #e8f0fe;  --pill-blue-fg: #1d4fd8;
+  --pill-orange-bg: #fff3e0; --pill-orange-fg: #8a4a00;
+  --pill-gray-bg: #eef0f4;  --pill-gray-fg: #4a566e;
+  /* Colour families for icons, initials and tiles: text/icon colour and its soft background. */
+  --tone-blue: #1d4fd8;   --tone-blue-soft: #e3ecfd;
+  --tone-green: #146c35;  --tone-green-soft: #e2f4e8;
+  --tone-sky: #0b6290;    --tone-sky-soft: #dff1fb;
+  --tone-violet: #6d28d9; --tone-violet-soft: #efe9fd;
+  --tone-amber: #8a4a00;  --tone-amber-soft: #fdeccf;
+  --tone-pink: #be185d;   --tone-pink-soft: #fde7f1;
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
@@ -40,19 +62,36 @@ html {
   --c-bg: #0f1626;
   --c-surface: #172036;
   --c-border: #2a3550;
+  --c-border-strong: #6f7c99;
   --c-text: #e6ebf5;
-  --c-text-2: #a3aec5;
-  --c-text-3: #7c88a3;
+  --c-text-2: #b6c0d6;
+  --c-text-3: #9ca8c1;
   --c-primary: #6b9bff;
+  --c-primary-hover: #8fb2ff;
+  --c-on-primary: #0b1220;
+  --c-primary-text: #9bbcff;
   --c-primary-soft: #1d2b4d;
-  --c-green: #4ade80;
-  --c-red: #f87171;
+  --c-green: #86efac;
+  --c-red: #fca5a5;
+  --c-amber: #fcd34d;
   --c-hover: #1d2742;
   --c-unread: #1d2b4d;
   --c-error-bg: #3a1c20;
   --c-error-text: #fca5a5;
   --c-warn-bg: #3a2c14;
   --c-warn-text: #fcd34d;
+  --c-ok-bg: #143324;
+  --c-ok-text: #86efac;
+  --pill-green-bg: #143324; --pill-green-fg: #86efac;
+  --pill-blue-bg: #1d2b4d;  --pill-blue-fg: #9bbcff;
+  --pill-orange-bg: #3a2c14; --pill-orange-fg: #fcd34d;
+  --pill-gray-bg: #2a3550;  --pill-gray-fg: #c3cce0;
+  --tone-blue: #9bbcff;   --tone-blue-soft: #1f2f55;
+  --tone-green: #86efac;  --tone-green-soft: #143324;
+  --tone-sky: #7dd3fc;    --tone-sky-soft: #10344a;
+  --tone-violet: #c4b5fd; --tone-violet-soft: #2e2552;
+  --tone-amber: #fcd34d;  --tone-amber-soft: #3a2c14;
+  --tone-pink: #f9a8d4;   --tone-pink-soft: #41223a;
   color-scheme: dark;
 }
 
@@ -92,14 +131,14 @@ button, input { font-family: inherit; }
   .main-column { margin: 0 !important; padding: 0 !important; }
   main { padding: 0 !important; }
   body { background: #fff !important; }
-  :root[data-theme='dark'] { --c-bg: #fff; --c-surface: #fff; --c-border: #e8ecf3; --c-text: #1f2a44; --c-text-2: #6b7790; --c-text-3: #9aa4b8; }
+  :root[data-theme='dark'] { --c-bg: #fff; --c-surface: #fff; --c-border: #e8ecf3; --c-text: #1f2a44; --c-text-2: #4a566e; --c-text-3: #586279; }
 }
 
 /* Tables: a tinted header row with strong titles, so the columns are easy to find and scan. */
 .card table thead th,
 .table-wrap table thead th {
   background: var(--c-primary-soft);
-  color: var(--c-primary);
+  color: var(--c-primary-text);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -121,3 +160,12 @@ button, input { font-family: inherit; }
 }
 
 [hidden] { display: none !important; }
+
+/* Keyboard focus is always visible, in both themes. Components may refine it, never remove it. */
+:focus-visible { outline: 2px solid var(--c-primary-text); outline-offset: 2px; }
+.table-wrap:focus-visible { border-radius: 6px; }
+
+/* People who ask their system for less motion get no sliding or fading between states. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

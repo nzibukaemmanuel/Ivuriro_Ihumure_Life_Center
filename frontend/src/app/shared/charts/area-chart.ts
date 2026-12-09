@@ -13,17 +13,17 @@ const PLOT = { left: 34, top: 8, width: 350, height: 150 };
     <svg [attr.viewBox]="'0 0 ' + w + ' ' + h" role="img" [attr.aria-label]="label()">
       <defs>
         <linearGradient id="area-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#2f6fed" stop-opacity="0.18" />
-          <stop offset="1" stop-color="#2f6fed" stop-opacity="0.02" />
+          <stop offset="0" class="fill-stop" stop-opacity="0.22" />
+          <stop offset="1" class="fill-stop" stop-opacity="0.02" />
         </linearGradient>
       </defs>
       @for (t of ticks(); track t.value) {
         <line [attr.x1]="plot.left" [attr.x2]="plot.left + plot.width" [attr.y1]="t.y" [attr.y2]="t.y"
-              stroke="#e8ecf3" stroke-dasharray="3 3" />
+              class="grid" stroke-dasharray="3 3" />
         <text [attr.x]="plot.left - 8" [attr.y]="t.y + 3" text-anchor="end" class="tick">{{ t.value }}</text>
       }
       <path [attr.d]="areaPath()" fill="url(#area-fill)" />
-      <path [attr.d]="linePath()" fill="none" stroke="#2f6fed" stroke-width="2" stroke-linecap="round" />
+      <path [attr.d]="linePath()" fill="none" class="line" stroke-width="2" stroke-linecap="round" />
       @for (p of xLabels(); track p.text) {
         <text [attr.x]="p.x" [attr.y]="h - 4" text-anchor="middle" class="tick">{{ p.text }}</text>
       }
@@ -32,7 +32,10 @@ const PLOT = { left: 34, top: 8, width: 350, height: 150 };
   styles: `
     :host { display: block; }
     svg { display: block; width: 100%; height: auto; }
-    .tick { font-size: 10px; fill: #7a869a; font-family: inherit; }
+    .tick { font-size: 10px; fill: var(--c-text-2); font-family: inherit; }
+    .grid { stroke: var(--c-border); }
+    .line { stroke: var(--c-primary); }
+    .fill-stop { stop-color: var(--c-primary); }
   `,
 })
 export class AreaChart {

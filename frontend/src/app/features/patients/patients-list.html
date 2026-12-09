@@ -41,7 +41,7 @@
     @if (r.content.length === 0) {
       <p class="empty">{{ search.value ? 'No patients match your search.' : 'No patients to show yet.' }}</p>
     } @else {
-      <div class="table-wrap">
+      <div class="table-wrap" tabindex="0">
         <table>
           <thead>
             <tr><th>Patient</th><th>Age / sex</th><th>Phone</th><th>District</th><th>Registered</th><th>Status</th><th class="action-col">Action</th></tr>

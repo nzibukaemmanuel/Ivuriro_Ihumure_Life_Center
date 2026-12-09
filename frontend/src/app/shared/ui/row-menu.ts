@@ -47,19 +47,19 @@ const ROW_HEIGHT = 38;
       display: inline-grid; place-items: center; width: 32px; height: 32px; border: 1px solid transparent; border-radius: 8px;
       background: transparent; color: var(--c-text-2); cursor: pointer;
     }
-    .kebab:hover, .kebab[aria-expanded='true'] { background: #eef0f4; color: var(--c-text); }
+    .kebab:hover, .kebab[aria-expanded='true'] { background: var(--c-hover); color: var(--c-text); }
     .kebab:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 1px; }
     .kebab .material-symbols-outlined { font-size: 20px; }
     .menu {
-      position: fixed; z-index: 1000; width: 200px; padding: 4px; text-align: left; background: var(--c-surface, #fff);
+      position: fixed; z-index: 1000; width: 200px; padding: 4px; text-align: left; background: var(--c-surface, #fff); color: var(--c-text);
       border: 1px solid var(--c-border); border-radius: 10px; box-shadow: 0 8px 24px rgb(15 23 42 / 0.14);
     }
     .menu a, .menu button {
       display: block; width: 100%; padding: 9px 12px; border: 0; border-radius: 6px; background: transparent; color: var(--c-text);
       font: inherit; font-size: 13px; text-align: left; text-decoration: none; cursor: pointer; white-space: nowrap;
     }
-    .menu a:hover, .menu button:hover:not(:disabled), .menu a:focus-visible, .menu button:focus-visible { background: #f1f5fb; outline: none; }
-    .menu .danger { color: #b91c1c; }
+    .menu a:hover, .menu button:hover:not(:disabled), .menu a:focus-visible, .menu button:focus-visible { background: var(--c-primary-soft); color: var(--c-text); outline: none; }
+    .menu .danger { color: var(--c-red); }
     .menu button:disabled { opacity: 0.5; cursor: not-allowed; }
   `,
 })

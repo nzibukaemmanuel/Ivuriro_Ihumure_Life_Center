@@ -353,7 +353,7 @@ test('the accountant sees the doctor\'s fee on the account, takes another instal
 
 test('the administrator opens the reports and sees the money and the cancelled appointment', async ({ page }) => {
   await signIn(page, ADMIN.email, ADMIN.own);
-  await page.getByRole('link', { name: /^description Reports$/ }).click();
+  await page.getByRole('link', { name: 'Reports', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Reports', exact: true })).toBeVisible();
   // The follow-up was booked for a later day, so the period has to reach it.
   await page.locator('#r-to').fill(followUpDay);

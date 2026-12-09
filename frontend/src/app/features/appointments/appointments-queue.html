@@ -63,7 +63,7 @@
     @if (visible().length === 0) {
       <p class="empty">{{ q.entries.length === 0 ? 'No appointments on this day.' : 'No appointments match your search or status.' }}</p>
     } @else {
-      <div class="table-wrap">
+      <div class="table-wrap" tabindex="0">
         <table>
           <thead>
             <tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Status</th><th>Reason</th><th class="action-col">Action</th></tr>

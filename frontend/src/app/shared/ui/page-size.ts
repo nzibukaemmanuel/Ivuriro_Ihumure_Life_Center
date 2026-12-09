@@ -15,7 +15,7 @@ import { PAGE_SIZES } from '../../core/paging';
   `,
   styles: `
     .page-size { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--c-text-2); }
-    select { height: 32px; padding: 0 8px; border: 1px solid var(--c-border); border-radius: 8px; background: var(--c-surface); color: var(--c-text); font: inherit; font-size: 13px; }
+    select { height: 32px; padding: 0 8px; border: 1px solid var(--c-border-strong); border-radius: 8px; background: var(--c-surface); color: var(--c-text); font: inherit; font-size: 13px; }
   `,
 })
 export class PageSizeSelect {

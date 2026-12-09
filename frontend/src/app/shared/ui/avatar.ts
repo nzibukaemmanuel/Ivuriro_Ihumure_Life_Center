@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-const TONES = ['#2f6fed', '#16a34a', '#8b5cf6', '#f59e0b', '#ec4899', '#0ea5e9'];
+const TONES = ['blue', 'green', 'violet', 'amber', 'pink', 'sky'];
 
 /** Initials avatar. Tone is derived from the name so the same person always gets the same colour. */
 @Component({
@@ -12,7 +12,7 @@ const TONES = ['#2f6fed', '#16a34a', '#8b5cf6', '#f59e0b', '#ec4899', '#0ea5e9']
     '[style.height.px]': 'size()',
     '[style.font-size.px]': 'size() * 0.38',
     '[style.background]': 'soft()',
-    '[style.color]': 'tone()',
+    '[style.color]': 'color()',
     '[class.square]': "shape() === 'square'",
     role: 'img',
     '[attr.aria-label]': 'name()',
@@ -46,5 +46,6 @@ export class Avatar {
     return TONES[hash % TONES.length];
   });
 
-  protected readonly soft = computed(() => `${this.tone()}1f`);
+  protected readonly color = computed(() => `var(--tone-${this.tone()})`);
+  protected readonly soft = computed(() => `var(--tone-${this.tone()}-soft)`);
 }

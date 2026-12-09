@@ -2,35 +2,42 @@
   display: grid;
   min-height: 100vh;
   place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  box-sizing: border-box;
   padding: 24px;
   background: var(--c-bg);
 }
 
 .auth-card {
   width: min(420px, 100%);
+  box-sizing: border-box;
+  justify-self: center;
   padding: 32px;
   border-radius: 16px;
   background: var(--c-surface);
   box-shadow: 0 8px 30px rgb(15 23 42 / 8%);
+  color: var(--c-text);
 }
 
 h1 { margin: 0 0 4px; font-size: 1.5rem; }
-.sub { margin: 0 0 24px; color: #64748b; font-size: 0.875rem; }
+.sub { margin: 0 0 24px; color: var(--c-text-2); font-size: 0.875rem; }
 
 form { display: flex; flex-direction: column; gap: 6px; }
 label { margin-top: 10px; font-size: 0.875rem; font-weight: 600; }
 
 input {
   padding: 11px 12px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--c-border-strong);
   border-radius: 10px;
   font: inherit;
+  background: var(--c-surface);
+  color: var(--c-text);
 
-  &:focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }
+  &:focus-visible { outline: 2px solid var(--c-primary-text); outline-offset: 1px; }
 }
 
-.hint { color: #64748b; font-size: 0.8125rem; }
-.field-error, .form-error { color: #b91c1c; font-size: 0.8125rem; }
+.hint { color: var(--c-text-2); font-size: 0.8125rem; }
+.field-error, .form-error { color: var(--c-red); font-size: 0.8125rem; }
 .form-error { margin: 8px 0 0; }
 
 button[type='submit'] {
@@ -38,21 +45,21 @@ button[type='submit'] {
   padding: 12px;
   border: 0;
   border-radius: 10px;
-  background: #2563eb;
-  color: #fff;
+  background: var(--c-primary);
+  color: var(--c-on-primary);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 
   &:disabled { opacity: 0.6; cursor: progress; }
-  &:focus-visible { outline: 2px solid #1e3a8a; outline-offset: 2px; }
+  &:focus-visible { outline: 2px solid var(--c-primary-text); outline-offset: 2px; }
 }
 
 button.link {
   margin-top: 8px;
   border: 0;
   background: none;
-  color: #2563eb;
+  color: var(--c-primary-text);
   font: inherit;
   cursor: pointer;
 }
