@@ -18,7 +18,7 @@
     "@angular/core": "^22.3.0",
     "@angular/forms": "^22.3.0",
     "@angular/material": "^22.3.2",
-    "@angular/platform-browser": "^22.3.0",
+    "@angular/platform-browser": "^22.3.3",
     "@angular/router": "^22.3.0",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
